@@ -1805,6 +1805,10 @@ main.wrap{overflow-x:clip}
 .bd-row.mod:hover{background:none}
 .bd-row.mod::before{display:none}
 .bd-cm.mod p{margin:0}
+.bd-own{margin-left:auto;display:inline-flex;gap:12px}
+.bd-own .bd-del{margin-left:0}
+.bd-ed{color:#7d7b73;font-size:11.5px;margin-left:6px}
+.bd-edf{display:grid;gap:8px;margin:6px 0 10px}
 
 </style>
 </head>
@@ -4568,8 +4572,8 @@ const api = {
       const cs = D.bcomments.filter(c => c.post_id === id).sort((a, b) => a.created_at.localeCompare(b.created_at)); const order = [];
       cs.forEach(c => { if (c.staff_id !== p.staff_id && !order.includes(c.staff_id)) order.push(c.staff_id); });
       const lk = (k, t) => !!me && D.blikes.some(l => l.staff_id === me && l.kind === k && l.target === t);
-      return { id: p.id, title: p.title, body: p.body, like_count: p.like_count, comment_count: cs.length, created_at: p.created_at, mine: !!me && p.staff_id === me, liked: lk("post", p.id),
-        comments: cs.map(c => { const m = c.deleted ? "deleted" : c.hidden ? "hidden" : null; return { id: c.id, mod: m, body: m ? "" : c.body, like_count: m ? 0 : c.like_count, created_at: c.created_at, who: c.staff_id === p.staff_id ? "글쓴이" : "익명" + (order.indexOf(c.staff_id) + 1), mine: !m && !!me && c.staff_id === me, liked: lk("comment", c.id) }; }) }; }
+      return { id: p.id, title: p.title, body: p.body, like_count: p.like_count, comment_count: cs.length, created_at: p.created_at, edited_at: p.edited_at, mine: !!me && p.staff_id === me, liked: lk("post", p.id),
+        comments: cs.map(c => { const m = c.deleted ? "deleted" : c.hidden ? "hidden" : null; return { id: c.id, mod: m, body: m ? "" : c.body, like_count: m ? 0 : c.like_count, created_at: c.created_at, edited_at: m ? null : c.edited_at, who: c.staff_id === p.staff_id ? "글쓴이" : "익명" + (order.indexOf(c.staff_id) + 1), mine: !m && !!me && c.staff_id === me, liked: lk("comment", c.id) }; }) }; }
     const d = await q(sb.rpc("board_get", { p_post: id, p_code: cred ? cred.code : null, p_pass: cred ? cred.pass : null })); if (d && d.error) throw new Error(d.error); return d;
   },
   async boardCall(fn, cred, args) {
@@ -4579,6 +4583,8 @@ const api = {
       if (fn === "board_comment") { D.bcomments.push({ id: D.id(), post_id: args.p_post, staff_id: me.id, body: args.p_body.trim().slice(0, 800), hidden: false, like_count: 0, created_at: now }); return { ok: true }; }
       if (fn === "board_like") { const i = D.blikes.findIndex(l => l.staff_id === me.id && l.kind === args.p_kind && l.target === args.p_id); if (i >= 0) D.blikes.splice(i, 1); else D.blikes.push({ staff_id: me.id, kind: args.p_kind, target: args.p_id });
         const n = D.blikes.filter(l => l.kind === args.p_kind && l.target === args.p_id).length; const t = (args.p_kind === "post" ? D.bposts : D.bcomments).find(x => x.id === args.p_id); if (t) t.like_count = n; return { liked: i < 0, count: n }; }
+      if (fn === "board_edit") { const t = (args.p_kind === "post" ? D.bposts : D.bcomments).find(x => x.id === args.p_id && x.staff_id === me.id && !x.hidden && !x.deleted); if (!t) throw new Error("NOT_MINE"); if (!args.p_body.trim() || (args.p_kind === "post" && !args.p_title.trim())) throw new Error("EMPTY");
+        if (args.p_kind === "post") t.title = args.p_title.trim().slice(0, 60); t.body = args.p_body.trim().slice(0, args.p_kind === "post" ? 3000 : 800); t.edited_at = now; return { ok: true }; }
       if (fn === "board_delete") { const arr = args.p_kind === "post" ? D.bposts : D.bcomments; const i = arr.findIndex(x => x.id === args.p_id && x.staff_id === me.id); if (i < 0) throw new Error("NOT_MINE"); arr.splice(i, 1); return { ok: true }; } }
     const d = await q(sb.rpc(fn, Object.assign({ p_code: cred.code, p_pass: cred.pass }, args))); if (d && d.error) throw new Error(d.error); return d;
   },
@@ -4720,8 +4726,9 @@ function pageBoard() {
       <div class="bd-fr"><span class="mono note" id="bdCnt">0 / 3000</span><span class="msg err" id="bdFErr" hidden></span><button class="btn" type="submit">익명으로 올리기</button></div></form></section>` : ""}
   <section class="hf bd-list"><span class="hf-tag">FEED // 최근 글</span><div id="bdList"><p class="note">불러오는 중…</p></div><div class="bd-more"><button class="btn ghost sm" type="button" id="bdMore" hidden>더 보기</button></div></section>`;
 }
+const pv1 = t => { const raw = String(t || "").replace(/\r/g, ""), lines = raw.split("\n"), first = lines[0].trim(), more = lines.slice(1).some(l => l.trim()) || raw.length >= 140; return first + (more ? "..." : ""); };
 function bdRow(p, i) { if (p.mod) return `<div class="bd-row mod"><span class="bd-no mono">${String(i + 1).padStart(3, "0")}</span><span class="bd-main"><span class="bd-modtx">${MODTXT(p.mod, "post")}</span></span><span class="bd-meta"><span class="mono">${h(ago(p.created_at))}</span></span></div>`;
-  return `<a class="bd-row" href="#/board/${encodeURIComponent(p.id)}"><span class="bd-no mono">${String(i + 1).padStart(3, "0")}</span><span class="bd-main"><b class="bd-t">${h(p.title)}</b><span class="bd-pv">${h(p.preview)}</span></span><span class="bd-meta"><span class="mono">${h(ago(p.created_at))}</span><span class="bd-c heart">${IC_HEART}${p.like_count | 0}</span><span class="bd-c">${IC_CMT}${p.comment_count | 0}</span></span></a>`; }
+  return `<a class="bd-row" href="#/board/${encodeURIComponent(p.id)}"><span class="bd-no mono">${String(i + 1).padStart(3, "0")}</span><span class="bd-main"><b class="bd-t">${h(p.title)}</b><span class="bd-pv">${h(pv1(p.preview))}</span></span><span class="bd-meta"><span class="mono">${h(ago(p.created_at))}</span><span class="bd-c heart">${IC_HEART}${p.like_count | 0}</span><span class="bd-c">${IC_CMT}${p.comment_count | 0}</span></span></a>`; }
 function bindBoardAuth() {
   const f = document.getElementById("bdLog");
   if (f) f.onsubmit = async e => { e.preventDefault(); const err = document.getElementById("bdErr"); err.hidden = true;
@@ -4750,15 +4757,27 @@ function bindBoardPost(id) {
     let p; try { p = await api.boardGet(id, S.cred); } catch (x) { box.innerHTML = `<section class="hf"><p class="msg err">${h(errMsg(x))}</p></section>`; return; }
     if (p.mod) { box.innerHTML = `<article class="hf bd-post mod"><span class="hf-tag">POST // ${p.mod === "deleted" ? "DELETED" : "HIDDEN"}</span><p class="bd-modtx big">${MODTXT(p.mod, "post")}</p></article>`; return; }
     const likeBtn = (kind, x) => `<button type="button" class="bd-like${x.liked ? " on" : ""}" data-like="${kind}" data-id="${h(x.id)}" ${can ? "" : "disabled"} aria-pressed="${x.liked ? "true" : "false"}" aria-label="좋아요">${IC_HEART}<span>${x.like_count | 0}</span></button>`;
-    const del = (kind, x) => x.mine ? `<button type="button" class="bd-del" data-del="${kind}" data-id="${h(x.id)}">삭제</button>` : "";
+    const del = (kind, x) => x.mine ? `<span class="bd-own">${can ? `<button type="button" class="bd-del ed" data-edit="${kind}" data-id="${h(x.id)}">수정</button>` : ""}<button type="button" class="bd-del" data-del="${kind}" data-id="${h(x.id)}">삭제</button></span>` : "";
+    const edTag = x => x.edited_at ? `<span class="bd-ed mono" title="${h(new Date(x.edited_at).toLocaleString("ko-KR"))}">(수정됨)</span>` : "";
     box.innerHTML = `<article class="hf bd-post"><span class="hf-tag">POST // 익명</span>
-      <header class="bd-ph"><span class="bd-anon"><i class="bd-ava" aria-hidden="true"></i><b>익명</b></span><span class="mono note">${h(new Date(p.created_at).toLocaleString("ko-KR"))}</span></header>
-      <h3 class="bd-pt">${h(p.title)}</h3><div class="bd-pb">${h(p.body)}</div>
+      <header class="bd-ph"><span class="bd-anon"><i class="bd-ava" aria-hidden="true"></i><b>익명</b></span><span class="mono note">${h(new Date(p.created_at).toLocaleString("ko-KR"))} ${edTag(p)}</span></header>
+      <div class="bd-view" data-v="post"><h3 class="bd-pt">${h(p.title)}</h3><div class="bd-pb">${h(p.body)}</div></div>
       <footer class="bd-pf">${likeBtn("post", p)}<span class="bd-c">${IC_CMT}${p.comments.filter(c => !c.mod).length}</span>${del("post", p)}</footer></article>
       <section class="hf bd-cmts"><span class="hf-tag">COMMENTS // 댓글 ${p.comments.filter(c => !c.mod).length}</span>
-      ${p.comments.length ? `<ol class="bd-cl">${p.comments.map(c => c.mod ? `<li class="bd-cm mod"><div class="bd-ch"><b>${h(c.who)}</b><span class="mono note">${h(ago(c.created_at))}</span></div><p class="bd-modtx">${MODTXT(c.mod, "comment")}</p></li>` : `<li class="bd-cm${c.who === "글쓴이" ? " op" : ""}"><div class="bd-ch"><b>${h(c.who)}</b><span class="mono note">${h(ago(c.created_at))}</span></div><p>${h(c.body)}</p><div class="bd-cf">${likeBtn("comment", c)}${del("comment", c)}</div></li>`).join("")}</ol>` : `<p class="note">아직 댓글이 없습니다.</p>`}
+      ${p.comments.length ? `<ol class="bd-cl">${p.comments.map(c => c.mod ? `<li class="bd-cm mod"><div class="bd-ch"><b>${h(c.who)}</b><span class="mono note">${h(ago(c.created_at))}</span></div><p class="bd-modtx">${MODTXT(c.mod, "comment")}</p></li>` : `<li class="bd-cm${c.who === "글쓴이" ? " op" : ""}"><div class="bd-ch"><b>${h(c.who)}</b><span class="mono note">${h(ago(c.created_at))}</span>${edTag(c)}</div><p class="bd-view" data-v="${h(c.id)}">${h(c.body)}</p><div class="bd-cf">${likeBtn("comment", c)}${del("comment", c)}</div></li>`).join("")}</ol>` : `<p class="note">아직 댓글이 없습니다.</p>`}
       ${can ? `<form class="bd-cform" id="bdC"><textarea class="i" id="bdCBody" rows="2" maxlength="800" placeholder="익명으로 댓글 달기" required></textarea><button class="btn" type="submit">등록</button><span class="msg err" id="bdCErr" hidden></span></form>` : ""}</section>`;
     box.querySelectorAll("[data-like]").forEach(b => b.onclick = async () => { b.disabled = true; try { const r = await api.boardCall("board_like", S.cred, { p_kind: b.dataset.like, p_id: b.dataset.id }); b.classList.toggle("on", r.liked); b.setAttribute("aria-pressed", r.liked ? "true" : "false"); b.querySelector("span").textContent = r.count; if (r.liked) { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); } } catch (x) { alert2(x); } b.disabled = false; });
+    box.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => {
+      const k = b.dataset.edit, x = k === "post" ? p : p.comments.find(c => c.id === b.dataset.id); if (!x) return;
+      const view = k === "post" ? box.querySelector('.bd-view[data-v="post"]') : box.querySelector(`.bd-view[data-v="${CSS.escape(x.id)}"]`); if (!view || view.dataset.editing) return; view.dataset.editing = 1;
+      const f = document.createElement("form"); f.className = "form bd-edf";
+      f.innerHTML = (k === "post" ? `<input class="i bd-ti" maxlength="60" value="${h(x.title)}" required>` : "") + `<textarea class="i" rows="${k === "post" ? 6 : 2}" maxlength="${k === "post" ? 3000 : 800}" required>${h(x.body)}</textarea><div class="bd-fr"><span class="msg err" hidden></span><button class="btn ghost sm" type="button">취소</button><button class="btn sm" type="submit">수정 저장</button></div>`;
+      view.hidden = true; view.after(f); const ta = f.querySelector("textarea"); ta.focus();
+      f.querySelector("button[type=button]").onclick = () => { f.remove(); view.hidden = false; delete view.dataset.editing; };
+      f.onsubmit = async e => { e.preventDefault(); const sb2 = f.querySelector("button[type=submit]"); sb2.disabled = true; const er = f.querySelector(".msg");
+        try { await api.boardCall("board_edit", S.cred, { p_kind: k, p_id: x.id, p_title: k === "post" ? f.querySelector("input").value : null, p_body: ta.value }); draw(); }
+        catch (x2) { er.textContent = errMsg(x2); er.hidden = false; sb2.disabled = false; } };
+    });
     box.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { if (!b.classList.contains("sure")) { b.classList.add("sure"); b.textContent = "정말 삭제"; return; } b.disabled = true;
       try { await api.boardCall("board_delete", S.cred, { p_kind: b.dataset.del, p_id: b.dataset.id }); if (b.dataset.del === "post") location.hash = "#/board"; else draw(); } catch (x) { alert2(x); b.disabled = false; } });
     const cf = document.getElementById("bdC"); if (cf) cf.onsubmit = async e => { e.preventDefault(); const err = document.getElementById("bdCErr"); err.hidden = true; const b = cf.querySelector("button"); b.disabled = true;
