@@ -1411,6 +1411,19 @@ a.xl:hover{background:var(--y);color:#111;text-decoration:none}
 .fxb-in input[type=number]{width:58px;height:30px;background:#f2f1ec;color:#111;border:0;padding:0 4px;font:600 13px "IBM Plex Mono",monospace}
 .fxb-in input[type=color]{width:30px;height:30px;padding:0;border:0;background:none}
 .fxbar{position:static}
+/* v11 */
+.pk-row.solo{grid-template-columns:minmax(0,1fr)}
+.cl-deadzone .cb-rib,.cl-4 .cb-rib,.cl-5 .cb-rib,.cl-unknown .cb-rib,.cl-varied .cb-rib{box-shadow:none}
+.cl-deadzone .cb-rib{background:repeating-linear-gradient(-45deg,#3a110f 0 12px,#2c0d0c 12px 24px)}
+.cl-deadzone .cb-chev{background:#ff5b4a}
+.cl-deadzone .cb-rib small{color:#ff8a7d}
+.stsel{appearance:none;-webkit-appearance:none;background:transparent;border:1.5px solid currentColor;border-radius:999px;padding:3px 26px 3px 12px;font:600 13px var(--disp);cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 13px) 55%,calc(100% - 8px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+.stsel option{background:#111;color:#eee}
+.stsel.st-published{color:#7fd67a}.stsel.st-draft{color:#bdbab0}.stsel.st-archived{color:#d28a4a}
+.stsel.saved{animation:stok .8s ease}
+@keyframes stok{0%{box-shadow:0 0 0 0 rgba(243,212,25,.8)}100%{box-shadow:0 0 0 8px rgba(243,212,25,0)}}
+.edge.dr path{stroke:#9a978e;stroke-dasharray:3 5}
+.edge.dr circle{fill:#9a978e}
 
 </style>
 </head>
@@ -4083,7 +4096,7 @@ async function q(p) { const r = await p; if (r.error) throw r.error; return r.da
 /* ---------- API ---------- */
 const api = {
   async publicData() {
-    if (DEMO) return clone({ day: D.day, wiki: D.wiki || {}, notices: D.notices, staff: D.staff, guides: D.guides.filter(g => S.admin || g.status === "published"), routes: D.routes });
+    if (DEMO) return clone({ day: D.day, wiki: D.wiki || {}, notices: D.notices, staff: D.staff, guides: D.guides.filter(g => S.admin || g.status === "published"), routes: D.routes.filter(r => S.admin || (r.status || "published") === "published") });
     const [day, notices, staff, guides, routes] = await Promise.all([
       q(sb.from("settings").select("key,value").in("key", ["day", "wiki"])),
       q(sb.from("notices").select("*").order("pinned", { ascending: false }).order("created_at", { ascending: false })),
@@ -4178,6 +4191,8 @@ const api = {
     if (!g.id) delete g.id; await q(sb.from("guides").upsert(g));
   },
   async deleteGuide(id) { if (DEMO) { D.guides = D.guides.filter(x => x.id !== id); return; } await q(sb.from("guides").delete().eq("id", id)); },
+  async setGuideStatus(id, status) { if (DEMO) { const g = D.guides.find(x => x.id === id); if (g) g.status = status; return; } await q(sb.from("guides").update({ status }).eq("id", id)); },
+  async updateRoute(id, r) { if (DEMO) { const x = D.routes.find(y => y.id === id); if (x) Object.assign(x, r); return; } await q(sb.from("routes").update(r).eq("id", id)); },
   async addRoute(r) { if (DEMO) { r.id = Date.now(); D.routes.push(r); return; } await q(sb.from("routes").insert(r)); },
   async deleteRoute(id) { if (DEMO) { D.routes = D.routes.filter(x => x.id !== id); return; } await q(sb.from("routes").delete().eq("id", id)); },
   async addNotice(n) { if (DEMO) { n.id = Date.now(); n.created_at = new Date().toISOString(); D.notices.unshift(n); return; } await q(sb.from("notices").insert(n)); },
@@ -4296,7 +4311,7 @@ function coreSvg(d, t) {
       <circle class="c-sat" r="5"><animateMotion dur="9s" repeatCount="indefinite" path="M${cx - 150} ${cy} a150 46 0 1 0 300 0 a150 46 0 1 0 -300 0" rotate="0"/></circle></g>
     <g class="c-call"><path d="M140 110 L95 70 H10"/><circle cx="10" cy="70" r="3"/><text x="10" y="60">LEVEL FILES</text><text class="big" x="10" y="100" data-count="${pub("level").length}">0</text>
       <path d="M392 120 L432 84 H512"/><circle cx="512" cy="84" r="3"/><text x="512" y="74" text-anchor="end">ENTITY FILES</text><text class="big" x="512" y="114" text-anchor="end" data-count="${pub("entity").length}">0</text>
-      <path d="M150 360 L110 410 H10"/><circle cx="10" cy="410" r="3"/><text x="10" y="400">ROUTES</text><text class="big" x="10" y="448" data-count="${S.routes.length}">0</text></g>
+      <path d="M150 360 L110 410 H10"/><circle cx="10" cy="410" r="3"/><text x="10" y="400">ROUTES</text><text class="big" x="10" y="448" data-count="${VR().length}">0</text></g>
     <g class="c-center"><text class="c-lab" x="${cx}" y="${cy - 30}" text-anchor="middle">OPERATION DAY</text>
       <text class="c-num" x="${cx}" y="${cy + 36}" text-anchor="middle" data-count="${d}" data-pad="2" data-delay="700">00</text>
       <text class="c-tot" x="${cx}" y="${cy + 66}" text-anchor="middle">/ ${String(t).padStart(2, "0")}</text></g></svg>`;
@@ -4309,7 +4324,7 @@ function waveSvg() {
 function pageHome() {
   const d = S.day.day, t = S.day.total || 10, integ = integrity();
   const FT = S.staff.filter(x => !isOut(x));
-  const menu = [["#/staff", "PS", "인사 기록부", "PERSONNEL", FT.length], ["#/levels", "LV", "레벨 지침서", "LEVEL FILES", pub("level").length], ["#/entities", "EN", "엔티티 대응서", "ENTITY FILES", pub("entity").length], ["#/roadmap", "RT", "로드맵", "ROUTE MAP", S.routes.length], ["#/request", "RQ", "갱신 요청", S.runner ? "AUTH " + S.runner.code : "AUTH REQUIRED", S.runner ? S.runner.rights.length : 0]];
+  const menu = [["#/staff", "PS", "인사 기록부", "PERSONNEL", FT.length], ["#/levels", "LV", "레벨 지침서", "LEVEL FILES", pub("level").length], ["#/entities", "EN", "엔티티 대응서", "ENTITY FILES", pub("entity").length], ["#/roadmap", "RT", "로드맵", "ROUTE MAP", VR().length], ["#/request", "RQ", "갱신 요청", S.runner ? "AUTH " + S.runner.code : "AUTH REQUIRED", S.runner ? S.runner.rights.length : 0]];
   const notices = S.notices.length ? S.notices.map((n, i) => `<li><span class="nt-meta">${n.pinned ? "▲ PIN" : "▸ LOG"}${n.day ? ` · D${h(n.day)}` : ""}</span><b>${h(n.title)}</b><p>${h(n.body)}</p></li>`).join("") : `<li><p>게시된 공지가 없습니다.</p></li>`;
   const tiles = FT.map(s => { const u = s.unreadable || 0; return `<a class="stile ${u >= 4 ? "crit" : u ? "warn" : ""}" href="#/staff/${encodeURIComponent(s.code)}" title="${h(s.code)} 판독 불가 ${u}항목"><b>${h(s.code)}</b>${segs(7, 7 - u, "mini")}</a>`; }).join("") || `<span class="note sg-empty">등록된 대원 없음</span>`;
   return `<section class="dash" aria-label="F팀 홈페이지 대시보드">
@@ -4332,7 +4347,7 @@ function pageHome() {
     <div class="dash-bot">
       <a class="db" href="#noticePanel" data-jump="noticePanel" style="--k:0"><span class="db-code">L.01</span><span class="db-t"><b>LOG</b><small>공지 ${S.notices.length}건</small></span><span class="db-hatch"></span></a>
       <a class="db" href="#/levels" style="--k:1"><span class="db-code">C.01</span><span class="db-t"><b>OBJECT</b><small>지침서 ${pub("level").length + pub("entity").length}건</small></span><span class="db-hatch"></span></a>
-      <a class="db" href="#/roadmap" style="--k:2"><span class="db-code">R.01</span><span class="db-t"><b>NAVIG.</b><small>경로 ${S.routes.length}개</small></span><span class="db-hatch"></span></a>
+      <a class="db" href="#/roadmap" style="--k:2"><span class="db-code">R.01</span><span class="db-t"><b>NAVIG.</b><small>경로 ${VR().length}개</small></span><span class="db-hatch"></span></a>
     </div></section>`;
 }
 function bindHome() {
@@ -4541,7 +4556,7 @@ function classMatch(g, k) { const ci = classInfo(g.class).k; return k === "all" 
 function peekHtml(g, kind) {
   const b = g.body || {}; const sum = plainText(b.summary || b.behavior || b.appearance || "본문 작성 대기 중인 문서입니다.");
   return `<div class="pk-sheet"><div class="pk-title"><span>${h(g.num || "FILE")}</span><span>${h(g.title)}</span></div><div class="pk-sub">${h(g.subtitle)}</div>
-    ${okPhoto(b.image) ? `<img class="pk-img" src="${h(b.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<div class="pk-row"><div class="pk-box" style="--cc:${classInfo(g.class).bg};--ci:${classInfo(g.class).ink}"><small>CLASS</small><b>${h(g.class || "미정")}</b></div><div class="pk-x" aria-hidden="true"></div></div>
+    ${okPhoto(b.image) ? `<img class="pk-img" src="${h(b.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<div class="pk-row ${okPhoto(b.image) ? "solo" : ""}"><div class="pk-box" style="--cc:${classInfo(g.class).bg};--ci:${classInfo(g.class).ink}"><small>CLASS</small><b>${h(g.class || "미정")}</b></div>${okPhoto(b.image) ? "" : `<div class="pk-x" aria-hidden="true"></div>`}</div>
     <p class="pk-sum">${h(String(sum).slice(0, 150))}${String(sum).length > 150 ? "…" : ""}</p>
     <table class="pk-tbl"><tr><th>판</th><td>제 ${h(g.version)}판</td></tr><tr><th>갱신</th><td>${h(g.updated_by || "관리자")}</td></tr><tr><th>열람</th><td>클릭하여 열기</td></tr></table></div>`;
 }
@@ -4725,18 +4740,19 @@ function bindGuideDetail(kind, slug) {
 }
 
 /* ---------- 페이지: 로드맵 (지도) ---------- */
+const VR = () => S.routes.filter(r => (r.status || "published") === "published" || (S.admin && r.status === "draft"));
 function nodes() {
   const m = new Map();
   for (const g of S.guides) if (g.kind === "level") m.set(g.slug, g);
-  for (const r of S.routes) for (const s of [r.from_slug, r.to_slug]) if (!m.has(s)) m.set(s, null);
+  for (const r of VR()) for (const s of [r.from_slug, r.to_slug]) if (!m.has(s)) m.set(s, null);
   return m;
 }
 const nodeLabel = (slug, g) => g ? `${g.num} ${g.title}` : slug.replace(/^level-/, "Level ").replace(/-(\d+)$/, ".$1");
 const nodeNum = (slug, g) => g ? g.num : slug.replace(/^level-/, "Level ").replace(/-(\d+)$/, ".$1");
 function mapLayout() {
-  const used = [...new Set(S.routes.flatMap(r => [r.from_slug, r.to_slug]))];
+  const used = [...new Set(VR().flatMap(r => [r.from_slug, r.to_slug]))];
   const out = new Map(), indeg = new Map(used.map(s => [s, 0])), adj = new Map(used.map(s => [s, []])), und = new Map(used.map(s => [s, []]));
-  for (const r of S.routes) { indeg.set(r.to_slug, indeg.get(r.to_slug) + 1); adj.get(r.from_slug).push(r.to_slug); und.get(r.from_slug).push(r.to_slug); und.get(r.to_slug).push(r.from_slug); }
+  for (const r of VR()) { indeg.set(r.to_slug, indeg.get(r.to_slug) + 1); adj.get(r.from_slug).push(r.to_slug); und.get(r.from_slug).push(r.to_slug); und.get(r.to_slug).push(r.from_slug); }
   const seen = new Set(); let row = 0, maxL = 0;
   const sortKey = s => { const g = bySlug(s); return g ? +g.sort : 9999; };
   for (const start of used.sort((a, b) => sortKey(a) - sortKey(b))) {
@@ -4763,14 +4779,14 @@ function pageRoadmap() {
   const m = nodes(); const opts = [...m.entries()].sort((a, b) => (a[1] ? a[1].sort : 9999) - (b[1] ? b[1].sort : 9999)).map(([s, g]) => `<option value="${h(s)}">${h(nodeLabel(s, g))}</option>`).join("");
   const L = mapLayout();
   const contour = Array.from({ length: 9 }, (_, i) => { const y = 40 + i * (L.H / 9); return `<path d="M0 ${y} C ${L.W * .25} ${y - 40 + (i % 3) * 30}, ${L.W * .55} ${y + 50 - (i % 2) * 60}, ${L.W} ${y + 10}"/>`; }).join("");
-  const edges = S.routes.map(r => { const a = L.pos.get(r.from_slug), b = L.pos.get(r.to_slug); if (!a || !b) return ""; const x1 = a.x + 180, y1 = a.y + 34, x2 = b.x, y2 = b.y + 34; return `<g class="edge ${r.canon ? "" : "nc"}" data-e="${h(r.from_slug)}>${h(r.to_slug)}"><path d="M${x1} ${y1} C ${x1 + 50} ${y1}, ${x2 - 50} ${y2}, ${x2} ${y2}"/><circle cx="${x2}" cy="${y2}" r="4"/><text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 + 22}" text-anchor="middle">${h(r.method.length > 16 ? r.method.slice(0, 15) + "…" : r.method)}</text></g>`; }).join("");
+  const edges = VR().map(r => { const a = L.pos.get(r.from_slug), b = L.pos.get(r.to_slug); if (!a || !b) return ""; const x1 = a.x + 180, y1 = a.y + 34, x2 = b.x, y2 = b.y + 34; return `<g class="edge ${r.canon ? "" : "nc"} ${r.status === "draft" ? "dr" : ""}" data-e="${h(r.from_slug)}>${h(r.to_slug)}"><path d="M${x1} ${y1} C ${x1 + 50} ${y1}, ${x2 - 50} ${y2}, ${x2} ${y2}"/><circle cx="${x2}" cy="${y2}" r="4"/><text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 + 22}" text-anchor="middle">${h(r.method.length > 16 ? r.method.slice(0, 15) + "…" : r.method)}</text></g>`; }).join("");
   const cards = [...L.pos.entries()].map(([s, p]) => { const g = bySlug(s), ok = g && g.status === "published"; return `<${ok ? "a" : "div"} class="mnode ${ok ? "" : "missing"}" data-n="${h(s)}" ${ok ? `href="#/levels/${encodeURIComponent(s)}"` : ""} style="left:${p.x}px;top:${p.y}px"><b>${h(nodeNum(s, g))}</b><span>${h(g ? g.title : "미확보 구역")}</span><em>${h(g ? g.class || "등급 미정" : "UNSECURED")}</em></${ok ? "a" : "div"}>`; }).join("");
   return `<div class="sec-head"><div><span class="kick">ROUTE MAP</span><h2>로드맵</h2><p>확인된 레벨 간 이동 경로입니다. 지도의 레벨 카드를 우클릭하면 위키가 새 탭으로 열립니다.</p></div></div>
   <div class="mapwrap">
     <aside class="mside">
       <div class="mtabs"><button type="button" class="mtab on" data-m="0">경로 탐색</button><button type="button" class="mtab" data-m="1">경로 목록</button><button type="button" class="mtab" data-m="2">범례</button></div>
       <div class="mpane" data-p="0"><label class="f"><span>출발</span><select class="i" id="rf">${opts}</select></label><label class="f"><span>도착</span><select class="i" id="rt">${opts}</select></label><button class="btn" id="rgo" type="button">경로 찾기</button><div id="rres"></div></div>
-      <div class="mpane" data-p="1" hidden><ol class="mlist">${S.routes.map(r => `<li><b>${h(nodeNum(r.from_slug, bySlug(r.from_slug)))} ${r.oneway ? "→" : "↔"} ${h(nodeNum(r.to_slug, bySlug(r.to_slug)))}</b><small>${h(r.method)}${r.canon ? "" : " · 비공식"}</small></li>`).join("") || "<li>등록된 경로가 없습니다.</li>"}</ol></div>
+      <div class="mpane" data-p="1" hidden><ol class="mlist">${VR().map(r => `<li><b>${h(nodeNum(r.from_slug, bySlug(r.from_slug)))} ${r.oneway ? "→" : "↔"} ${h(nodeNum(r.to_slug, bySlug(r.to_slug)))}</b><small>${h(r.method)}${r.canon ? "" : " · 비공식"}</small></li>`).join("") || "<li>등록된 경로가 없습니다.</li>"}</ol></div>
       <div class="mpane" data-p="2" hidden><ul class="legend"><li><i class="lg solid"></i>확인 경로</li><li><i class="lg dash"></i>비공식 경로</li><li><i class="lg hl"></i>탐색 결과</li><li><i class="lg box"></i>미확보 구역</li></ul></div>
     </aside>
     <div class="map" tabindex="0" aria-label="레벨 지도 (드래그로 이동, 휠로 확대·축소)" id="mapView"><div class="map-in" id="mapIn" style="width:${L.W}px;height:${L.H}px">
@@ -4818,7 +4834,7 @@ function bindRoadmap() {
     const a = document.getElementById("rf").value, b = rt.value, res = document.getElementById("rres");
     document.querySelectorAll(".edge.on,.mnode.on").forEach(x => x.classList.remove("on"));
     const adj = new Map(); const add = (x, y, r, rev) => { if (!adj.has(x)) adj.set(x, []); adj.get(x).push([y, r, rev]); };
-    for (const r of S.routes) { add(r.from_slug, r.to_slug, r, false); if (!r.oneway) add(r.to_slug, r.from_slug, r, true); }
+    for (const r of VR()) { add(r.from_slug, r.to_slug, r, false); if (!r.oneway) add(r.to_slug, r.from_slug, r, true); }
     const prev = new Map([[a, null]]), qu = [a];
     while (qu.length) { const x = qu.shift(); if (x === b) break; for (const [y, r] of adj.get(x) || []) if (!prev.has(y)) { prev.set(y, [x, r]); qu.push(y); } }
     if (!prev.has(b) || a === b) { res.innerHTML = `<p class="msg err">${a === b ? "출발지와 목적지가 같습니다." : "알려진 경로가 없습니다. 미확인 구간은 노클립 판정이 필요합니다."}</p>`; return; }
@@ -5360,13 +5376,17 @@ function bindStaffEditor(arg) {
 }
 
 /* 지침서 */
+const stSel = (k, id, v) => `<select class="stsel st-${h(v || "published")}" data-${k}="${h(id)}" aria-label="상태">${["published", "draft", "archived"].map(x => `<option value="${x}" ${x === (v || "published") ? "selected" : ""}>${STATUS[x][0]}</option>`).join("")}</select>`;
+function bindStSel(k, fn) { document.querySelectorAll(`[data-${k}]`).forEach(sel => sel.onchange = async () => { sel.disabled = true; sel.className = "stsel st-" + sel.value;
+  try { await fn(sel.getAttribute(`data-${k}`), sel.value); await refresh(); sel.disabled = false; flash(sel); } catch (x) { sel.disabled = false; alertBox(errMsg(x)); } }); }
+const flash = el => { el.classList.remove("saved"); void el.offsetWidth; el.classList.add("saved"); };
 function admGuides(arg) {
   if (arg) return guideEditor(arg === "new" ? null : S.guides.find(g => g.id === arg));
   const all = [...S.guides].sort((a, b) => a.kind.localeCompare(b.kind) || a.sort - b.sort);
   const drafts = all.filter(g => g.status === "draft").length;
   return `<div class="row" style="margin-bottom:14px"><a class="btn sm" href="#/admin/guides/new">새 문서</a><span class="pill d">초안 ${drafts}</span></div>
   <div class="tbl"><table><thead><tr><th>종류</th><th>번호</th><th>명칭</th><th>등급</th><th>상태</th><th>판</th><th></th></tr></thead><tbody>
-  ${all.map(g => `<tr><td>${g.kind === "level" ? "레벨" : "엔티티"}</td><td class="mono">${h(g.num)}</td><td>${h(g.title)}</td><td>${h(g.class)}</td><td>${st(g.status)}</td><td>${g.version}</td><td><a href="#/admin/guides/${h(g.id)}">편집</a></td></tr>`).join("")}</tbody></table></div>`;
+  ${all.map(g => `<tr><td>${g.kind === "level" ? "레벨" : "엔티티"}</td><td class="mono">${h(g.num)}</td><td>${h(g.title)}</td><td>${h(g.class)}</td><td>${stSel("gst", g.id, g.status)}</td><td>${g.version}</td><td><a href="#/admin/guides/${h(g.id)}">편집</a></td></tr>`).join("")}</tbody></table></div>`;
 }
 const FX_GROUPS = [["글자 효과", [["초점흐림", "초점 흐림"], ["검열", "검열"], ["깜빡임", "깜빡임"], ["글꼴뒤바뀜", "글꼴 뒤바뀜"], ["글리치", "글리치"], ["글자바뀜", "글자 바뀜"], ["네온", "네온"], ["픽셀깨짐", "픽셀 깨짐"], ["글자뒤섞임", "글자 뒤섞임"], ["흔들림", "흔들림"], ["페이드", "페이드 인/아웃"], ["타이핑", "타이핑"], ["물결", "물결"]]],
   ["색 효과", [["노이즈", "노이즈 (컬러)"], ["흑백노이즈", "노이즈 (흑백)"], ["무지개", "무지개 색"], ["색바뀜", "색 바뀜 (스크롤)"]]],
@@ -5412,7 +5432,7 @@ function guideEditor(g) {
   </form>`);
 }
 function bindGuideAdm(arg) {
-  if (!arg) return;
+  if (!arg) return bindStSel("gst", (id, v) => api.setGuideStatus(id, v));
   const $ = id => document.getElementById(id), g0 = arg === "new" ? null : S.guides.find(g => g.id === arg);
   const prev = () => { if (!$("g_kind") || !$("g_prev")) return; const kind = $("g_kind").value, body = {}; for (const [k] of TPL[kind]) { const el = $("b_" + k); if (el && el.value.trim()) body[k] = el.value.trim(); }
     const g = { kind, slug: $("g_slug").value.trim(), num: $("g_num").value, title: $("g_title").value, class: $("g_class").value, body };
@@ -5433,18 +5453,33 @@ function bindGuideAdm(arg) {
 
 /* 로드맵 */
 function admRoutes() {
-  const m = nodes();
-  return frame(`<span class="lab">경로 추가</span><form class="form" id="rtf" style="margin-top:14px">
-    <datalist id="slugs">${[...m.keys()].map(s => `<option value="${h(s)}">`).join("")}</datalist>
+  const m = new Map(); for (const g of S.guides) if (g.kind === "level") m.set(g.slug, g); for (const r of S.routes) for (const x of [r.from_slug, r.to_slug]) if (!m.has(x)) m.set(x, null);
+  const opt = [...m.keys()].sort((a, b) => (bySlug(a) ? +bySlug(a).sort : 9999) - (bySlug(b) ? +bySlug(b).sort : 9999));
+  const rs = [...S.routes].sort((a, b) => ((bySlug(a.from_slug) || {}).sort ?? 9999) - ((bySlug(b.from_slug) || {}).sort ?? 9999) || a.id - b.id);
+  const cnt = k => S.routes.filter(r => (r.status || "published") === k).length;
+  return frame(`<span class="lab" id="rtLab">경로 추가</span><form class="form" id="rtf" style="margin-top:14px"><input type="hidden" id="r_id">
+    <datalist id="slugs">${opt.map(s => `<option value="${h(s)}">${h(nodeLabel(s, bySlug(s)))}</option>`).join("")}</datalist>
     <div class="grid2"><label class="f"><span>출발 (예: level-46)</span><input class="i" id="r_from" list="slugs" required></label><label class="f"><span>도착</span><input class="i" id="r_to" list="slugs" required></label></div>
     <label class="f"><span>이동 방법</span><input class="i" id="r_m" placeholder="사무실 문을 연다"></label>
-    <div class="row"><label><input type="checkbox" id="r_canon" checked> 확인 경로 (해제 시 비공식·점선)</label><label><input type="checkbox" id="r_one" checked> 일방통행</label><button class="btn sm" type="submit">추가</button></div></form>`) +
-  `<div class="tbl" style="margin-top:16px"><table><thead><tr><th>출발</th><th>도착</th><th>방법</th><th>구분</th><th></th></tr></thead><tbody>${S.routes.map(r => `<tr><td class="mono">${h(r.from_slug)}</td><td class="mono">${h(r.to_slug)}</td><td>${h(r.method)}</td><td>${r.canon ? "확인" : "비공식"}${r.oneway ? "" : " · 양방향"}</td><td><button class="btn sm red" data-rdel="${h(r.id)}" type="button">삭제</button></td></tr>`).join("")}</tbody></table></div>`;
+    <div class="row"><label class="f" style="flex-direction:row;align-items:center;gap:8px"><span>상태</span><select class="i" id="r_st" style="width:auto">${["published", "draft", "archived"].map(x => `<option value="${x}">${STATUS[x][0]}</option>`).join("")}</select></label>
+      <label><input type="checkbox" id="r_canon" checked> 확인 경로 (해제 시 비공식·점선)</label><label><input type="checkbox" id="r_one" checked> 일방통행</label>
+      <button class="btn sm" type="submit" id="rtGo">추가</button><button class="btn sm ghost" type="button" id="rtCancel" hidden>수정 취소</button></div>
+    <p class="note">초안 경로는 관리자에게만 회색 점선으로 보이고, 보관한 경로는 지도에서 숨겨집니다.</p></form>`) +
+  `<div class="row" style="margin:16px 0 8px"><span class="pill">게시 ${cnt("published")}</span><span class="pill d">초안 ${cnt("draft")}</span><span class="pill">보관 ${cnt("archived")}</span><input class="i" id="rq" placeholder="레벨 번호·방법 검색" style="max-width:240px;margin-left:auto"></div>
+  <div class="tbl"><table><thead><tr><th>출발</th><th>도착</th><th>방법</th><th>구분</th><th>상태</th><th></th></tr></thead><tbody>${rs.map(r => `<tr data-q="${h((r.from_slug + " " + r.to_slug + " " + r.method).toLowerCase())}"><td class="mono">${h(nodeNum(r.from_slug, bySlug(r.from_slug)))}</td><td class="mono">${r.oneway ? "→" : "↔"} ${h(nodeNum(r.to_slug, bySlug(r.to_slug)))}</td><td>${h(r.method)}</td><td>${r.canon ? "확인" : "비공식"}</td><td>${stSel("rst", r.id, r.status)}</td><td class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm ghost" type="button" data-redit="${h(r.id)}">편집</button><button class="btn sm red" type="button" data-rdel="${h(r.id)}">삭제</button></td></tr>`).join("")}</tbody></table></div>`;
 }
 function bindRoutes() {
   const $ = id => document.getElementById(id);
-  $("rtf").onsubmit = e => { e.preventDefault(); act(e.submitter, () => api.addRoute({ from_slug: $("r_from").value.trim(), to_slug: $("r_to").value.trim(), method: $("r_m").value.trim(), canon: $("r_canon").checked, oneway: $("r_one").checked })); };
-  document.querySelectorAll("[data-rdel]").forEach(b => b.onclick = () => act(b, () => api.deleteRoute(+b.dataset.rdel)));
+  const reset = () => { $("rtf").reset(); $("r_id").value = ""; $("rtLab").textContent = "경로 추가"; $("rtGo").textContent = "추가"; $("rtCancel").hidden = true; };
+  $("rtf").onsubmit = e => { e.preventDefault(); const id = $("r_id").value, r = { from_slug: $("r_from").value.trim(), to_slug: $("r_to").value.trim(), method: $("r_m").value.trim(), canon: $("r_canon").checked, oneway: $("r_one").checked, status: $("r_st").value };
+    act(e.submitter, () => id ? api.updateRoute(+id, r) : api.addRoute(r)); };
+  $("rtCancel").onclick = reset;
+  document.querySelectorAll("[data-redit]").forEach(b => b.onclick = () => { const r = S.routes.find(x => String(x.id) === b.dataset.redit); if (!r) return;
+    $("r_id").value = r.id; $("r_from").value = r.from_slug; $("r_to").value = r.to_slug; $("r_m").value = r.method || ""; $("r_canon").checked = !!r.canon; $("r_one").checked = !!r.oneway; $("r_st").value = r.status || "published";
+    $("rtLab").textContent = "경로 편집"; $("rtGo").textContent = "수정 저장"; $("rtCancel").hidden = false; $("rtf").scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "center" }); });
+  document.querySelectorAll("[data-rdel]").forEach(b => b.onclick = () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "정말 삭제"; return; } act(b, () => api.deleteRoute(+b.dataset.rdel)); });
+  bindStSel("rst", (id, v) => api.updateRoute(+id, { status: v }));
+  $("rq").oninput = () => { const v = $("rq").value.trim().toLowerCase(); document.querySelectorAll("tr[data-q]").forEach(tr => tr.hidden = v && !tr.dataset.q.includes(v.replace(/^level\s*/, "level-"))); };
 }
 
 /* 공지 · 일차 */
