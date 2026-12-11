@@ -7,7 +7,7 @@
 <meta name="description" content="공간 변칙 및 경계 위상 연구소(S.I.L.T.) F팀 홈페이지. 인사 기록, 확보 완료 레벨 지침서, 엔티티 대응서, 로드맵.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Tektur:wght@500;700;900&family=Nanum+Pen+Script&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Tektur:wght@500;700;900&family=Nanum+Pen+Script&family=IBM+Plex+Mono:wght@400;600&family=Gowun+Dodum&family=Do+Hyeon&family=Gaegu:wght@700&family=Dokdo&family=East+Sea+Dokdo&family=Nanum+Gothic+Coding&display=swap" rel="stylesheet">
 <style>
 /* VOICE  occasion-in-world: 회사 현장 단말, HUD 경고 화면
    IDEA   S.I.L.T. F팀 현장 단말. 모서리 깎인 프레임과 노란 라벨 띠
@@ -1328,6 +1328,89 @@ a.xl:hover{background:var(--y);color:#111;text-decoration:none}
 .fxb .fx-blr{filter:blur(.7px)}
 .fxb .fx-shk,.fxb .fx-gl,.fxb .fx-typ{animation:none}
 .fxb .fx-typ{border-right:2px solid #111}
+
+/* ============================================================
+   v10 :: 글자 효과 (디스코드 로그 봇 /로그 효과 이식)
+   ============================================================ */
+.efc{display:inline-block;white-space:pre;animation:var(--ea-sh,none),var(--ea-wv,none),var(--ea-bl,none),var(--ea-ne,none)}
+/* 초점 흐림 — 원래 글은 흐리게, 주변에 반투명한 잔상 글이 떠다닌다 */
+.ef-blur{position:relative;display:inline-block}
+.efbm{display:inline-block;filter:blur(calc(1.5px * var(--efi,1)))}
+.efbg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;user-select:none;opacity:.34;filter:blur(calc(.25px * var(--efi,1)))}
+.efbg-1{animation:efDr1 calc(6.5s / var(--efs,1)) ease-in-out infinite alternate}
+.efbg-2{animation:efDr2 calc(8s / var(--efs,1)) ease-in-out infinite alternate;opacity:.24}
+.efbg-3{animation:efDr3 calc(7.2s / var(--efs,1)) ease-in-out infinite alternate;opacity:.18}
+@keyframes efDr1{0%{transform:translate(calc(-6px * var(--efi,1)),calc(-2px * var(--efi,1)))}50%{transform:translate(calc(2px * var(--efi,1)),calc(-4px * var(--efi,1)))}100%{transform:translate(calc(5px * var(--efi,1)),calc(2px * var(--efi,1)))}}
+@keyframes efDr2{0%{transform:translate(calc(4px * var(--efi,1)),calc(3px * var(--efi,1)))}50%{transform:translate(calc(-3px * var(--efi,1)),calc(1px * var(--efi,1)))}100%{transform:translate(calc(-7px * var(--efi,1)),calc(-3px * var(--efi,1)))}}
+@keyframes efDr3{0%{transform:translate(calc(1px * var(--efi,1)),calc(5px * var(--efi,1))) scale(1.02)}50%{transform:translate(calc(6px * var(--efi,1)),calc(-1px * var(--efi,1))) scale(1)}100%{transform:translate(calc(-4px * var(--efi,1)),calc(-5px * var(--efi,1))) scale(1.03)}}
+/* 네온 — 글자는 그대로, 테두리의 빛만 은은하게 일렁인다 */
+.ef-neon{text-shadow:0 0 calc(2px * var(--efi,1)) color-mix(in srgb,currentColor 90%,transparent),0 0 calc(7px * var(--efi,1)) color-mix(in srgb,currentColor 55%,transparent),0 0 calc(16px * var(--efi,1)) color-mix(in srgb,currentColor 30%,transparent)}
+.ef-neon .efc{--ea-ne:efNe calc(var(--nd,4.5s) / var(--efs,1)) ease-in-out var(--ndl,0s) infinite}
+@keyframes efNe{0%,100%{text-shadow:0 0 calc(2px * var(--efi,1)) color-mix(in srgb,currentColor 90%,transparent),0 0 calc(7px * var(--efi,1)) color-mix(in srgb,currentColor 55%,transparent),0 0 calc(16px * var(--efi,1)) color-mix(in srgb,currentColor 30%,transparent)}22%{text-shadow:0 0 calc(3px * var(--efi,1)) color-mix(in srgb,currentColor 100%,transparent),0 0 calc(12px * var(--efi,1)) color-mix(in srgb,currentColor 75%,transparent),0 0 calc(26px * var(--efi,1)) color-mix(in srgb,currentColor 45%,transparent)}30%{text-shadow:0 0 calc(1px * var(--efi,1)) color-mix(in srgb,currentColor 60%,transparent),0 0 calc(4px * var(--efi,1)) color-mix(in srgb,currentColor 30%,transparent),0 0 calc(9px * var(--efi,1)) color-mix(in srgb,currentColor 12%,transparent)}34%{text-shadow:0 0 calc(2px * var(--efi,1)) color-mix(in srgb,currentColor 90%,transparent),0 0 calc(7px * var(--efi,1)) color-mix(in srgb,currentColor 55%,transparent),0 0 calc(16px * var(--efi,1)) color-mix(in srgb,currentColor 30%,transparent)}58%{text-shadow:0 0 calc(2.5px * var(--efi,1)) color-mix(in srgb,currentColor 95%,transparent),0 0 calc(9px * var(--efi,1)) color-mix(in srgb,currentColor 65%,transparent),0 0 calc(20px * var(--efi,1)) color-mix(in srgb,currentColor 38%,transparent)}64%{text-shadow:0 0 calc(1px * var(--efi,1)) color-mix(in srgb,currentColor 60%,transparent),0 0 calc(4px * var(--efi,1)) color-mix(in srgb,currentColor 30%,transparent),0 0 calc(9px * var(--efi,1)) color-mix(in srgb,currentColor 12%,transparent)}70%{text-shadow:0 0 calc(3px * var(--efi,1)) color-mix(in srgb,currentColor 100%,transparent),0 0 calc(12px * var(--efi,1)) color-mix(in srgb,currentColor 75%,transparent),0 0 calc(26px * var(--efi,1)) color-mix(in srgb,currentColor 45%,transparent)}86%{text-shadow:0 0 calc(2px * var(--efi,1)) color-mix(in srgb,currentColor 90%,transparent),0 0 calc(7px * var(--efi,1)) color-mix(in srgb,currentColor 55%,transparent),0 0 calc(16px * var(--efi,1)) color-mix(in srgb,currentColor 30%,transparent)}}
+/* 글자 바뀜 */
+.ef-morph.mx{animation:efJit calc(.6s / var(--efs,1)) infinite steps(1);text-shadow:calc(-2px * var(--efi,1)) 0 #00f0ffcc,calc(2px * var(--efi,1)) 0 #ff1f3dcc}
+/* 색 효과 — 다른 효과와 겹쳐 쓴다 */
+.cl-rainbow{animation:efRb calc(3.6s / var(--efs,1)) linear infinite}
+.cl-shift{color:var(--c1,#ff5c7a);transition:color calc(1.8s / var(--efs,1)) ease}
+.cl-shift.efdone,.editing .cl-shift{color:var(--c2,#5cb8ff)}
+.cl-noise,.cl-noisebw{background-size:140px 140px;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;background-color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;animation:clNz calc(.45s / var(--efs,1)) steps(1) infinite}
+.cl-noise{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='4'/><feComponentTransfer><feFuncR type='linear' slope='1.1' intercept='.4'/><feFuncG type='linear' slope='1.1' intercept='.4'/><feFuncB type='linear' slope='1.1' intercept='.4'/><feFuncA type='linear' slope='0' intercept='1'/></feComponentTransfer></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+.cl-noisebw{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/><feComponentTransfer><feFuncR type='linear' slope='1.6' intercept='.2'/><feFuncG type='linear' slope='1.6' intercept='.2'/><feFuncB type='linear' slope='1.6' intercept='.2'/><feFuncA type='linear' slope='0' intercept='1'/></feComponentTransfer></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+@keyframes clNz{0%{background-position:0 0}25%{background-position:-37px 21px}50%{background-position:53px -41px}75%{background-position:-19px -63px}}
+.cl-noise .efc,.cl-noisebw .efc,.cl-noise .efgm,.cl-noisebw .efgm{background:inherit;background-position:inherit;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.ef-glitch{position:relative;display:inline-block;z-index:0;animation:efJit calc(2.4s / var(--efs,1)) infinite steps(1)}
+.efgl{position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;user-select:none}
+.efgl-a,.efgl-a *{color:#00f0ff!important;-webkit-text-fill-color:#00f0ff!important;background:none!important;text-shadow:none!important}
+.efgl-b,.efgl-b *{color:#ff1f3d!important;-webkit-text-fill-color:#ff1f3d!important;background:none!important;text-shadow:none!important}
+.efgl-a{transform:translate(calc(-3px * var(--efi,1)),0);animation:efGa calc(1.7s / var(--efs,1)) infinite steps(1)}
+.efgl-b{transform:translate(calc(3px * var(--efi,1)),1px);animation:efGb calc(2.1s / var(--efs,1)) infinite steps(1)}
+@keyframes efJit{0%,84%,100%{transform:none;clip-path:none}86%{transform:translateX(3px);clip-path:polygon(0 0,100% 0,100% 40%,0 40%,0 55%,100% 55%,100% 100%,0 100%)}88%{transform:translateX(-4px) skewX(-8deg)}90%{transform:translateX(2px);clip-path:polygon(0 0,100% 0,100% 20%,0 20%,0 30%,100% 30%,100% 100%,0 100%)}92%{transform:none;clip-path:none}}
+@keyframes efGa{0%{clip-path:inset(0 0 0 0);transform:translate(calc(-3px * var(--efi,1)),0)}12%{clip-path:inset(10% 0 62% 0);transform:translate(calc(-8px * var(--efi,1)),0)}22%{clip-path:inset(0 0 0 0);transform:translate(calc(-2px * var(--efi,1)),calc(1px * var(--efi,1)))}40%{clip-path:inset(55% 0 20% 0);transform:translate(calc(-6px * var(--efi,1)),0)}48%{clip-path:inset(0 0 0 0);transform:translate(calc(-3px * var(--efi,1)),0)}70%{clip-path:inset(30% 0 45% 0);transform:translate(calc(-9px * var(--efi,1)),calc(-1px * var(--efi,1)))}78%{clip-path:inset(0 0 0 0);transform:translate(calc(-3px * var(--efi,1)),0)}}
+@keyframes efGb{0%{clip-path:inset(0 0 0 0);transform:translate(calc(3px * var(--efi,1)),calc(1px * var(--efi,1)))}15%{clip-path:inset(65% 0 5% 0);transform:translate(calc(8px * var(--efi,1)),0)}25%{clip-path:inset(0 0 0 0);transform:translate(calc(2px * var(--efi,1)),0)}45%{clip-path:inset(20% 0 55% 0);transform:translate(calc(7px * var(--efi,1)),calc(1px * var(--efi,1)))}53%{clip-path:inset(0 0 0 0);transform:translate(calc(3px * var(--efi,1)),calc(1px * var(--efi,1)))}75%{clip-path:inset(40% 0 30% 0);transform:translate(calc(10px * var(--efi,1)),0)}83%{clip-path:inset(0 0 0 0);transform:translate(calc(3px * var(--efi,1)),calc(1px * var(--efi,1)))}}
+.ef-pixel{display:inline-block;animation:efPx calc(3.2s / var(--efs,1)) infinite steps(1)}
+@keyframes efPx{0%,58%,100%{filter:none}60%{filter:url(#efpx3)}64%{filter:url(#efpx5)}67%{filter:none}80%{filter:url(#efpx3)}82%{filter:url(#efnz)}85%{filter:none}}
+.ef-font .efc,.ef-scramble .efc{text-align:center;vertical-align:top;height:1lh;overflow:visible}
+.ef-flick{animation:efFl calc(1s / var(--efs,1)) infinite steps(1)}
+@keyframes efFl{0%,40%,44%,72%,100%{opacity:1}41%{opacity:max(0,calc(1 - .85 * var(--efi,1)))}43%{opacity:max(0,calc(1 - .40 * var(--efi,1)))}73%{opacity:max(0,calc(1 - .90 * var(--efi,1)))}75%{opacity:1}76%{opacity:max(0,calc(1 - .70 * var(--efi,1)))}}
+.ef-shake .efc{--ea-sh:var(--shn,efSh1) calc(var(--sd,.35s) / var(--efs,1)) linear var(--sdl,0s) infinite}
+@keyframes efSh1{0%{translate:0 0}20%{translate:calc(0.98px * var(--efi,1)) calc(-0.56px * var(--efi,1))}40%{translate:calc(-0.7px * var(--efi,1)) calc(0.84px * var(--efi,1))}60%{translate:calc(0.84px * var(--efi,1)) calc(0.7px * var(--efi,1))}80%{translate:calc(-0.98px * var(--efi,1)) calc(-0.42px * var(--efi,1))}100%{translate:0 0}}
+@keyframes efSh2{0%{translate:0 0}20%{translate:calc(-0.84px * var(--efi,1)) calc(0.7px * var(--efi,1))}40%{translate:calc(0.56px * var(--efi,1)) calc(-0.98px * var(--efi,1))}60%{translate:calc(-0.98px * var(--efi,1)) calc(-0.28px * var(--efi,1))}80%{translate:calc(0.7px * var(--efi,1)) calc(0.84px * var(--efi,1))}100%{translate:0 0}}
+@keyframes efSh3{0%{translate:0 0}25%{translate:calc(0.42px * var(--efi,1)) calc(0.98px * var(--efi,1))}50%{translate:calc(-0.98px * var(--efi,1)) calc(0.14px * var(--efi,1))}75%{translate:calc(0.84px * var(--efi,1)) calc(-0.84px * var(--efi,1))}100%{translate:0 0}}
+@keyframes efSh4{0%{translate:0 0}16%{translate:calc(-0.56px * var(--efi,1)) calc(-0.91px * var(--efi,1))}33%{translate:calc(0.98px * var(--efi,1)) calc(0.28px * var(--efi,1))}50%{translate:calc(-0.28px * var(--efi,1)) calc(0.98px * var(--efi,1))}66%{translate:calc(-0.91px * var(--efi,1)) calc(-0.35px * var(--efi,1))}83%{translate:calc(0.7px * var(--efi,1)) calc(0.63px * var(--efi,1))}100%{translate:0 0}}
+.ef-wave .efc{--ea-wv:efWv calc(.4667s / var(--efs,1)) ease-in-out calc(var(--i) * -.0367s / var(--efs,1)) infinite alternate}
+@keyframes efWv{0%{transform:translateY(calc(.1em * var(--efi,1)))}100%{transform:translateY(calc(-.16em * var(--efi,1)))}}
+.ef-type .efc{opacity:0;transition:opacity calc(.4s / var(--efs,1)) ease}
+.ef-type .efc.on{opacity:1}
+@keyframes efFd{0%{opacity:.3}100%{opacity:1}}
+.ef-typew .efc{visibility:hidden;position:relative}
+.ef-typew .efc.on{visibility:visible}
+.ef-typew .efc.cur:after,.ef-typew .efc.cur0:before{content:"";position:absolute;top:.12em;bottom:.08em;width:2px;background:currentColor;visibility:visible;animation:efCaret 1s steps(1) infinite}
+.ef-typew .efc.cur:after{right:-2px}.ef-typew .efc.cur0:before{left:-2px}
+@keyframes efCaret{0%,50%{opacity:1}51%,100%{opacity:0}}
+@keyframes efScP{0%,70%,100%{filter:none;opacity:1}72%{filter:blur(1.2px);opacity:.6}76%{filter:none;opacity:1}80%{filter:blur(.8px)}84%{filter:none}}
+.ef-blink{animation:efBk 1.1s steps(1) infinite,efCol 4.4s steps(1) infinite}
+@keyframes efBk{0%,58%{opacity:1}60%,100%{opacity:.08}}
+@keyframes efCol{0%{color:#ff5c7a}25%{color:#ffd166}50%{color:#5ce1e6}75%{color:#b28dff}}
+.ef-rainbow{animation:efRb calc(3.6s / var(--efs,1)) linear infinite}
+@keyframes efRb{0%{color:#ff5c7a}20%{color:#ffb35c}40%{color:#ffe066}60%{color:#5ce1a0}80%{color:#5cb8ff}100%{color:#ff5c7a}}
+.ef-shine{background:linear-gradient(90deg,#55585f 0%,#55585f 38%,#fff 50%,#55585f 62%,#55585f 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;animation:efShine calc(2.8s / var(--efs,1)) linear infinite}
+@keyframes efShine{0%{background-position:100% 0}100%{background-position:0 0}}
+.ef-censor{display:inline-block;color:transparent!important;text-shadow:none;padding:0 3px;user-select:none;background:#0c0c0c;animation:efCs calc(.55s / var(--efs,1)) steps(1) infinite}
+.ef-censor *{color:transparent!important;background:none!important;-webkit-text-fill-color:transparent}
+@keyframes efCs{0%{clip-path:polygon(0 8%,18% 0,40% 6%,62% 0,85% 5%,100% 0,100% 92%,82% 100%,60% 94%,38% 100%,15% 95%,0 100%)}
+33%{clip-path:polygon(0 0,22% 6%,45% 0,66% 7%,88% 0,100% 6%,100% 100%,78% 93%,55% 100%,33% 94%,10% 100%,0 94%)}
+66%{clip-path:polygon(0 5%,15% 0,35% 7%,58% 1%,80% 6%,100% 2%,100% 96%,85% 100%,64% 93%,42% 99%,20% 94%,0 100%)}}
+@media (prefers-reduced-motion:reduce){.ef-glitch,.ef-glitch:before,.ef-glitch:after,.ef-pixel,.ef-flick,.ef-blink,.ef-rainbow,.ef-shine,.ef-censor,.efc{animation:none}}
+.ef-type .efc{opacity:0}.ef-type .efc.on{opacity:1}
+.gd-paper .ef-censor{background:#0c0c0c}
+.subs li.hl .ef-censor,.subs li:hover .ef-censor{background:#f2f1ec}
+.fxbar{display:grid;gap:6px}
+.fxb-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.fxb-g{font:700 11px var(--disp);color:var(--dim);min-width:58px}
+.fxb-in{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--line)}
+.fxb-in input[type=number]{width:58px;height:30px;background:#f2f1ec;color:#111;border:0;padding:0 4px;font:600 13px "IBM Plex Mono",monospace}
+.fxb-in input[type=color]{width:30px;height:30px;padding:0;border:0;background:none}
+.fxbar{position:static}
 
 </style>
 </head>
@@ -4434,7 +4517,7 @@ function pageStaffDetail(code) {
 }
 
 /* ---------- 페이지: 지침서 (서랍) ---------- */
-const plainText = v => String(v || "").replace(/\[\/?[^\]]{1,8}\]/g, "").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (a, t, l) => l || t).replace(/^[~#>]\s?/gm, "");
+const plainText = v => String(v || "").replace(/\[\/?[가-힣]{1,6}(?:[ =][^\]]*)?\]/g, "").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (a, t, l) => l || t).replace(/^[~#>]\s?/gm, "");
 const CLASS_FILTERS = [["all", "전체"], ["0", "Class 0"], ["1", "Class 1"], ["2", "Class 2"], ["3", "Class 3"], ["4", "Class 4"], ["5", "Class 5"], ["DEADZONE", "Deadzone"], ["HABITABLE", "Habitable"], ["etc", "기타"]];
 let classFilter = "all";
 function drawersOf(kind) {
@@ -4528,7 +4611,23 @@ function classBadge(g, kind) {
    효과 태그: [손글씨] [속삭임] [흔들림] [글리치] [검열] [흐림] [빨강] [타자] [굵게] [기울임] [형광] … [/태그]
    링크: [[Level 11]] [[Entity 3]] [[Level 11|보일 글자]] [[로드맵]] · 본문의 "Level 11"은 자동 연결
    예전 표기: "■" 검열, 줄 앞 "~" 손글씨, 줄 앞 "#" 깨진 출력 */
-const FX_TAGS = { "손글씨": "fx-scr", "속삭임": "fx-wh", "흔들림": "fx-shk", "글리치": "fx-gl", "검열": "fx-rd", "흐림": "fx-blr", "빨강": "fx-red", "타자": "fx-typ", "굵게": "fx-b", "기울임": "fx-i", "형광": "fx-hl", "작게": "fx-sm", "반전": "fx-inv" };
+/* 글자 효과는 디스코드 로그 봇(/로그)의 효과를 그대로 옮겼습니다. [이름 빠르기=1 강도=1]글자[/이름] */
+const FX_TAGS = { "초점흐림": "ef-blur", "검열": "ef-censor", "깜빡임": "ef-flick", "글꼴뒤바뀜": "ef-font", "글리치": "ef-glitch", "글자바뀜": "ef-morph", "네온": "ef-neon", "픽셀깨짐": "ef-pixel",
+  "글자뒤섞임": "ef-scramble", "흔들림": "ef-shake", "페이드": "ef-type", "타이핑": "ef-typew", "물결": "ef-wave",
+  "노이즈": "cl-noise", "흑백노이즈": "cl-noisebw", "무지개": "cl-rainbow", "색바뀜": "cl-shift",
+  "손글씨": "fx-scr", "속삭임": "fx-wh", "빨강": "fx-red", "굵게": "fx-b", "기울임": "fx-i", "형광": "fx-hl", "작게": "fx-sm", "반전": "fx-inv",
+  "흐림": "ef-blur", "타자": "ef-typew" };
+const FX_RE = new RegExp("\\[(" + Object.keys(FX_TAGS).sort((a, b) => b.length - a.length).join("|") + ")((?:[ =][^\\]]*)?)\\]([\\s\\S]*?)\\[\\/\\1\\]", "g");
+function fxOpen(k, arg) {
+  const cls = FX_TAGS[k]; let st = "", extra = ""; arg = (arg || "").trim();
+  if (arg.startsWith("=")) { const v = arg.slice(1).trim();
+    if (k === "글자바뀜") extra = ` data-to="${v}"`;
+    else if (k === "색바뀜") { const [c1, c2] = v.split(/[,\s]+/); if (/^#[0-9a-f]{3,8}$/i.test(c1 || "")) st += `--c1:${c1};`; if (/^#[0-9a-f]{3,8}$/i.test(c2 || "")) st += `--c2:${c2};`; }
+    arg = ""; }
+  const sp = arg.match(/빠르기\s*=\s*([\d.]+)/), it = arg.match(/강도\s*=\s*([\d.]+)/);
+  if (sp && +sp[1] > 0) st += `--efs:${Math.min(8, +sp[1])};`; if (it && +it[1] > 0) st += `--efi:${Math.min(8, +it[1])};`;
+  return `<span class="${cls}"${st ? ` style="${st}"` : ""}${extra}>`;
+}
 const SITE_PAGES = { "메인": "#/", "인사 기록부": "#/staff", "레벨 지침서": "#/levels", "엔티티 대응서": "#/entities", "로드맵": "#/roadmap", "갱신 요청": "#/request" };
 const canSee = g => g && (g.status === "published" || S.admin);
 function linkTarget(raw) {
@@ -4556,7 +4655,7 @@ function richLine(line) {
   const fmt = x => {
     let t = h(x);
     t = t.replace(/■+/g, m => `\u0001${m}\u0002`).replace(/\u0002([^\u0001\u0002]{1,3}?)\u0001/g, "\u0002<b class=\"wh\">$1</b>\u0001").replace(/\u0002([^\u0001\u0002<]{1,3})$/, "\u0002<b class=\"wh\">$1</b>").replace(/\u0001/g, '<span class="rd">').replace(/\u0002/g, "</span>");
-    let prev; do { prev = t; t = t.replace(/\[(손글씨|속삭임|흔들림|글리치|검열|흐림|빨강|타자|굵게|기울임|형광|작게|반전)\]([\s\S]*?)\[\/\1\]/g, (all, k, inner) => `<span class="${FX_TAGS[k]}"${k === "타자" ? ` style="--n:${inner.replace(/<[^>]+>/g, "").length}"` : ""}>${inner}</span>`); } while (t !== prev);
+    let prev; do { prev = t; t = t.replace(FX_RE, (all, k, arg, inner) => fxOpen(k, arg) + inner + "</span>"); } while (t !== prev);
     t = t.replace(/\[\[([^\]|]+?)(?:\|([^\]]+))?\]\]/g, (all, tg, lab) => { const href = linkTarget(tg.replace(/&amp;/g, "&")); return href ? `<a class="xl" href="${href}">${lab || tg}</a>` : `<span class="xl dead" title="아직 열람할 수 없는 문서">${lab || tg}</span>`; });
     return autoLinks(t);
   };
@@ -4566,7 +4665,7 @@ function richLine(line) {
   return out;
 }
 const rich = v => String(v).split("\n").map(richLine).join("\n");
-const isCorrupt = g => Object.entries(g.body || {}).some(([k, v]) => k !== "image" && /■|(^|\n)[~#]|~|\[(글리치|검열)\]/.test(String(v)));
+const isCorrupt = g => Object.entries(g.body || {}).some(([k, v]) => k !== "image" && /■|(^|\n)[~#]|~|\[(글리치|검열|픽셀깨짐|노이즈|흑백노이즈)[\] ]/.test(String(v)));
 function protoItems(v) {
   const items = [];
   for (const raw of String(v).split("\n")) {
@@ -5269,17 +5368,30 @@ function admGuides(arg) {
   <div class="tbl"><table><thead><tr><th>종류</th><th>번호</th><th>명칭</th><th>등급</th><th>상태</th><th>판</th><th></th></tr></thead><tbody>
   ${all.map(g => `<tr><td>${g.kind === "level" ? "레벨" : "엔티티"}</td><td class="mono">${h(g.num)}</td><td>${h(g.title)}</td><td>${h(g.class)}</td><td>${st(g.status)}</td><td>${g.version}</td><td><a href="#/admin/guides/${h(g.id)}">편집</a></td></tr>`).join("")}</tbody></table></div>`;
 }
-const FX_BTNS = [["손글씨", "손글씨", "fx-scr"], ["속삭임", "속삭임", "fx-wh"], ["흔들림", "흔들림", "fx-shk"], ["글리치", "글리치", "fx-gl"], ["검열", "검열", "fx-rd"], ["흐림", "흐림", "fx-blr"], ["빨강", "빨강", "fx-red"], ["타자", "타자", "fx-typ"], ["굵게", "굵게", "fx-b"], ["형광", "형광", "fx-hl"], ["반전", "반전", "fx-inv"]];
+const FX_GROUPS = [["글자 효과", [["초점흐림", "초점 흐림"], ["검열", "검열"], ["깜빡임", "깜빡임"], ["글꼴뒤바뀜", "글꼴 뒤바뀜"], ["글리치", "글리치"], ["글자바뀜", "글자 바뀜"], ["네온", "네온"], ["픽셀깨짐", "픽셀 깨짐"], ["글자뒤섞임", "글자 뒤섞임"], ["흔들림", "흔들림"], ["페이드", "페이드 인/아웃"], ["타이핑", "타이핑"], ["물결", "물결"]]],
+  ["색 효과", [["노이즈", "노이즈 (컬러)"], ["흑백노이즈", "노이즈 (흑백)"], ["무지개", "무지개 색"], ["색바뀜", "색 바뀜 (스크롤)"]]],
+  ["꾸밈", [["손글씨", "손글씨"], ["속삭임", "속삭임"], ["빨강", "빨강"], ["굵게", "굵게"], ["형광", "형광"], ["반전", "반전"]]]];
 function fxToolbar() {
-  return `<div class="fxbar" role="toolbar" aria-label="텍스트 효과"><span class="fxb-lab mono">EFFECT</span>${FX_BTNS.map(([t, l, c]) => `<button type="button" class="fxb" data-fx="${t}"><span class="${c}">${l}</span></button>`).join("")}
-    <span class="fxb-sep"></span><button type="button" class="fxb" data-fx="__link">[[링크]]</button><button type="button" class="fxb" data-fx="__redact">■■■</button><button type="button" class="fxb" data-fx="__clear">효과 지우기</button>
-    <p class="note fxb-help">본문 칸에서 글자를 드래그해 고른 뒤 버튼을 누르세요. 링크는 [[Level 11]], [[Entity 3]], [[Level 11|보일 글자]], [[로드맵]] 처럼 씁니다. 본문 속 "Level 11"과 엔티티 이름은 자동으로 연결됩니다.</p></div>`;
+  return `<div class="fxbar" role="toolbar" aria-label="텍스트 효과"><div class="fxb-row"><span class="fxb-lab mono">EFFECT</span>
+    <label class="fxb-in">빠르기 <input type="number" id="fx_s" min="0.25" max="8" step="0.25" value="1"></label><label class="fxb-in">강도 <input type="number" id="fx_i" min="0.25" max="8" step="0.25" value="1"></label>
+    <label class="fxb-in">색 <input type="color" id="fx_c1" value="#ff5c7a"><input type="color" id="fx_c2" value="#5cb8ff"></label>
+    <span class="fxb-sep"></span><button type="button" class="fxb" data-fx="__link">[[링크]]</button><button type="button" class="fxb" data-fx="__redact">■■■</button><button type="button" class="fxb" data-fx="__clear">효과 지우기</button></div>
+    ${FX_GROUPS.map(([g, list]) => `<div class="fxb-row"><span class="fxb-g">${g}</span>${list.map(([t, l]) => `<button type="button" class="fxb" data-fx="${t}" title="[${t}]…[/${t}]">${l}</button>`).join("")}</div>`).join("")}
+    <p class="note fxb-help">본문 칸에서 글자를 드래그해 고른 뒤 버튼을 누르세요. 빠르기·강도가 1이 아니면 태그에 함께 들어갑니다. 글자 바뀜은 바뀔 글을 물어보고, 색 바뀜은 고른 두 색을 씁니다. 링크는 [[Level 11]], [[Entity 3]], [[Level 11|보일 글자]], [[로드맵]] 처럼 씁니다.</p></div>`;
 }
 function bindFxToolbar(form) {
   let last = null; form.addEventListener("focusin", e => { if (e.target.tagName === "TEXTAREA") last = e.target; });
+  const q = id => form.querySelector("#" + id);
   form.querySelectorAll(".fxb").forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => {
     const ta = last; if (!ta) return; const a = ta.selectionStart, z = ta.selectionEnd, v = ta.value, sel = v.slice(a, z), fx = b.dataset.fx; let ins;
-    if (fx === "__link") ins = `[[${sel || "Level 0"}]]`; else if (fx === "__redact") ins = sel ? "■".repeat([...sel].length) : "■■■■■■"; else if (fx === "__clear") ins = sel.replace(/\[\/?(손글씨|속삭임|흔들림|글리치|검열|흐림|빨강|타자|굵게|기울임|형광|작게|반전)\]/g, ""); else ins = `[${fx}]${sel || fx}[/${fx}]`;
+    if (fx === "__link") ins = `[[${sel || "Level 0"}]]`;
+    else if (fx === "__redact") ins = sel ? "■".repeat([...sel].length) : "■■■■■■";
+    else if (fx === "__clear") ins = sel.replace(new RegExp("\\[\\/?(" + Object.keys(FX_TAGS).join("|") + ")(?:[ =][^\\]]*)?\\]", "g"), "");
+    else { let arg = ""; const sp = +q("fx_s").value || 1, it = +q("fx_i").value || 1;
+      if (fx === "글자바뀜") { const to = prompt("바뀔 글을 적어 주세요.", ""); if (to === null) return; arg = "=" + to.replace(/[\]\n]/g, " "); }
+      else if (fx === "색바뀜") arg = `=${q("fx_c1").value},${q("fx_c2").value}`;
+      else { if (sp !== 1) arg += ` 빠르기=${sp}`; if (it !== 1) arg += ` 강도=${it}`; }
+      ins = `[${fx}${arg}]${sel || "글자"}[/${fx}]`; }
     ta.setRangeText(ins, a, z, "select"); ta.focus(); ta.dispatchEvent(new Event("input", { bubbles: true })); }; });
 }
 function guideEditor(g) {
@@ -5302,9 +5414,9 @@ function guideEditor(g) {
 function bindGuideAdm(arg) {
   if (!arg) return;
   const $ = id => document.getElementById(id), g0 = arg === "new" ? null : S.guides.find(g => g.id === arg);
-  const prev = () => { const kind = $("g_kind").value, body = {}; for (const [k] of TPL[kind]) { const el = $("b_" + k); if (el && el.value.trim()) body[k] = el.value.trim(); }
+  const prev = () => { if (!$("g_kind") || !$("g_prev")) return; const kind = $("g_kind").value, body = {}; for (const [k] of TPL[kind]) { const el = $("b_" + k); if (el && el.value.trim()) body[k] = el.value.trim(); }
     const g = { kind, slug: $("g_slug").value.trim(), num: $("g_num").value, title: $("g_title").value, class: $("g_class").value, body };
-    $("g_prev").innerHTML = (body.code || body.doctitle ? `<div class="gd-docid"><span class="mono">S.I.L.T. · ${h(body.code || "")}</span><b>${h(body.doctitle || "")}</b></div>` : "") + DOC_SECS[kind].map(([id, ko, en, keys]) => `<section class="gd-sec"><h2 class="gd-h"><span class="gd-ic" aria-hidden="true">${SEC_ICON[id]}</span>${ko}<small>${en}</small></h2>${secBody(kind, g, keys)}</section>`).join(""); };
+    $("g_prev").innerHTML = (body.code || body.doctitle ? `<div class="gd-docid"><span class="mono">S.I.L.T. · ${h(body.code || "")}</span><b>${h(body.doctitle || "")}</b></div>` : "") + DOC_SECS[kind].map(([id, ko, en, keys]) => `<section class="gd-sec"><h2 class="gd-h"><span class="gd-ic" aria-hidden="true">${SEC_ICON[id]}</span>${ko}<small>${en}</small></h2>${secBody(kind, g, keys)}</section>`).join(""); efWatch($("g_prev")); };
   let pt = 0; $("gf").addEventListener("input", () => { clearTimeout(pt); pt = setTimeout(prev, 250); }); prev();
   bindFxToolbar($("gf"));
   $("g_kind").onchange = () => { $("g_body").innerHTML = fieldInputs($("g_kind").value, {}); prev(); };
@@ -5357,6 +5469,66 @@ function bindNotices() {
 /* ---------- 라우터 ---------- */
 function route() { const p = (location.hash.replace(/^#\/?/, "") || "home").split("/").map(decodeURIComponent); return p; }
 let admFetched = 0;
+/* ---------- 글자 효과 엔진 (디스코드 로그 봇 /로그 의 효과를 옮김) ---------- */
+(function () { const d = document.createElement("div"); d.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
+  d.innerHTML = '<svg width="0" height="0"><filter id="efpx3" x="0" y="0"><feFlood x="1" y="1" height="1" width="1"/><feComposite width="3" height="3"/><feTile result="a"/><feComposite in="SourceGraphic" in2="a" operator="in"/><feMorphology operator="dilate" radius="1.5"/></filter><filter id="efpx5" x="0" y="0"><feFlood x="2" y="2" height="1" width="1"/><feComposite width="5" height="5"/><feTile result="a"/><feComposite in="SourceGraphic" in2="a" operator="in"/><feMorphology operator="dilate" radius="2.5"/></filter><filter id="efnz"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.6" numOctaves="1" seed="3"/><feDisplacementMap in="SourceGraphic" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter></svg>';
+  document.body.appendChild(d); })();
+const EFCH = ".ef-shake,.ef-wave,.ef-scramble,.ef-font,.ef-type,.ef-typew,.ef-neon,.ef-morph";
+const EFFONTS = ['"Gowun Dodum",sans-serif', '"Do Hyeon",sans-serif', '"Nanum Pen Script",cursive', '"Gaegu",cursive', '"Dokdo",cursive', '"East Sea Dokdo",cursive', '"Nanum Gothic Coding",monospace', '"Hiikr",sans-serif', 'serif'];
+const SCR = "アイウエオカキクケコサシスセソ가나다라마바사아자차카타파하ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#$%&@?!*<>/";
+const efRnd = (a, b) => (a + Math.random() * (b - a)).toFixed(2);
+function efSpeed(el) { const sp = el.closest('[style*="--efs"]'); const v = sp ? parseFloat(getComputedStyle(sp).getPropertyValue("--efs")) : 1; return v > 0 ? v : 1; }
+function efSplit(root) {
+  root.querySelectorAll(EFCH).forEach(sp => {
+    if (sp.querySelector(".efc")) return;
+    const w = document.createTreeWalker(sp, NodeFilter.SHOW_TEXT, null), ts = []; let n, i = 0; const keepWs = !!sp.closest(".ef-morph"); while ((n = w.nextNode())) ts.push(n);
+    ts.forEach(t => { const f = document.createDocumentFragment();
+      Array.from(t.data).forEach(ch => { if (ch.trim() === "" && !keepWs) { f.appendChild(document.createTextNode(ch)); return; }
+        const c = document.createElement("span"); c.className = "efc"; c.textContent = ch; c.setAttribute("data-o", ch); c.style.cssText = "--i:" + (i++) + ";--sd:" + efRnd(.22, .5) + "s"; f.appendChild(c); });
+      t.parentNode.replaceChild(f, t); });
+    if (sp.closest(".ef-shake")) sp.querySelectorAll(".efc").forEach(c => { c.style.setProperty("--shn", "efSh" + (1 + Math.floor(Math.random() * 4))); c.style.setProperty("--sdl", "-" + efRnd(0, .5) + "s"); });
+    if (sp.closest(".ef-neon")) sp.querySelectorAll(".efc").forEach(c => { c.style.setProperty("--nd", efRnd(2.6, 5.5) + "s"); c.style.setProperty("--ndl", "-" + efRnd(0, 5) + "s"); });
+  });
+  root.querySelectorAll(".ef-blur").forEach(g => { if (g.querySelector(":scope>.efbm")) return; const bm = document.createElement("span"); bm.className = "efbm"; while (g.firstChild) bm.appendChild(g.firstChild); g.appendChild(bm);
+    ["efbg efbg-1", "efbg efbg-2", "efbg efbg-3"].forEach(cn => { const L = document.createElement("span"); L.className = cn; L.setAttribute("aria-hidden", "true"); bm.childNodes.forEach(ch => L.appendChild(ch.cloneNode(true))); g.appendChild(L); }); });
+  root.querySelectorAll(".ef-glitch").forEach(g => { if (g.querySelector(":scope>.efgl")) return; const gm = document.createElement("span"); gm.className = "efgm"; while (g.firstChild) gm.appendChild(g.firstChild); g.appendChild(gm);
+    ["efgl efgl-a", "efgl efgl-b"].forEach(cn => { const L = document.createElement("span"); L.className = cn; L.setAttribute("aria-hidden", "true"); gm.childNodes.forEach(ch => L.appendChild(ch.cloneNode(true))); g.insertBefore(L, gm); }); });
+}
+const efLock = c => { if (c._w) return; const r = c.getBoundingClientRect(); if (!r.width) return; c._w = 1; c.style.width = r.width + "px"; };
+const efIO = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { e.target._vis = e.isIntersecting; }), { rootMargin: "80px 0px" }) : null;
+const tyIO = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { e.target._want = e.isIntersecting ? 1 : 0; }), { rootMargin: "-10% 0px -10% 0px" }) : null;
+const shIO = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("efdone", e.isIntersecting)), { rootMargin: "-18% 0px -18% 0px" }) : null;
+function efWatch(root) {
+  root = root || app; efSplit(root);
+  root.querySelectorAll(".ef-font,.ef-scramble").forEach(e => { if (efIO) efIO.observe(e); else e._vis = true; });
+  root.querySelectorAll(".ef-type,.ef-typew,.ef-morph").forEach(e => { if (tyIO) tyIO.observe(e); else { e._want = 1; } });
+  root.querySelectorAll(".cl-shift").forEach(e => { if (shIO) shIO.observe(e); else e.classList.add("efdone"); });
+}
+if (!RM) setInterval(() => {
+  const now = Date.now();
+  document.querySelectorAll(".ef-font,.ef-scramble").forEach(e => { if (!e._vis) return; const cs = e.querySelectorAll(".efc"), spd = efSpeed(e); if (!cs.length) return;
+    if (e.classList.contains("ef-font") && (!e._ft || now >= e._ft)) { e._ft = now + 140 / (3 * spd); cs.forEach(c => { efLock(c); if (Math.random() < .45) c.style.fontFamily = EFFONTS[Math.floor(Math.random() * EFFONTS.length)]; }); }
+    if (e.classList.contains("ef-scramble")) { if (!e._st) e._st = now + 600 + Math.random() * 1200;
+      if (now >= e._st) { const D = 1100 / spd, p = (now - e._st) / D, n = cs.length;
+        cs.forEach((c, k) => { efLock(c); if (p >= 1 || k < Math.floor(p * n * 1.15 - n * .15)) c.textContent = c.getAttribute("data-o"); else if (Math.random() < .7) c.textContent = SCR.charAt(Math.floor(Math.random() * SCR.length)); });
+        if (p >= 1) e._st = now + (1600 + Math.random() * 2400) / spd; } } });
+  document.querySelectorAll(".ef-morph").forEach(e => { const spd = efSpeed(e), to = Array.from(e.getAttribute("data-to") || ""); let p = e._mp || 0; const goal = e._want ? 1 : 0; if (p === goal && !e.classList.contains("mx")) return;
+    p = goal > p ? Math.min(1, p + 40 / (1100 / spd)) : Math.max(0, p - 40 / (1100 / spd)); e._mp = p;
+    const cs = [...e.querySelectorAll(".efc")], orig = cs.filter(c => c.getAttribute("data-o"));
+    while (cs.length < to.length) { const x = document.createElement("span"); x.className = "efc"; x.setAttribute("data-o", ""); if (cs.length) cs[cs.length - 1].after(x); else e.appendChild(x); cs.push(x); }
+    const n = cs.length;
+    cs.forEach((c, k) => { if (c._th == null) c._th = (k / Math.max(1, n)) * .6 + Math.random() * .15; const b = to[k] || ""; let t;
+      if (p >= c._th + .25) t = b; else if (p > c._th) t = Math.random() < .75 ? SCR.charAt(Math.floor(Math.random() * SCR.length)) : b; else t = k < orig.length ? c.getAttribute("data-o") : "";
+      if (c.getAttribute("data-o") === "" && p <= c._th) t = ""; if (c.textContent !== t) c.textContent = t; });
+    e.classList.toggle("mx", p > 0 && p < 1); });
+  document.querySelectorAll(".ef-typew").forEach(e => { const spd = efSpeed(e); if (e._tt && now < e._tt) return; const cs = e.querySelectorAll(".efc"); let on = e.querySelectorAll(".efc.on").length; if (!cs.length) return;
+    if (e._want && on < cs.length) { cs[on].classList.add("on"); on++; e._tt = now + (70 + Math.random() * 60) / (3 * spd); }
+    else if (!e._want && on > 0) { cs[on - 1].classList.remove("on"); on--; e._tt = now + 35 / (3 * spd); } else e._tt = now + 120;
+    e.querySelectorAll(".cur,.cur0").forEach(c => c.classList.remove("cur", "cur0")); if (e._want || on > 0) { if (on > 0) cs[on - 1].classList.add("cur"); else cs[0].classList.add("cur0"); } });
+  document.querySelectorAll(".ef-type").forEach(e => { const spd = efSpeed(e); if (e._tt && now < e._tt) return; e._tt = now + 55 / spd;
+    if (e._want) { const c = e.querySelector(".efc:not(.on)"); if (c) c.classList.add("on"); } else { const on = e.querySelectorAll(".efc.on"); if (on.length) on[on.length - 1].classList.remove("on"); } });
+}, 40);
+else document.addEventListener("efwatch", () => {});
 function render(quiet) {
   const [r, a, b] = route();
   document.querySelectorAll("#nav a").forEach(x => x.classList.toggle("on", x.dataset.r === r));
@@ -5373,7 +5545,8 @@ function render(quiet) {
   const sx = r === "staff" && a && S.staff.find(x => x.code === a); document.documentElement.classList.toggle("acc-blue", !!(sx && sx.dept === "argos"));
   app.innerHTML = html; app.className = "wrap pg-" + (r || "home") + (RM ? "" : " enter");
   [...app.children].forEach((c, i) => c.style.setProperty("--n", i));
-  bind();
+  bind(); efWatch(app);
+  if (RM) app.querySelectorAll(".ef-type .efc,.ef-typew .efc").forEach(c => c.classList.add("on"));
   app.querySelectorAll("h1, h2").forEach(el => { if (!el.children.length) scramble(el); });
   window.scrollTo(0, 0);
 }
