@@ -1733,6 +1733,72 @@ main.wrap{overflow-x:clip}
 .idc3.m-rust>.i3-body,.idc3.m-rust>.i3-line{-webkit-mask-image:var(--tx-ragged);mask-image:var(--tx-ragged);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .idc3.m-torn.m-rust>.i3-body,.idc3.m-torn.m-rust>.i3-line{-webkit-mask-image:var(--tx-tearmask),var(--tx-ragged);mask-image:var(--tx-tearmask),var(--tx-ragged);-webkit-mask-composite:source-in;mask-composite:intersect}
 
+/* ===== v24 :: 익명 게시판 ===== */
+.bd-me,.bd-login{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 16px;padding:10px 14px;border:1px solid #2f2f2c;background:rgba(12,12,11,.85);font-size:14px}
+.bd-me span:nth-child(2){flex:1;min-width:0}
+.bd-me.gone{border-color:#6a2a24;color:#e6b7b0}
+.bd-dot{width:9px;height:9px;border-radius:50%;background:#55534d;flex:none}
+.bd-dot.on{background:#7fd08a;box-shadow:0 0 8px #7fd08a}
+.bd-login .bd-lt{flex:1 1 200px;color:#b9b7ae}
+.bd-login .i{width:auto;flex:1 1 130px;min-width:0;padding:8px 10px}
+.bd-write .form{display:grid;gap:10px;margin-top:10px}
+.bd-ti{font-size:17px;font-weight:700}
+.bd-fr{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:flex-end}
+.bd-fr .note{margin-right:auto}
+.bd-list{padding-bottom:10px}
+#bdList{display:grid;margin-top:8px}
+.bd-row{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 6px;border-bottom:1px solid #262624;color:inherit;text-decoration:none;position:relative;transition:background .15s}
+.bd-row:hover{background:rgba(255,255,255,.03)}
+.bd-row:hover .bd-t{color:var(--y)}
+.bd-row::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:2px;background:var(--y);transform:scaleY(0);transition:transform .2s}
+.bd-row:hover::before{transform:scaleY(1)}
+.bd-no{color:#6d6b64;font-size:12px}
+.bd-main{display:grid;gap:3px;min-width:0}
+.bd-t{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bd-pv{color:#9a988f;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bd-meta{display:flex;align-items:center;gap:12px;color:#9a988f;font-size:12.5px;white-space:nowrap}
+.bd-c{display:inline-flex;align-items:center;gap:4px;color:#9a988f;font-size:13px}
+.bd-c svg,.bd-like svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+.bd-c.heart{color:#e8655a}
+.bd-more{display:flex;justify-content:center;margin-top:12px}
+.bd-post{padding-top:30px}
+.bd-ph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.bd-anon{display:inline-flex;align-items:center;gap:8px}
+.bd-ava{width:26px;height:26px;border-radius:50%;background:#2a2a27 radial-gradient(circle at 50% 38%,#6d6b64 0 5px,transparent 5.5px),radial-gradient(ellipse 9px 6px at 50% 100%,#6d6b64 90%,transparent 100%) #2a2a27;border:1px solid #3a3a37}
+.bd-pt{font-size:clamp(20px,3vw,26px);margin:0 0 12px;line-height:1.3}
+.bd-pb{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;font-size:15.5px;color:#dedcd4}
+.bd-pf{display:flex;align-items:center;gap:14px;margin-top:20px;padding-top:12px;border-top:1px dashed #33332f}
+.bd-like{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:transparent;border:1px solid #3a3a37;color:#c7c5bc;cursor:pointer;font:600 13px inherit}
+.bd-like:hover:not(:disabled){border-color:#e8655a;color:#e8655a}
+.bd-like.on{border-color:#e8655a;color:#e8655a;background:rgba(232,101,90,.1)}
+.bd-like.on svg{fill:currentColor}
+.bd-like:disabled{opacity:.55;cursor:not-allowed}
+.bd-like.pop svg{animation:hpop .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes hpop{40%{transform:scale(1.45)}}
+.bd-del{margin-left:auto;background:none;border:0;color:#8f8d85;font-size:12.5px;cursor:pointer;text-decoration:underline}
+.bd-del.sure{color:#ff7a6e}
+.bd-cmts{margin-top:18px}
+.bd-cl{list-style:none;margin:10px 0 0;padding:0;display:grid}
+.bd-cm{padding:12px 4px;border-bottom:1px solid #262624}
+.bd-cm.op .bd-ch b{color:var(--y)}
+.bd-ch{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.bd-cm p{margin:0 0 6px;white-space:pre-wrap;overflow-wrap:anywhere;color:#dedcd4}
+.bd-cf{display:flex;align-items:center;gap:10px}
+.bd-cf .bd-like{padding:3px 9px;font-size:12px}
+.bd-cform{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:14px}
+.bd-cform .msg{grid-column:1/-1}
+.ab-p{border:1px solid #2f2f2c;margin-bottom:8px;padding:0 12px;background:#0e0e0d}
+.ab-p.hid{opacity:.6;border-style:dashed}
+.ab-p summary{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;padding:10px 0;cursor:pointer}
+.ab-w{color:var(--y);font-size:12.5px}
+.ab-body{white-space:pre-wrap;overflow-wrap:anywhere;color:#cfcdc4;padding:6px 0;border-top:1px dashed #2f2f2c}
+.ab-cl{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:6px}
+.ab-cl li{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13.5px;padding:6px 0;border-top:1px solid #222}
+.ab-cl li.hid{opacity:.55}
+.btn.danger{color:#ff7a6e}
+@media(max-width:600px){.bd-row{grid-template-columns:minmax(0,1fr);gap:6px}.bd-no{display:none}.ab-cl li{grid-template-columns:minmax(0,1fr)}.bd-cform{grid-template-columns:minmax(0,1fr)}}
+.bd-ava{background:#2a2a27 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Ccircle cx='13' cy='10' r='4.5' fill='%237a7870'/%3E%3Cpath d='M4.5 23c1.2-4.6 4.6-7 8.5-7s7.3 2.4 8.5 7' fill='%237a7870'/%3E%3C/svg%3E") center/100% no-repeat}
+
 </style>
 </head>
 <body>
@@ -1747,6 +1813,7 @@ main.wrap{overflow-x:clip}
     <a href="#/levels" data-r="levels">레벨 지침서</a>
     <a href="#/entities" data-r="entities">엔티티 대응서</a>
     <a href="#/roadmap" data-r="roadmap">로드맵</a>
+    <a href="#/board" data-r="board">익명 게시판</a>
     <a href="#/request" data-r="request">갱신 요청</a>
   </nav>
   <div class="top-r">
@@ -4358,7 +4425,7 @@ const TPL = {
   level: [["code", "문서 번호"], ["doctitle", "규정명"], ["summary", "개요", "text", 1], ["environment", "환경"], ["hazards", "위험 요소"], ["protocol", "생존 지침", "list"], ["entities", "출현 엔티티"], ["resources", "자원"], ["entrances", "진입 경로"], ["exits", "이탈 경로"], ["remarks", "비고", "text", 1], ["tags", "난이도 키워드 (쉼표로 구분)"], ["image", "사진 주소 (https://…)"], ["image_cap", "사진 설명"]],
   entity: [["code", "문서 번호"], ["doctitle", "규정명"], ["habitat", "출현 레벨"], ["appearance", "외형"], ["behavior", "행동"], ["protocol", "대응 지침", "list"], ["weakness", "유효 수단"], ["remarks", "비고", "text", 1], ["tags", "위험도 키워드 (쉼표로 구분)"], ["image", "사진 주소 (https://…)"], ["image_cap", "사진 설명"]]
 };
-const ERR = { AUTH: "사번 또는 접속 코드가 맞지 않습니다.", LOCKED: "실패가 반복되어 5분간 접속이 잠겼습니다.", NO_RIGHT: "이 종류의 지침서를 요청할 권한이 없습니다.", NO_GUIDE: "대상 문서를 찾을 수 없습니다.", TOO_MANY: "심사 대기 중인 요청이 너무 많습니다. 결과를 기다려 주세요.", TOO_LONG: "내용이 너무 깁니다.", NOT_PENDING: "이미 처리된 요청입니다.", NOT_ADMIN: "관리자 권한이 없습니다.", SHORT_PASS: "접속 코드는 4자 이상이어야 합니다.", NO_NAME: "성명은 반드시 적어야 합니다." };
+const ERR = { GONE: "사망 · 실종 처리된 대원은 게시판을 이용할 수 없습니다.", TOO_FAST: "조금 뒤에 다시 올려 주세요. (글 30초, 댓글 5초 간격)", EMPTY: "내용을 적어 주세요.", NOT_MINE: "본인이 쓴 것만 지울 수 있습니다.", NOT_FOUND: "글을 찾을 수 없습니다. 지워졌거나 숨겨진 글입니다.", AUTH: "사번 또는 접속 코드가 맞지 않습니다.", LOCKED: "실패가 반복되어 5분간 접속이 잠겼습니다.", NO_RIGHT: "이 종류의 지침서를 요청할 권한이 없습니다.", NO_GUIDE: "대상 문서를 찾을 수 없습니다.", TOO_MANY: "심사 대기 중인 요청이 너무 많습니다. 결과를 기다려 주세요.", TOO_LONG: "내용이 너무 깁니다.", NOT_PENDING: "이미 처리된 요청입니다.", NOT_ADMIN: "관리자 권한이 없습니다.", SHORT_PASS: "접속 코드는 4자 이상이어야 합니다.", NO_NAME: "성명은 반드시 적어야 합니다." };
 const errMsg = e => { const m = String(e && e.message || e); for (const k in ERR) if (m.includes(k)) return ERR[k]; return "처리하지 못했습니다: " + m; };
 
 /* ---------- 번짐 ---------- */
@@ -4414,7 +4481,7 @@ const D = DEMO ? (() => {
     id, guides, staff: people.map(p => p.row), secrets: people.map(p => p.sec),
     routes: window.SEED.routes.map((r, i) => Object.assign({ id: i + 1 }, r)),
     notices: [{ id: 1, day: 0, title: "보충 인원 배속 안내", body: "S.I.L.T. 상층부의 결정에 따라 F팀에 보충 인원이 배속되었습니다.\n배속 대원은 인사 기록부에서 본인 기록을 확인하십시오.", pinned: true, created_at: "2026-12-01T09:00:00Z" }],
-    requests: [], apps: [], day: { day: 3, total: 10 }, undo: {}
+    requests: [], apps: [], day: { day: 3, total: 10 }, undo: {}, bposts: [], bcomments: [], blikes: []
   };
 })() : null;
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -4479,6 +4546,41 @@ const api = {
     ]);
     return { secrets, requests, undo: undo ? undo.value : {}, apps };
   },
+  /* ----- 익명 게시판 ----- */
+  async boardList(page) {
+    if (DEMO && !D._bseed) { D._bseed = 1; const a = D.staff[0], b = D.staff[1] || D.staff[0], t = Date.now();
+      D.bposts.push({ id: D.id(), staff_id: a.id, title: "어제 Level 5 복도에서 들린 소리", body: "순찰 끝나고 돌아오는 길에 복도 끝에서 누가 내 이름을 불렀는데\n돌아보니까 아무도 없었음.\n다른 사람도 이런 적 있어?", hidden: false, like_count: 2, created_at: new Date(t - 3600e3 * 5).toISOString() },
+        { id: D.id(), staff_id: b.id, title: "배급 아몬드 물 언제 다시 와요", body: "벌써 사흘째 안 들어옴.", hidden: false, like_count: 0, created_at: new Date(t - 3600e3 * 26).toISOString() });
+      D.bcomments.push({ id: D.id(), post_id: D.bposts[0].id, staff_id: b.id, body: "나도 들었음. 근데 내 이름이 아니라 처음 듣는 이름이었어.", hidden: false, like_count: 1, created_at: new Date(t - 3600e3 * 4).toISOString() }); }
+    if (DEMO) return D.bposts.filter(p => !p.hidden).sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(page * 20, page * 20 + 20).map(p => ({ id: p.id, title: p.title, preview: p.body.slice(0, 140), like_count: p.like_count, comment_count: D.bcomments.filter(c => c.post_id === p.id && !c.hidden).length, created_at: p.created_at }));
+    return await q(sb.rpc("board_list", { p_page: page || 0 })) || [];
+  },
+  async boardGet(id, cred) {
+    if (DEMO) { const p = D.bposts.find(x => x.id === id && !x.hidden); if (!p) throw new Error("NOT_FOUND"); const me = cred && (D.staff.find(x => x.code === cred.code) || {}).id;
+      const cs = D.bcomments.filter(c => c.post_id === id && !c.hidden).sort((a, b) => a.created_at.localeCompare(b.created_at)); const order = [];
+      cs.forEach(c => { if (c.staff_id !== p.staff_id && !order.includes(c.staff_id)) order.push(c.staff_id); });
+      const lk = (k, t) => !!me && D.blikes.some(l => l.staff_id === me && l.kind === k && l.target === t);
+      return { id: p.id, title: p.title, body: p.body, like_count: p.like_count, comment_count: cs.length, created_at: p.created_at, mine: !!me && p.staff_id === me, liked: lk("post", p.id),
+        comments: cs.map(c => ({ id: c.id, body: c.body, like_count: c.like_count, created_at: c.created_at, who: c.staff_id === p.staff_id ? "글쓴이" : "익명" + (order.indexOf(c.staff_id) + 1), mine: !!me && c.staff_id === me, liked: lk("comment", c.id) })) }; }
+    const d = await q(sb.rpc("board_get", { p_post: id, p_code: cred ? cred.code : null, p_pass: cred ? cred.pass : null })); if (d && d.error) throw new Error(d.error); return d;
+  },
+  async boardCall(fn, cred, args) {
+    if (DEMO) { const me = D.staff.find(x => x.code === cred.code); if (!me) throw new Error("AUTH"); const gone = me.dead || (me.marks || []).includes("missing"); const now = new Date().toISOString();
+      if (fn !== "board_delete" && gone) throw new Error("GONE");
+      if (fn === "board_write") { const id = D.id(); D.bposts.push({ id, staff_id: me.id, title: args.p_title.trim().slice(0, 60), body: args.p_body.trim().slice(0, 3000), hidden: false, like_count: 0, created_at: now }); return { id }; }
+      if (fn === "board_comment") { D.bcomments.push({ id: D.id(), post_id: args.p_post, staff_id: me.id, body: args.p_body.trim().slice(0, 800), hidden: false, like_count: 0, created_at: now }); return { ok: true }; }
+      if (fn === "board_like") { const i = D.blikes.findIndex(l => l.staff_id === me.id && l.kind === args.p_kind && l.target === args.p_id); if (i >= 0) D.blikes.splice(i, 1); else D.blikes.push({ staff_id: me.id, kind: args.p_kind, target: args.p_id });
+        const n = D.blikes.filter(l => l.kind === args.p_kind && l.target === args.p_id).length; const t = (args.p_kind === "post" ? D.bposts : D.bcomments).find(x => x.id === args.p_id); if (t) t.like_count = n; return { liked: i < 0, count: n }; }
+      if (fn === "board_delete") { const arr = args.p_kind === "post" ? D.bposts : D.bcomments; const i = arr.findIndex(x => x.id === args.p_id && x.staff_id === me.id); if (i < 0) throw new Error("NOT_MINE"); arr.splice(i, 1); return { ok: true }; } }
+    const d = await q(sb.rpc(fn, Object.assign({ p_code: cred.code, p_pass: cred.pass }, args))); if (d && d.error) throw new Error(d.error); return d;
+  },
+  async boardAdmin() {
+    if (DEMO) return clone({ posts: D.bposts.slice().sort((a, b) => b.created_at.localeCompare(a.created_at)), comments: D.bcomments });
+    const [posts, comments] = await Promise.all([q(sb.from("board_posts").select("*").order("created_at", { ascending: false }).limit(300)), q(sb.from("board_comments").select("*").order("created_at").limit(2000))]);
+    return { posts, comments };
+  },
+  async boardAdminSet(kind, id, patch) { const t = kind === "post" ? "board_posts" : "board_comments"; if (DEMO) { const x = (kind === "post" ? D.bposts : D.bcomments).find(y => y.id === id); if (x) Object.assign(x, patch); return; } await q(sb.from(t).update(patch).eq("id", id)); },
+  async boardAdminDel(kind, id) { if (DEMO) { const arr = kind === "post" ? D.bposts : D.bcomments; const i = arr.findIndex(y => y.id === id); if (i >= 0) arr.splice(i, 1); if (kind === "post") D.bcomments = D.bcomments.filter(c => c.post_id !== id); return; } await q(sb.from(kind === "post" ? "board_posts" : "board_comments").delete().eq("id", id)); },
   async pending() {
     if (DEMO) return { reqs: D.requests.filter(r => r.status === "pending").map(r => ({ id: r.id, staff_code: r.staff_code, kind: r.kind, action: r.action })), apps: D.apps.filter(a => a.status === "pending").map(a => ({ id: a.id, ticket: a.ticket, dept: a.payload && a.payload.dept, name: a.payload && a.payload.orig && a.payload.orig.name, codename: a.payload && a.payload.codename })) };
     const [reqs, apps] = await Promise.all([
@@ -4586,6 +4688,73 @@ function setWho() {
   if (S.admin) { b.innerHTML = `관리자${ALERT.n ? `<b class="nbadge">${ALERT.n}</b>` : ""}`; b.className = "who in"; alertPoll(); }
   else if (S.runner) { b.textContent = S.runner.code; b.className = "who in"; }
   else { b.textContent = "접속"; b.className = "who"; }
+}
+
+/* ---------- 익명 게시판 ---------- */
+const ago = ts => { const d = (Date.now() - new Date(ts)) / 1000; if (d < 60) return "방금"; if (d < 3600) return Math.floor(d / 60) + "분 전"; if (d < 86400) return Math.floor(d / 3600) + "시간 전"; if (d < 86400 * 7) return Math.floor(d / 86400) + "일 전"; const t = new Date(ts); return `${t.getMonth() + 1}/${t.getDate()}`; };
+const IC_HEART = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.2 12.9a4.7 4.7 0 0 1 6.6-6.7L12 7.4l1.2-1.2a4.7 4.7 0 0 1 6.6 6.7Z"/></svg>`;
+const IC_CMT = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4Z"/></svg>`;
+function boardMe() { if (!S.runner) return { state: "out" }; const s = S.staff.find(x => x.code === S.runner.code); if (s && (s.dead || (s.marks || []).includes("missing"))) return { state: "gone", s }; return { state: "in", s }; }
+function boardAuth() {
+  const me = boardMe();
+  if (me.state === "in") return `<div class="bd-me"><span class="bd-dot on"></span><span>인증됨 · <b>${h(S.runner.code)}</b> · 글과 댓글은 <b>익명</b>으로 올라갑니다.</span><button class="btn ghost sm" type="button" id="bdOut">인증 해제</button></div>`;
+  if (me.state === "gone") return `<div class="bd-me gone"><span class="bd-dot"></span><span><b>${h(S.runner.code)}</b> · 사망 · 실종 처리된 대원은 글, 댓글, 좋아요를 쓸 수 없습니다. 읽기만 가능합니다.</span><button class="btn ghost sm" type="button" id="bdOut">인증 해제</button></div>`;
+  return `<form class="bd-login" id="bdLog"><span class="bd-dot"></span><span class="bd-lt">글을 쓰려면 대원 인증이 필요합니다.</span><input class="i" id="bdCode" placeholder="사번 / 코드네임" autocomplete="username" required><input class="i" id="bdPass" type="password" placeholder="접속 코드" autocomplete="current-password" required><button class="btn sm" type="submit">인증</button><span class="msg err" id="bdErr" hidden></span></form>`;
+}
+function pageBoard() {
+  const me = boardMe();
+  return `<div class="sec-head"><div><span class="kick">ANONYMOUS CHANNEL // 대나무숲</span><h2>익명 게시판</h2><p>인증한 대원만 글, 댓글, 좋아요를 남길 수 있습니다. 작성자는 드러나지 않으며, 관리자만 확인할 수 있습니다.</p></div></div>
+  ${boardAuth()}
+  ${me.state === "in" ? `<section class="hf bd-write" id="bdWrite"><span class="hf-tag">NEW POST // 글쓰기</span>
+    <form class="form" id="bdF"><input class="i bd-ti" id="bdTitle" maxlength="60" placeholder="제목" required>
+      <textarea class="i" id="bdBody" rows="5" maxlength="3000" placeholder="내용을 적어 주세요. 익명으로 올라갑니다." required></textarea>
+      <div class="bd-fr"><span class="mono note" id="bdCnt">0 / 3000</span><span class="msg err" id="bdFErr" hidden></span><button class="btn" type="submit">익명으로 올리기</button></div></form></section>` : ""}
+  <section class="hf bd-list"><span class="hf-tag">FEED // 최근 글</span><div id="bdList"><p class="note">불러오는 중…</p></div><div class="bd-more"><button class="btn ghost sm" type="button" id="bdMore" hidden>더 보기</button></div></section>`;
+}
+function bdRow(p, i) { return `<a class="bd-row" href="#/board/${encodeURIComponent(p.id)}"><span class="bd-no mono">${String(i + 1).padStart(3, "0")}</span><span class="bd-main"><b class="bd-t">${h(p.title)}</b><span class="bd-pv">${h(p.preview)}</span></span><span class="bd-meta"><span class="mono">${h(ago(p.created_at))}</span><span class="bd-c heart">${IC_HEART}${p.like_count | 0}</span><span class="bd-c">${IC_CMT}${p.comment_count | 0}</span></span></a>`; }
+function bindBoardAuth() {
+  const f = document.getElementById("bdLog");
+  if (f) f.onsubmit = async e => { e.preventDefault(); const err = document.getElementById("bdErr"); err.hidden = true;
+    const cred = { code: document.getElementById("bdCode").value.trim().toUpperCase(), pass: document.getElementById("bdPass").value };
+    try { S.runner = await api.runnerLogin(cred.code, cred.pass); S.cred = cred; store.set("async_runner", cred); setWho(); render("silent"); } catch (x) { err.textContent = errMsg(x); err.hidden = false; } };
+  const o = document.getElementById("bdOut"); if (o) o.onclick = () => { S.runner = null; S.cred = null; store.set("async_runner", null); setWho(); render("silent"); };
+}
+function bindBoard() {
+  bindBoardAuth(); let page = 0, all = [];
+  const load = async () => { const box = document.getElementById("bdList"); if (!box) return; try { const L = await api.boardList(page); all = all.concat(L);
+      box.innerHTML = all.length ? all.map(bdRow).join("") : `<p class="empty">아직 글이 없습니다.</p>`; const m = document.getElementById("bdMore"); if (m) m.hidden = L.length < 20; }
+    catch (x) { box.innerHTML = `<p class="msg err">${h(errMsg(x))}</p>`; } };
+  load(); const m = document.getElementById("bdMore"); if (m) m.onclick = () => { page++; load(); };
+  const f = document.getElementById("bdF"); if (!f) return;
+  const body = document.getElementById("bdBody"); body.oninput = () => { document.getElementById("bdCnt").textContent = `${body.value.length} / 3000`; };
+  f.onsubmit = async e => { e.preventDefault(); const err = document.getElementById("bdFErr"); err.hidden = true; const b = f.querySelector("button[type=submit]"); b.disabled = true;
+    try { const r = await api.boardCall("board_write", S.cred, { p_title: document.getElementById("bdTitle").value, p_body: body.value }); location.hash = "#/board/" + r.id; }
+    catch (x) { err.textContent = errMsg(x); err.hidden = false; b.disabled = false; } };
+}
+function pageBoardPost(id) {
+  return `<p><a href="#/board" class="back">← 익명 게시판</a></p>${boardAuth()}<div id="bdPost"><section class="hf"><p class="note">불러오는 중…</p></section></div>`;
+}
+function bindBoardPost(id) {
+  bindBoardAuth(); const can = boardMe().state === "in";
+  const draw = async () => { const box = document.getElementById("bdPost"); if (!box) return;
+    let p; try { p = await api.boardGet(id, S.cred); } catch (x) { box.innerHTML = `<section class="hf"><p class="msg err">${h(errMsg(x))}</p></section>`; return; }
+    const likeBtn = (kind, x) => `<button type="button" class="bd-like${x.liked ? " on" : ""}" data-like="${kind}" data-id="${h(x.id)}" ${can ? "" : "disabled"} aria-pressed="${x.liked ? "true" : "false"}" aria-label="좋아요">${IC_HEART}<span>${x.like_count | 0}</span></button>`;
+    const del = (kind, x) => x.mine ? `<button type="button" class="bd-del" data-del="${kind}" data-id="${h(x.id)}">삭제</button>` : "";
+    box.innerHTML = `<article class="hf bd-post"><span class="hf-tag">POST // 익명</span>
+      <header class="bd-ph"><span class="bd-anon"><i class="bd-ava" aria-hidden="true"></i><b>익명</b></span><span class="mono note">${h(new Date(p.created_at).toLocaleString("ko-KR"))}</span></header>
+      <h3 class="bd-pt">${h(p.title)}</h3><div class="bd-pb">${h(p.body)}</div>
+      <footer class="bd-pf">${likeBtn("post", p)}<span class="bd-c">${IC_CMT}${p.comments.length}</span>${del("post", p)}</footer></article>
+      <section class="hf bd-cmts"><span class="hf-tag">COMMENTS // 댓글 ${p.comments.length}</span>
+      ${p.comments.length ? `<ol class="bd-cl">${p.comments.map(c => `<li class="bd-cm${c.who === "글쓴이" ? " op" : ""}"><div class="bd-ch"><b>${h(c.who)}</b><span class="mono note">${h(ago(c.created_at))}</span></div><p>${h(c.body)}</p><div class="bd-cf">${likeBtn("comment", c)}${del("comment", c)}</div></li>`).join("")}</ol>` : `<p class="note">아직 댓글이 없습니다.</p>`}
+      ${can ? `<form class="bd-cform" id="bdC"><textarea class="i" id="bdCBody" rows="2" maxlength="800" placeholder="익명으로 댓글 달기" required></textarea><button class="btn" type="submit">등록</button><span class="msg err" id="bdCErr" hidden></span></form>` : ""}</section>`;
+    box.querySelectorAll("[data-like]").forEach(b => b.onclick = async () => { b.disabled = true; try { const r = await api.boardCall("board_like", S.cred, { p_kind: b.dataset.like, p_id: b.dataset.id }); b.classList.toggle("on", r.liked); b.setAttribute("aria-pressed", r.liked ? "true" : "false"); b.querySelector("span").textContent = r.count; if (r.liked) { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); } } catch (x) { alert2(x); } b.disabled = false; });
+    box.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { if (!b.classList.contains("sure")) { b.classList.add("sure"); b.textContent = "정말 삭제"; return; } b.disabled = true;
+      try { await api.boardCall("board_delete", S.cred, { p_kind: b.dataset.del, p_id: b.dataset.id }); if (b.dataset.del === "post") location.hash = "#/board"; else draw(); } catch (x) { alert2(x); b.disabled = false; } });
+    const cf = document.getElementById("bdC"); if (cf) cf.onsubmit = async e => { e.preventDefault(); const err = document.getElementById("bdCErr"); err.hidden = true; const b = cf.querySelector("button"); b.disabled = true;
+      try { await api.boardCall("board_comment", S.cred, { p_post: id, p_body: document.getElementById("bdCBody").value }); draw(); } catch (x) { err.textContent = errMsg(x); err.hidden = false; b.disabled = false; } };
+  };
+  const alert2 = x => { const m = document.createElement("p"); m.className = "msg err"; m.textContent = errMsg(x); const box = document.getElementById("bdPost"); box.prepend(m); setTimeout(() => m.remove(), 4000); };
+  draw();
 }
 
 /* ---------- PNG 저장 (사원증 · 프로필) ---------- */
@@ -5638,7 +5807,7 @@ async function loadMine() {
 }
 
 /* ---------- 페이지: 관리자 ---------- */
-const TABS = [["requests", "요청 심사"], ["apps", "배속·외부인 신청"], ["staff", "인사 기록"], ["guides", "지침서"], ["routes", "로드맵"], ["notices", "공지 · 일차"]];
+const TABS = [["requests", "요청 심사"], ["apps", "배속·외부인 신청"], ["staff", "인사 기록"], ["guides", "지침서"], ["routes", "로드맵"], ["board", "익명 게시판"], ["notices", "공지 · 일차"]];
 function pageAdmin(tab, arg) {
   if (!S.admin) return `<div class="sec-head"><div><h2>관리자</h2><p>관리자 계정으로 로그인합니다.</p></div></div>
     ${DEMO ? frame(`<span class="lab">데모</span><p style="margin-top:12px">서버가 연결되지 않은 데모입니다. 관리자 화면을 둘러볼 수 있습니다.</p><button class="btn" id="demoAdmin" type="button">데모 관리자로 보기</button>`) :
@@ -5647,7 +5816,7 @@ function pageAdmin(tab, arg) {
   const pending = S.adm.requests.filter(r => r.status === "pending").length, apending = (S.adm.apps || []).filter(a => a.status === "pending").length;
   return `<div class="sec-head"><div><h2>관리자</h2></div><button class="btn ghost sm" id="aout" type="button">로그아웃</button></div>
   <div class="tabs">${TABS.map(([k, l]) => `<button type="button" data-tab="${k}" class="${k === tab ? "on" : ""}">${l}${k === "requests" && pending ? ` (${pending})` : ""}${k === "apps" && apending ? ` (${apending})` : ""}</button>`).join("")}</div>
-  <div id="atab">${({ requests: admRequests, apps: admApps, staff: admStaff, guides: admGuides, routes: admRoutes, notices: admNotices })[tab](arg)}</div>`;
+  <div id="atab">${({ requests: admRequests, apps: admApps, staff: admStaff, guides: admGuides, routes: admRoutes, notices: admNotices, board: admBoard })[tab](arg)}</div>`;
 }
 function bindAdmin(tab, arg) {
   const da = document.getElementById("demoAdmin");
@@ -5663,12 +5832,29 @@ function bindAdmin(tab, arg) {
     refresh().then(() => { if (sig() === before) return; const a = document.activeElement; if (a && a.closest && a.closest("form") && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; render("silent"); }).catch(() => {}); }
   document.getElementById("aout").onclick = async () => { await api.adminLogout(); S.admin = false; S.adm = null; await refresh(); setWho(); location.hash = "#/home"; };
   document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { location.hash = "#/admin/" + b.dataset.tab; });
-  ({ requests: bindReq, apps: bindApps, staff: bindStaffAdm, guides: bindGuideAdm, routes: bindRoutes, notices: bindNotices })[tab || "requests"](arg);
+  ({ requests: bindReq, apps: bindApps, staff: bindStaffAdm, guides: bindGuideAdm, routes: bindRoutes, notices: bindNotices, board: bindBoardAdm })[tab || "requests"](arg);
 }
 async function act(btn, fn) {
   if (btn) btn.disabled = true;
   try { await fn(); await refresh(); render("silent"); }
   catch (x) { if (btn) btn.disabled = false; alertBox(errMsg(x)); }
+}
+/* 익명 게시판 관리 */
+function admBoard() { return `<div id="abList"><p class="note">불러오는 중…</p></div>`; }
+function bindBoardAdm() {
+  const box = document.getElementById("abList");
+  const who = id => { const s = S.staff.find(x => x.id === id); return s ? `${s.code} · ${(s.fields && s.fields.name && s.fields.name.t) || ""}` : "(삭제된 대원)"; };
+  const draw = async () => { let d; try { d = await api.boardAdmin(); } catch (x) { box.innerHTML = `<p class="msg err">${h(errMsg(x))} · update_v11_board.sql을 실행했는지 확인해 주세요.</p>`; return; }
+    if (!d.posts.length) { box.innerHTML = `<p class="empty">게시글이 없습니다.</p>`; return; }
+    const cm = id => d.comments.filter(c => c.post_id === id);
+    box.innerHTML = `<p class="note" style="margin-bottom:10px">작성자는 관리자에게만 보입니다. 숨기면 게시판에서 바로 사라지고, 다시 공개할 수 있습니다.</p>` + d.posts.map(p => `<details class="ab-p${p.hidden ? " hid" : ""}"><summary><span class="mono">${h(new Date(p.created_at).toLocaleString("ko-KR"))}</span><b>${h(p.title)}</b><span class="ab-w">${h(who(p.staff_id))}</span><span class="note">♥ ${p.like_count} · 댓글 ${cm(p.id).length}${p.hidden ? " · 숨김" : ""}</span></summary>
+      <div class="ab-body">${h(p.body)}</div>
+      <div class="row" style="gap:6px;margin:8px 0"><button class="btn sm ghost" type="button" data-abh="post" data-id="${h(p.id)}" data-v="${p.hidden ? 0 : 1}">${p.hidden ? "다시 공개" : "숨기기"}</button><button class="btn sm ghost danger" type="button" data-abd="post" data-id="${h(p.id)}">삭제</button><a class="btn sm ghost" href="#/board/${h(p.id)}">게시판에서 보기</a></div>
+      ${cm(p.id).length ? `<ol class="ab-cl">${cm(p.id).map(c => `<li class="${c.hidden ? "hid" : ""}"><span class="ab-w">${h(who(c.staff_id))}</span><span>${h(c.body)}</span><span class="row" style="gap:4px"><button class="btn sm ghost" type="button" data-abh="comment" data-id="${h(c.id)}" data-v="${c.hidden ? 0 : 1}">${c.hidden ? "공개" : "숨김"}</button><button class="btn sm ghost danger" type="button" data-abd="comment" data-id="${h(c.id)}">삭제</button></span></li>`).join("")}</ol>` : ""}</details>`).join("");
+    box.querySelectorAll("[data-abh]").forEach(b => b.onclick = async () => { b.disabled = true; try { await api.boardAdminSet(b.dataset.abh, b.dataset.id, { hidden: b.dataset.v === "1" }); const open = [...box.querySelectorAll("details[open]")].map(x => x.querySelector("[data-id]").dataset.id); await draw(); open.forEach(i => { const e = box.querySelector(`[data-id="${i}"]`); if (e) e.closest("details").open = true; }); } catch (x) { alertBox(errMsg(x)); b.disabled = false; } });
+    box.querySelectorAll("[data-abd]").forEach(b => b.onclick = async () => { if (!b.classList.contains("sure")) { b.classList.add("sure"); b.textContent = "정말 삭제"; return; } b.disabled = true; try { await api.boardAdminDel(b.dataset.abd, b.dataset.id); await draw(); } catch (x) { alertBox(errMsg(x)); b.disabled = false; } });
+  };
+  draw();
 }
 function alertBox(text) { const m = document.createElement("p"); m.className = "msg err"; m.textContent = text; document.getElementById("atab").prepend(m); }
 
@@ -6149,6 +6335,7 @@ function render(quiet) {
   if (r === "staff") { if (a) { html = pageStaffDetail(a); bind = () => bindDl(a); } else { html = pageStaff(); bind = bindStaff; } }
   else if (r === "levels" || r === "entities") { const k = r === "levels" ? "level" : "entity"; if (a) { html = pageGuideDetail(k, a); bind = () => bindGuideDetail(k, a); } else { html = pageGuides(k); bind = () => bindGuides(k); } }
   else if (r === "roadmap") { html = pageRoadmap(); bind = bindRoadmap; }
+  else if (r === "board") { if (a) { html = pageBoardPost(a); bind = () => bindBoardPost(a); } else { html = pageBoard(); bind = bindBoard; } }
   else if (r === "apply") { html = a === "out" ? pageApplyOut() : pageApply(); bind = bindApply; }
   else if (r === "request") { html = pageRequest(a); bind = () => bindRequest(a); }
   else if (r === "admin") { html = pageAdmin(a, b); bind = () => bindAdmin(a, b); }
