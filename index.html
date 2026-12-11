@@ -1709,6 +1709,24 @@ main.wrap{overflow-x:clip}
 @keyframes tieFade{0%,58%{opacity:1}64%,86%{opacity:0}92%,100%{opacity:1}}
 .st-cur::before{animation:tieFade var(--cyc) ease-in-out var(--cd,0s) infinite}
 .stage{inset:0}
+/* v21 :: 커튼이 있으면 프로필 전체에 스포트라이트 */
+.fxl-spot{inset:0;z-index:5;--sx:20%;--sy:30%;--cyc:17s}
+.xfile .fxl-spot{--sx:24%;--sy:34%}
+.fxl-spot::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 22% 30% at var(--sx) var(--sy),transparent 0,transparent 55%,rgba(0,0,0,.5) 78%,rgba(0,0,0,.82) 100%);animation:spSway 11s ease-in-out infinite alternate}
+.fxl-spot i{position:absolute;inset:0;background:conic-gradient(from 162deg at var(--sx) -12%,transparent 0deg,rgba(255,240,205,.05) 5deg,rgba(255,244,215,.22) 14deg,rgba(255,244,215,.22) 22deg,rgba(255,240,205,.05) 31deg,transparent 36deg);mix-blend-mode:screen;filter:blur(6px);animation:spSway 11s ease-in-out infinite alternate,stSpot var(--cyc) ease-in-out var(--cd,0s) infinite}
+.fxl-spot b{position:absolute;inset:0;background:radial-gradient(ellipse 24% 32% at var(--sx) var(--sy),rgba(255,236,190,.16),transparent 70%);mix-blend-mode:screen;animation:spSway 11s ease-in-out infinite alternate,stSpot var(--cyc) ease-in-out var(--cd,0s) infinite}
+.fxl-spot::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.6);opacity:0;animation:spOff var(--cyc) ease-in-out var(--cd,0s) infinite}
+@keyframes spSway{0%{--sx:18%}100%{--sx:23%}}
+@keyframes spOff{0%,56%{opacity:0}63%,86%{opacity:1}90%{opacity:.5}91%{opacity:1}93%{opacity:.2}94%{opacity:.8}97%,100%{opacity:0}}
+@property --sx{syntax:"<percentage>";inherits:true;initial-value:20%}
+.xfile .fxl-spot{animation:none}
+@media (prefers-reduced-motion:reduce){.fxl-spot::before,.fxl-spot i,.fxl-spot b,.fxl-spot::after{animation:none}}
+/* v22 :: 프로필 스포트라이트는 가운데에서 */
+.fxl-spot,.xfile .fxl-spot{--sx:50%;--sy:46%}
+.fxl-spot::before{background:radial-gradient(ellipse 30% 40% at var(--sx) var(--sy),transparent 0,transparent 55%,rgba(0,0,0,.5) 80%,rgba(0,0,0,.84) 100%)}
+.fxl-spot i{background:conic-gradient(from 160deg at var(--sx) -14%,transparent 0deg,rgba(255,240,205,.05) 5deg,rgba(255,244,215,.24) 15deg,rgba(255,244,215,.24) 25deg,rgba(255,240,205,.05) 35deg,transparent 40deg)}
+.fxl-spot b{background:radial-gradient(ellipse 32% 42% at var(--sx) var(--sy),rgba(255,236,190,.16),transparent 70%)}
+@keyframes spSway{0%{--sx:47%}100%{--sx:53%}}
 
 </style>
 </head>
@@ -4764,6 +4782,7 @@ function fxLayers(s, big) {
   if (m.includes("rust")) o += `<span class="fxl fxl-rust" aria-hidden="true"></span>`;
   if (m.includes("holo")) o += `<span class="fxl fxl-holo" style="--hd:-${(R("ho") * 20).toFixed(1)}s" aria-hidden="true"></span><span class="fxl fxl-spark" aria-hidden="true"></span>`;
   if (big && m.includes("fanfare")) o += `<canvas class="ffx" aria-hidden="true"></canvas>`;
+  if (big && m.includes("curtain")) o += `<span class="fxl fxl-spot" style="--cd:${-(mrnd(s, "cu") * 16).toFixed(2)}s" aria-hidden="true"><i></i><b></b></span>`;
   if (m.includes("goo")) o += `<span class="fxl fxl-goo" style="${st({ fx: R("gf") < .5 ? 1 : -1, fy: R("gg") < .5 ? 1 : -1 })}" aria-hidden="true"></span>`;
   if (m.includes("blood")) o += `<span class="fxl fxl-bframe" style="${st({ fx: R("bf") < .5 ? 1 : -1, fy: R("bg") < .6 ? 1 : -1 })}" aria-hidden="true"></span>`
     + `<span class="fxl fxl-bsplash" style="${st({ px: Math.round(18 + R("bx") * 64) + "%", py: Math.round(20 + R("by") * 55) + "%", r: Math.round(R("br") * 360) + "deg", z: (.85 + R("bz") * .5).toFixed(2) })}" aria-hidden="true"></span>`;
@@ -6069,12 +6088,15 @@ function ffxFrame(c, now) {
   const w = c.clientWidth, hh = c.clientHeight; if (!w || !hh) return; if (c.width !== w || c.height !== hh) { c.width = w; c.height = hh; }
   const ctx = c.getContext("2d"), P = c._p, dt = Math.min(.05, (now - (c._lt || now)) / 1000); c._lt = now;
   if (now > c._burst) { c._burst = now + 9000 + Math.random() * 6000;
-    for (const side of [0, 1]) for (let i = 0; i < 46; i++) { const a = (side ? -1 : 1) * (.35 + Math.random() * .55), sp = 260 + Math.random() * 300;
-      P.push({ x: side ? w * .96 : w * .04, y: hh * .92, vx: Math.sin(a) * sp, vy: -Math.cos(a) * sp * (1 + Math.random() * .5), g: 380, r: Math.random() * 6.28, vr: (Math.random() - .5) * 12, s: 3 + Math.random() * 5, c: FFC[Math.random() * FFC.length | 0], t: 0, life: 2.6 + Math.random() * 1.6, k: Math.random() < .25 ? 2 : 0 }); } }
+    /* 위에서 터짐: 위쪽 세 곳에서 펑 터진 뒤 흩날리며 떨어짐 */
+    for (const ox of [.18, .5, .82]) for (let i = 0; i < 34; i++) { const a = Math.random() * 6.283, sp = 120 + Math.random() * 240;
+      P.push({ x: w * ox, y: hh * .06, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .8 - 60, g: 260, r: Math.random() * 6.28, vr: (Math.random() - .5) * 12, s: 3 + Math.random() * 5, c: FFC[Math.random() * FFC.length | 0], t: 0, life: 3.2 + Math.random() * 1.8, k: Math.random() < .25 ? 2 : 0, sw: Math.random() * 6 }); }
+    c._flash = now; }
   if (P.filter(p => p.k === 1).length < 16 && Math.random() < .15) P.push({ x: Math.random() * w, y: hh + 6, vx: (Math.random() - .5) * 14, vy: -(14 + Math.random() * 22), g: 0, r: 0, vr: 0, s: 1 + Math.random() * 2.2, c: Math.random() < .5 ? "#fff6c8" : "#cfe8ff", t: 0, life: 6 + Math.random() * 5, k: 1, ph: Math.random() * 6 });
   ctx.clearRect(0, 0, w, hh);
+  if (c._flash && now - c._flash < 260) { const k = 1 - (now - c._flash) / 260; for (const ox of [.18, .5, .82]) { const g = ctx.createRadialGradient(w * ox, hh * .06, 0, w * ox, hh * .06, 60); g.addColorStop(0, `rgba(255,240,190,${.8 * k})`); g.addColorStop(1, "rgba(255,240,190,0)"); ctx.fillStyle = g; ctx.fillRect(w * ox - 60, hh * .06 - 60, 120, 120); } }
   for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.t += dt; if (p.t > p.life) { P.splice(i, 1); continue; }
-    p.vy += p.g * dt; p.vx *= p.k === 1 ? 1 : .985; p.vy *= p.k === 1 ? 1 : .985; p.x += p.vx * dt + (p.k === 1 ? Math.sin(p.t * 1.3 + p.ph) * .4 : 0); p.y += p.vy * dt; p.r += p.vr * dt;
+    p.vy += p.g * dt; p.vx *= p.k === 1 ? 1 : .975; p.vy *= p.k === 1 ? 1 : .975; if (p.k !== 1 && p.vy > 70) { p.vy = 70 + (p.vy - 70) * .9; p.vx += Math.sin(p.t * 5 + p.sw) * 6; } p.x += p.vx * dt + (p.k === 1 ? Math.sin(p.t * 1.3 + p.ph) * .4 : 0); p.y += p.vy * dt; p.r += p.vr * dt;
     const fade = Math.min(1, (p.life - p.t) / .8);
     if (p.k === 1) { const tw = .5 + .5 * Math.sin(p.t * 4 + p.ph); ctx.globalAlpha = fade * (.35 + .65 * tw); ctx.fillStyle = p.c; ctx.shadowColor = p.c; ctx.shadowBlur = 8; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.283); ctx.fill(); ctx.shadowBlur = 0; continue; }
     ctx.globalAlpha = fade; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
