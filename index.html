@@ -1698,6 +1698,17 @@ main.wrap{overflow-x:clip}
 .photo:has(.pfx-holo) img{filter:saturate(1.15) contrast(1.06) brightness(1.04)}
 .fxl-holo{mix-blend-mode:soft-light;opacity:.75}
 .idc3 .fxl-holo{mix-blend-mode:screen;opacity:.28}
+/* v20 :: 커튼이 가장자리에 붙어 있도록 (기울임 제거, 묶인 모양) */
+.st-cur.l{left:0;transform:none;animation:curTL var(--cyc) cubic-bezier(.55,0,.3,1) var(--cd,0s) infinite;width:17%;clip-path:polygon(0 0,100% 0,62% 52%,100% 100%,0 100%)}
+.st-cur.r{right:0;transform:none;animation:curTR var(--cyc) cubic-bezier(.55,0,.3,1) var(--cd,0s) infinite;width:17%;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,38% 52%)}
+@keyframes curTL{0%,58%{width:17%;clip-path:polygon(0 0,100% 0,62% 52%,100% 100%,0 100%)}68%,80%{width:53%;clip-path:polygon(0 0,100% 0,100% 52%,100% 100%,0 100%)}92%,100%{width:17%;clip-path:polygon(0 0,100% 0,62% 52%,100% 100%,0 100%)}}
+@keyframes curTR{0%,58%{width:17%;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,38% 52%)}68%,80%{width:53%;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 52%)}92%,100%{width:17%;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,38% 52%)}}
+.st-cur::before{content:"";position:absolute;left:0;right:0;top:50%;height:5px;background:linear-gradient(#e3c26a,#9c7424);box-shadow:0 1px 2px rgba(0,0,0,.6);z-index:1}
+.st-cur.l::before{right:30%}
+.st-cur.r::before{left:30%}
+@keyframes tieFade{0%,58%{opacity:1}64%,86%{opacity:0}92%,100%{opacity:1}}
+.st-cur::before{animation:tieFade var(--cyc) ease-in-out var(--cd,0s) infinite}
+.stage{inset:0}
 
 </style>
 </head>
