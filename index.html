@@ -3891,6 +3891,7 @@ const api = {
   async addRoute(r) { if (DEMO) { r.id = Date.now(); D.routes.push(r); return; } await q(sb.from("routes").insert(r)); },
   async deleteRoute(id) { if (DEMO) { D.routes = D.routes.filter(x => x.id !== id); return; } await q(sb.from("routes").delete().eq("id", id)); },
   async addNotice(n) { if (DEMO) { n.id = Date.now(); n.created_at = new Date().toISOString(); D.notices.unshift(n); return; } await q(sb.from("notices").insert(n)); },
+  async updateNotice(id, n) { if (DEMO) { const x = D.notices.find(y => y.id === id); if (x) Object.assign(x, n); return; } await q(sb.from("notices").update(n).eq("id", id)); },
   async deleteNotice(id) { if (DEMO) { D.notices = D.notices.filter(x => x.id !== id); return; } await q(sb.from("notices").delete().eq("id", id)); },
   async apply(payload, pass) {
     if (DEMO) { if (pass.length < 4) throw new Error("SHORT_PASS"); const t = "AP-" + Math.random().toString(36).slice(2, 7).toUpperCase(); D.apps.unshift({ id: D.id(), ticket: t, payload, pass, status: "pending", staff_code: null, admin_note: "", created_at: new Date().toISOString() }); return t; }
@@ -5037,14 +5038,20 @@ function bindRoutes() {
 /* 공지 · 일차 */
 function admNotices() {
   return `<div class="grid2">${frame(`<span class="lab">운영 일차</span><form class="row" id="dayf" style="margin-top:14px"><label class="f"><span>현재 일차</span><input class="i" id="d_day" type="number" min="0" value="${S.day.day}" style="width:110px"></label><label class="f"><span>총 일수</span><input class="i" id="d_total" type="number" min="1" value="${S.day.total}" style="width:110px"></label><button class="btn sm" type="submit" style="align-self:flex-end">저장</button></form><p class="note">아침 갱신 버튼(인사 기록 탭)을 쓰면 일차가 자동으로 넘어갑니다.</p>`)}
-  ${frame(`<span class="lab">공지 작성</span><form class="form" id="nf" style="margin-top:14px"><div class="grid2"><label class="f"><span>일차 (선택)</span><input class="i" id="n_day" type="number" min="0"></label><label class="f" style="flex-direction:row;align-items:center;gap:8px;align-self:end"><input type="checkbox" id="n_pin"> 상단 고정</label></div><label class="f"><span>제목</span><input class="i" id="n_title" required></label><label class="f"><span>내용</span><textarea class="i" id="n_body"></textarea></label><div><button class="btn sm" type="submit">게시</button></div></form>`)}</div>
-  <div style="margin-top:16px" class="stack-sm">${S.notices.map(n => `<div class="req"><div class="row"><b>${h(n.title)}</b>${n.day ? `<span class="pill">DAY ${h(n.day)}</span>` : ""}${n.pinned ? '<span class="pill y">고정</span>' : ""}<button class="btn sm red" data-ndel="${h(n.id)}" type="button">삭제</button></div></div>`).join("")}</div>`;
+  ${frame(`<span class="lab" id="nfLab">공지 작성</span><form class="form" id="nf" style="margin-top:14px"><input type="hidden" id="n_id"><div class="grid2"><label class="f"><span>일차 (선택)</span><input class="i" id="n_day" type="number" min="0"></label><label class="f" style="flex-direction:row;align-items:center;gap:8px;align-self:end"><input type="checkbox" id="n_pin"> 상단 고정</label></div><label class="f"><span>제목</span><input class="i" id="n_title" required></label><label class="f"><span>내용</span><textarea class="i" id="n_body"></textarea></label><div class="row"><button class="btn sm" type="submit" id="nfGo">게시</button><button class="btn sm ghost" type="button" id="nfCancel" hidden>수정 취소</button></div></form>`)}</div>
+  <div style="margin-top:16px" class="stack-sm">${S.notices.map(n => `<div class="req"><div class="row"><b>${h(n.title)}</b>${n.day ? `<span class="pill">DAY ${h(n.day)}</span>` : ""}${n.pinned ? '<span class="pill y">고정</span>' : ""}<button class="btn sm ghost" data-nedit="${h(n.id)}" type="button">수정</button><button class="btn sm red" data-ndel="${h(n.id)}" type="button">삭제</button></div><p class="note" style="white-space:pre-wrap;margin:8px 0 0">${h(n.body)}</p></div>`).join("")}</div>`;
 }
 function bindNotices() {
   const $ = id => document.getElementById(id);
   $("dayf").onsubmit = e => { e.preventDefault(); act(e.submitter, () => api.setSetting("day", { day: +$("d_day").value || 0, total: +$("d_total").value || 10 })); };
-  $("nf").onsubmit = e => { e.preventDefault(); act(e.submitter, () => api.addNotice({ day: $("n_day").value ? +$("n_day").value : null, title: $("n_title").value.trim(), body: $("n_body").value.trim(), pinned: $("n_pin").checked })); };
-  document.querySelectorAll("[data-ndel]").forEach(b => b.onclick = () => act(b, () => api.deleteNotice(+b.dataset.ndel)));
+  const reset = () => { $("n_id").value = ""; $("nf").reset(); $("nfLab").textContent = "공지 작성"; $("nfGo").textContent = "게시"; $("nfCancel").hidden = true; };
+  $("nf").onsubmit = e => { e.preventDefault(); const id = $("n_id").value; const n = { day: $("n_day").value ? +$("n_day").value : null, title: $("n_title").value.trim(), body: $("n_body").value.trim(), pinned: $("n_pin").checked };
+    act(e.submitter, () => id ? api.updateNotice(+id, n) : api.addNotice(n)); };
+  $("nfCancel").onclick = reset;
+  document.querySelectorAll("[data-nedit]").forEach(b => b.onclick = () => { const n = S.notices.find(x => String(x.id) === b.dataset.nedit); if (!n) return;
+    $("n_id").value = n.id; $("n_day").value = n.day ?? ""; $("n_pin").checked = !!n.pinned; $("n_title").value = n.title || ""; $("n_body").value = n.body || "";
+    $("nfLab").textContent = "공지 수정"; $("nfGo").textContent = "수정 저장"; $("nfCancel").hidden = false; $("nf").scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "center" }); $("n_title").focus(); });
+  document.querySelectorAll("[data-ndel]").forEach(b => b.onclick = () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "정말 삭제"; return; } act(b, () => api.deleteNotice(+b.dataset.ndel)); });
 }
 
 /* ---------- 라우터 ---------- */
