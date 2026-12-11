@@ -1435,6 +1435,42 @@ a.xl:hover{background:var(--y);color:#111;text-decoration:none}
 .rbulk .rb-act{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 .rbulk #rf_cnt{margin-left:auto}
 @media(max-width:900px){.rflt{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+/* v13 :: 손글씨 · 속삭임도 글자마다 따로 움직임 */
+.fx-scr{animation:none;transform:rotate(-1deg)}
+.fx-scr .efc{animation:scrCh var(--wd,3.2s) ease-in-out var(--sdl,0s) infinite;transform-origin:50% 80%}
+@keyframes scrCh{0%,100%{transform:rotate(var(--rot,0deg)) translate(0,0)}30%{transform:rotate(calc(var(--rot,0deg) * -1)) translate(.4px,-.8px)}60%{transform:rotate(calc(var(--rot,0deg) * .5)) translate(-.5px,.5px)}}
+.fx-wh{animation:none;text-shadow:none}
+.fx-wh .efc{animation:whCh var(--wd,3.4s) ease-in-out var(--sdl,0s) infinite}
+@keyframes whCh{0%,100%{opacity:.22;filter:blur(.7px);text-shadow:none}50%{opacity:1;filter:none;text-shadow:0 0 6px rgba(179,18,27,.45)}}
+@media (prefers-reduced-motion:reduce){.fx-scr .efc,.fx-wh .efc{animation:none;opacity:1;filter:none}}
+/* v14 :: 글자마다 따로 움직이는 효과 · 가면 */
+@keyframes efSh1{0%{translate:0 0}20%{translate:calc(2.2px * var(--efi,1)) calc(-1.3px * var(--efi,1))}40%{translate:calc(-1.6px * var(--efi,1)) calc(1.9px * var(--efi,1))}60%{translate:calc(1.2px * var(--efi,1)) calc(1.4px * var(--efi,1))}80%{translate:calc(-2px * var(--efi,1)) calc(-.8px * var(--efi,1))}100%{translate:0 0}}
+@keyframes efSh2{0%{translate:0 0}20%{translate:calc(-1.9px * var(--efi,1)) calc(1.6px * var(--efi,1))}40%{translate:calc(1.3px * var(--efi,1)) calc(-2.2px * var(--efi,1))}60%{translate:calc(-.8px * var(--efi,1)) calc(-1.2px * var(--efi,1))}80%{translate:calc(2px * var(--efi,1)) calc(.9px * var(--efi,1))}100%{translate:0 0}}
+@keyframes efSh3{0%{translate:0 0}25%{translate:calc(1px * var(--efi,1)) calc(2.2px * var(--efi,1))}50%{translate:calc(-2.2px * var(--efi,1)) calc(.3px * var(--efi,1))}75%{translate:calc(1.6px * var(--efi,1)) calc(-1.8px * var(--efi,1))}100%{translate:0 0}}
+@keyframes efSh4{0%{translate:0 0}16%{translate:calc(-1.3px * var(--efi,1)) calc(-2px * var(--efi,1))}33%{translate:calc(2.2px * var(--efi,1)) calc(.6px * var(--efi,1))}50%{translate:calc(-.6px * var(--efi,1)) calc(1.8px * var(--efi,1))}66%{translate:calc(-2px * var(--efi,1)) calc(-.6px * var(--efi,1))}83%{translate:calc(1.4px * var(--efi,1)) calc(-1.4px * var(--efi,1))}100%{translate:0 0}}
+.ef-glitch{animation:none;display:inline}
+.ef-glitch .efc{position:relative;animation:efGc calc(var(--gd,2.4s) / var(--efs,1)) steps(1) var(--gdl,0s) infinite}
+.ef-glitch .efc::before,.ef-glitch .efc::after{content:attr(data-o);position:absolute;left:0;top:0;pointer-events:none;opacity:0;animation:inherit}
+.ef-glitch .efc::before{color:#ff1f3d;clip-path:inset(0 0 calc(100% - var(--gs,40%)) 0);animation-name:efGcA}
+.ef-glitch .efc::after{color:#19e8f2;clip-path:inset(var(--gs,40%) 0 0 0);animation-name:efGcB}
+@keyframes efGc{0%,62%,100%{translate:0 0;text-shadow:none}64%{translate:var(--gx,2px) 0;text-shadow:calc(-2px * var(--efi,1)) 0 #ff1f3d,calc(2px * var(--efi,1)) 0 #19e8f2}68%{translate:calc(var(--gx,2px) * -1) 0;text-shadow:calc(2px * var(--efi,1)) 0 #ff1f3d,calc(-2px * var(--efi,1)) 0 #19e8f2}72%{translate:0 0;text-shadow:none}86%{translate:calc(var(--gx,2px) * .5) 1px;text-shadow:calc(-3px * var(--efi,1)) 0 #ff1f3d,calc(3px * var(--efi,1)) 0 #19e8f2}88%{translate:0 0;text-shadow:none}}
+@keyframes efGcA{0%,62%,100%{opacity:0;translate:0 0}64%{opacity:.9;translate:calc(-4px * var(--efi,1)) 0}68%{opacity:.9;translate:calc(3px * var(--efi,1)) -1px}72%{opacity:0}86%{opacity:.85;translate:calc(-5px * var(--efi,1)) 0}88%{opacity:0}}
+@keyframes efGcB{0%,62%,100%{opacity:0;translate:0 0}64%{opacity:.9;translate:calc(4px * var(--efi,1)) 0}68%{opacity:.9;translate:calc(-3px * var(--efi,1)) 1px}72%{opacity:0}86%{opacity:.85;translate:calc(5px * var(--efi,1)) 0}88%{opacity:0}}
+.ef-flick{animation:none}
+.ef-flick .efc{animation:efFl calc(var(--fd,1s) / var(--efs,1)) steps(1) var(--fdl,0s) infinite}
+.ef-mask{display:inline}
+.ef-mask .mk-t{display:none;position:relative;font:700 15px/1.55 "KERIS Baeum","IBM Plex Sans KR",system-ui,sans-serif;color:#111;-webkit-text-fill-color:#111;letter-spacing:0;transform:none;white-space:normal}
+.ef-mask.rev .mk-s{display:none}
+.ef-mask.rev .mk-t{display:inline;animation:mkIn .2s steps(1) 1 both,mkGl .18s steps(2) .2s infinite}
+@keyframes mkIn{0%{filter:url(#efnz);opacity:.6}50%{filter:url(#efnz);opacity:1}100%{filter:none;opacity:1}}
+.ef-mask.rev .mk-t::before,.ef-mask.rev .mk-t::after{content:attr(data-t);position:absolute;left:0;top:0;width:max-content;max-width:100%;pointer-events:none}
+.ef-mask.rev .mk-t::before{color:#ff1f3d;-webkit-text-fill-color:#ff1f3d;clip-path:inset(0 0 70% 0);translate:-4px 0;opacity:.7;mix-blend-mode:multiply}
+.ef-mask.rev .mk-t::after{color:#19c8d2;-webkit-text-fill-color:#19c8d2;clip-path:inset(62% 0 8% 0);translate:4px 0;opacity:.7;mix-blend-mode:multiply}
+@keyframes mkGl{0%{text-shadow:-1.5px 0 rgba(255,31,61,.75),1.5px 0 rgba(25,200,210,.75);left:-1px}50%{text-shadow:1px 0 rgba(255,31,61,.75),-1px 0 rgba(25,200,210,.75);left:1px}100%{text-shadow:-1px 0 rgba(255,31,61,.6),1px 0 rgba(25,200,210,.6);left:0}}
+.fx-scr:has(.ef-mask.rev){transform:none}
+@media (prefers-reduced-motion:reduce){.ef-glitch .efc,.ef-glitch .efc::before,.ef-glitch .efc::after,.ef-flick .efc{animation:none}.ef-mask.rev .mk-t{animation:none;filter:none}}
+.subs li.hl .ef-mask .mk-t,.subs li:hover .ef-mask .mk-t{color:#f2f1ec;-webkit-text-fill-color:#f2f1ec}
+.subs li.hl .ef-mask.rev .mk-t::before,.subs li:hover .ef-mask.rev .mk-t::before,.subs li.hl .ef-mask.rev .mk-t::after,.subs li:hover .ef-mask.rev .mk-t::after{mix-blend-mode:screen}
 
 </style>
 </head>
@@ -1762,8 +1798,8 @@ window.SEED = (function () {
    "hazards": "사고 방해 소음, 체류 욕구의 증폭.\n확보 자료상 회수 불가.",
    "entities": "확인 불가.",
    "resources": "확인 불가.\n물과 식물 섭취 금지.",
-   "entrances": "[속삭임]어떻게 가는지 이미 알잖아.[/속삭임]\n[속삭임]계속 가.[/속삭임]\n[속삭임]거의 다 왔어.[/속삭임]",
-   "exits": "[손글씨]그건 걱정할 필요 없을 거야.[/손글씨]\n이곳에서 의식을 잃을 만큼 다친 인원이 Level 109에서 깨어난 사례가 2건 있다.",
+   "entrances": "[속삭임]어떻게 가는지 이미 알잖아.[/속삭임]\n[속삭임][가면=이 문장을 읽고 있다면 진입을 중단하십시오.]계속 가.[/가면][/속삭임]\n[속삭임]거의 다 왔어.[/속삭임]",
+   "exits": "[손글씨][가면=확인된 이탈 경로 없음.]그건 걱정할 필요 없을 거야.[/가면][/손글씨]\n이곳에서 의식을 잃을 만큼 다친 인원이 Level 109에서 깨어난 사례가 2건 있다.",
    "remarks": "이 문서의 이탈 지침은 열람 중 손상되었다.\n원본을 다시 요청할 것.",
    "protocol": "지침 01. 청력 보호 장비를 한순간도 벗지 말 것.\n> 확보 자료는 이 구간의 소음을 사고 방해 요인으로 기재합니다.\n> 차음 등급이 떨어진 장비는 즉시 교체합니다.\n지침 02. 사고 항목을 삼십 분마다 숫자로 판독할 것.\n지침 03. 체류를 두 시간으로 제한할 것.\n> 확보 자료는 이 구간을 회수 불가로 분류합니다.\n지침 04. 흙을 파거나 유해에 접근하지 말 것.\n지침 05. 유해를 촬영하거나 수습하지 말 것.\n> 위치와 수량은 지표에서 확인되는 범위까지만 기록합니다.\n지침 06. 소음의 발생원을 추적하지 말 것.\n지침 07. 이 구간의 물과 식물을 섭취하지 말 것.\n지침 08. 머무르자는 제안이 나오면 즉시 보고할 것.\n지침 09. 확보줄로 대열을 이어 묶을 것.\n> 소음 때문에 육성 호출이 성립하지 않습니다.\n지침 10. 이탈은■■■■■■왜■■■■■■■■■■■■■■■가■■■■■■■■려■■■■■■■■■■■■■■■■■■■■■■■■는■■■■■■■■■■■■■■거■■■■■■■■■■■■■야■■■■■■■■?",
    "image": "https://backrooms-wiki.wdfiles.com/local--files/level-14/paradise.jpg",
@@ -2311,7 +2347,7 @@ window.SEED = (function () {
    "entrances": "확인 불가.",
    "exits": "[흔들림]그게 왜 궁금한데?[/흔들림]",
    "remarks": "이 문서는 작성 도중 다른 필체로 덧쓰였다.",
-   "protocol": "지침 01. 주민이 이름을 불러도 대답하지 말 것.\n> 당신은 이 사람들에게 이름을 알려 준 적이 없습니다.\n지침 02. 식당에서 제공하는 음식을 받지 말 것.\n지침 03. \"기억나지?\"라는 질문에 동의하지 말 것.\n지침 04. 거리의 이름을 기록하지 말 것.\n지침 05. 하늘에서 들리는 소리를 보고 항목에 포함할 것.\n~지침 06. 천천히 걸어도 돼. 다들 그래.\n~지침 07. 피곤해 보이네. 좀 쉬었다 가.\n~지침 08. 여기 있으면 돼.\n~지침 09. 다들 너 기다렸어.\n지침 10. 이탈은■■■■■■■■ ~왜 가려고?",
+   "protocol": "지침 01. 주민이 이름을 불러도 대답하지 말 것.\n> 당신은 이 사람들에게 이름을 알려 준 적이 없습니다.\n지침 02. 식당에서 제공하는 음식을 받지 말 것.\n지침 03. \"기억나지?\"라는 질문에 동의하지 말 것.\n지침 04. 거리의 이름을 기록하지 말 것.\n지침 05. 하늘에서 들리는 소리를 보고 항목에 포함할 것.\n~지침 06. [가면=걸음을 멈추지 말 것. 멈춘 인원은 회수되지 않았습니다.]천천히 걸어도 돼. 다들 그래.[/가면]\n~지침 07. [가면=졸음이 오면 즉시 이탈할 것. 이곳에서 잠든 인원은 깨어나지 않았습니다.]피곤해 보이네. 좀 쉬었다 가.[/가면]\n~지침 08. [가면=체류 2시간 초과 시 귀환 의사를 잃는 사례가 보고되었습니다.]여기 있으면 돼.[/가면]\n~지침 09. [가면=주민이 당신을 기다렸다고 말하면 그 자리에서 이탈하십시오.]다들 너 기다렸어.[/가면]\n지침 10. 이탈은■■■■■■■■ ~[가면=이 문장이 보인다면 지금 바로 떠나십시오.]왜 가려고?[/가면]",
    "image": "https://upload.wikimedia.org/wikipedia/commons/0/03/Main_Street_in_Herndon%2C_Pennsylvania.JPG",
    "image_cap": "오랜만이네요, 그렇죠?"
   },
@@ -2363,7 +2399,7 @@ window.SEED = (function () {
    "entrances": "Level 54의 물이 찬 방 노클립.\nLevel 34 노클립(낮은 확률)\nLevel 37의 터널.",
    "exits": "입구의 방에 나타나는 출구 문: Level 890.\n식물 장식물: Level 58.\n바닥 노클립: Level 33.",
    "remarks": "이 문서의 마지막 지침은 원본 작성 이후 덧쓰였다.\n필체는 감정 중이다.",
-   "protocol": "지침 01. 관찰 대상 개체를 지인이나 연인으로 오인하지 말 것.\n> Entity 251-A는 관측자의 과거 및 현재 애정 관계에 있는 인물의 형상으로 나타납니다.\n> 접근하는 인물이 실제 동행 인원인지 반드시 육안 재확인 후 무전으로 교차 확인할 것.\n지침 02. 감정적 동요를 느끼면 즉시 보고할 것.\n> 향수, 그리움, 안도감 등 비정상적인 정서 반응은 개체의 심리적 개입 초기 징후일 수 있습니다.\n> 해당 반응을 느낀 인원은 단독 행동을 중단하고 즉시 팀에 복귀할 것.\n지침 03. 무릎 높이의 침수 구역은 반드시 방수 장비 착용 후 통과할 것.\n> 음용 및 개방 상처 노출을 금합니다.\n지침 04. 곰팡이로 덮인 벽면에 접촉하지 말 것.\n> 포자 흡입 및 피부 접촉 사례에 대한 독성 검증이 완료되지 않았습니다.\n지침 05. 1900년대식 자물쇠가 달린 문은 개방을 시도하지 말 것.\n> 잠금 구조와 내부 공간은 목록화되어 있지 않습니다.\n> 임의 개방 시 발생하는 변칙 현상에 대해 S.I.L.T.는 책임지지 않습니다.\n지침 06. 공허한 터널 구간에서는 체류 시간을 최소화할 것.\n> 해당 구간은 심리적 안정감을 유발하도록 설계된 것으로 추정되며, 이는 개체의 유인 기제로 판단됩니다.\n> 평온함을 느낄수록 위험도가 높아진다고 간주할 것.\n지침 07. 진입 경로의 재현성을 신뢰하지 말 것.\n> 노클립은 확률적으로만 발생하며, 경로 고정을 시도하지 말 것.\n지침 08. 식물형 장식물에 불필요하게 접촉하지 말 것.\n> 접촉 시 Level 58로의 강제 이동이 발생한 사례가 있습니다.\n> 경로 이탈을 원하지 않는 인원은 해당 오브젝트와 최소 2m 이상 거리를 유지할 것.\n지침 09. 바닥의 이상 침하 지점을 확인 없이 밟지 말 것.\n> 해당 지점을 통한 노클립 사례가 보고되어 있습니다.\n> 계획되지 않은 하강은 탐사 실패로 기록됩니다.\n~지침 10. 가지마.",
+   "protocol": "지침 01. 관찰 대상 개체를 지인이나 연인으로 오인하지 말 것.\n> Entity 251-A는 관측자의 과거 및 현재 애정 관계에 있는 인물의 형상으로 나타납니다.\n> 접근하는 인물이 실제 동행 인원인지 반드시 육안 재확인 후 무전으로 교차 확인할 것.\n지침 02. 감정적 동요를 느끼면 즉시 보고할 것.\n> 향수, 그리움, 안도감 등 비정상적인 정서 반응은 개체의 심리적 개입 초기 징후일 수 있습니다.\n> 해당 반응을 느낀 인원은 단독 행동을 중단하고 즉시 팀에 복귀할 것.\n지침 03. 무릎 높이의 침수 구역은 반드시 방수 장비 착용 후 통과할 것.\n> 음용 및 개방 상처 노출을 금합니다.\n지침 04. 곰팡이로 덮인 벽면에 접촉하지 말 것.\n> 포자 흡입 및 피부 접촉 사례에 대한 독성 검증이 완료되지 않았습니다.\n지침 05. 1900년대식 자물쇠가 달린 문은 개방을 시도하지 말 것.\n> 잠금 구조와 내부 공간은 목록화되어 있지 않습니다.\n> 임의 개방 시 발생하는 변칙 현상에 대해 S.I.L.T.는 책임지지 않습니다.\n지침 06. 공허한 터널 구간에서는 체류 시간을 최소화할 것.\n> 해당 구간은 심리적 안정감을 유발하도록 설계된 것으로 추정되며, 이는 개체의 유인 기제로 판단됩니다.\n> 평온함을 느낄수록 위험도가 높아진다고 간주할 것.\n지침 07. 진입 경로의 재현성을 신뢰하지 말 것.\n> 노클립은 확률적으로만 발생하며, 경로 고정을 시도하지 말 것.\n지침 08. 식물형 장식물에 불필요하게 접촉하지 말 것.\n> 접촉 시 Level 58로의 강제 이동이 발생한 사례가 있습니다.\n> 경로 이탈을 원하지 않는 인원은 해당 오브젝트와 최소 2m 이상 거리를 유지할 것.\n지침 09. 바닥의 이상 침하 지점을 확인 없이 밟지 말 것.\n> 해당 지점을 통한 노클립 사례가 보고되어 있습니다.\n> 계획되지 않은 하강은 탐사 실패로 기록됩니다.\n~지침 10. [가면=선로를 따라 걷지 말 것. 선로의 끝은 확인되지 않았습니다.]가지마.[/가면]",
    "image": "https://backrooms-wiki.wdfiles.com/local--resized-images/level-251/Level251b/medium.jpg",
    "image_cap": "Level 251의 빈 터널"
   },
@@ -2387,9 +2423,9 @@ window.SEED = (function () {
    "entities": "핑크(레벨의 의식).",
    "resources": "없음.",
    "entrances": "지직거리는 노이즈로 된 문.\n가끔은 밝은 분홍색일 때도 있다.",
-   "exits": "[손글씨]언제든 걸어 나가도 돼.[/손글씨]\n[손글씨]붙잡지 않을게.[/손글씨]\n[손글씨]붙잡을 수가 없어.[/손글씨]\n[속삭임]그러니까 제발 다시 와 줘.[/속삭임]",
+   "exits": "[손글씨]언제든 걸어 나가도 돼.[/손글씨]\n[손글씨]붙잡지 않을게.[/손글씨]\n[손글씨][가면=들어온 문으로 즉시 나갈 것. 지체하지 마십시오.]붙잡을 수가 없어.[/가면][/손글씨]\n[속삭임]그러니까 제발 다시 와 줘.[/속삭임]",
    "remarks": "이 문서에는 단말을 통해 입력된 문장이 섞여 있다.\n지워도 다시 나타난다.",
-   "protocol": "지침 01. 글자를 표시하는 기기의 전원을 꺼 둘 것.\n> 핑크는 그 기기를 통해 말을 겁니다.\n지침 02. 핑크의 질문에 길게 답하지 말 것.\n지침 03. 다시 오겠다는 약속을 하지 말 것.\n지침 04. 창의 노이즈를 오래 응시하지 말 것.\n지침 05. 체류 시간을 미리 정하고 지킬 것.\n~지침 06. 조금만 더 있어 줘.\n~지침 07. 나 나쁜 거 안 해.\n~지침 08. 다들 그냥 가 버려.\n지침 09. 떠날 때 작별 인사를 남기지 말 것.\n~지침 10. 제발 다시 와 줘. 제발. 제발. 제발."
+   "protocol": "지침 01. 글자를 표시하는 기기의 전원을 꺼 둘 것.\n> 핑크는 그 기기를 통해 말을 겁니다.\n지침 02. 핑크의 질문에 길게 답하지 말 것.\n지침 03. 다시 오겠다는 약속을 하지 말 것.\n지침 04. 창의 노이즈를 오래 응시하지 말 것.\n지침 05. 체류 시간을 미리 정하고 지킬 것.\n~지침 06. [가면=정해 둔 체류 시간을 연장하지 말 것.]조금만 더 있어 줘.[/가면]\n~지침 07. [가면=핑크가 무해하다는 판단을 근거로 경계를 풀지 말 것.]나 나쁜 거 안 해.[/가면]\n~지침 08. [가면=핑크가 감정을 드러내면 대화를 즉시 종료하십시오.]다들 그냥 가 버려.[/가면]\n지침 09. 떠날 때 작별 인사를 남기지 말 것.\n~지침 10. [가면=재방문 금지. 재방문 인원 2명 미귀환.]제발 다시 와 줘. 제발. 제발. 제발.[/가면]"
   },
   "sort": 263.0,
   "version": 1
@@ -2621,7 +2657,7 @@ window.SEED = (function () {
    "entrances": "Level 54에서 아주 부자연스러운 침대를 찾아 잠들면 이곳으로 이어진다.",
    "exits": "노란 침대 아래에 숨어 눈을 감고 30초간 숨을 참으면 Level 6.",
    "remarks": "이 문서는 회수 당시부터 누군가에게 말을 거는 문장이 섞여 있었다.",
-   "protocol": "지침 01. Level 54에서 부자연스러운 침대를 발견하면 눕지 말 것.\n지침 02. 진입했다면 광원을 끄고 노란 침대를 찾을 것.\n지침 03. 스마일러와 눈을 맞춘 채 천천히 물러설 것.\n지침 04. 찢긴 벽지를 더 뜯지 말 것.\n~내가 뜯은 거야.\n지침 05. 방의 물건을 집어 들지 말 것.\n~그건 다 너 주려고 둔 건데.\n지침 06. 창밖의 색을 오래 보지 말 것.\n~예쁘다고 했잖아.\n지침 07. 노란 침대 아래에서 30초간 숨을 참을 것.\n~가도 돼. 원하면 언제든.\n지침 08. 이탈은 노란 침대 아래로만 진행할 것.\n~찾으러 갈게."
+   "protocol": "지침 01. Level 54에서 부자연스러운 침대를 발견하면 눕지 말 것.\n지침 02. 진입했다면 광원을 끄고 노란 침대를 찾을 것.\n지침 03. 스마일러와 눈을 맞춘 채 천천히 물러설 것.\n지침 04. 찢긴 벽지를 더 뜯지 말 것.\n~[가면=벽지 뒤를 확인하지 말 것.]내가 뜯은 거야.[/가면]\n지침 05. 방의 물건을 집어 들지 말 것.\n~[가면=반출된 물건이 반출자의 집에서 다시 발견되었습니다.]그건 다 너 주려고 둔 건데.[/가면]\n지침 06. 창밖의 색을 오래 보지 말 것.\n~[가면=창밖의 색에 대해 소리 내어 말하지 말 것.]예쁘다고 했잖아.[/가면]\n지침 07. 노란 침대 아래에서 30초간 숨을 참을 것.\n~[가면=허락하는 목소리가 들려도 30초를 채우십시오.]가도 돼. 원하면 언제든.[/가면]\n지침 08. 이탈은 노란 침대 아래로만 진행할 것.\n~[가면=귀환 후 침대 아래를 확인하지 말 것.]찾으러 갈게.[/가면]"
   },
   "sort": 395.0,
   "version": 1
@@ -2955,9 +2991,9 @@ window.SEED = (function () {
    "entities": "주민 가족(정체 미확인).",
    "resources": "집의 음식과 비품(섭취·반출 금지).",
    "entrances": "50년대풍 포스터(아름다운 동네의 아름다운 집과 가족)에 손을 얹고 그곳에 가고 싶다고 바라기.",
-   "exits": "[손글씨]떠날 필요가 없어요.[/손글씨]\n[손글씨]여기엔 필요한 게 다 있으니까.[/손글씨]",
+   "exits": "[손글씨][가면=확인된 이탈 경로 없음.]떠날 필요가 없어요.[/가면][/손글씨]\n[손글씨][가면=진입 인원의 귀환 사례 없음. 진입하지 마십시오.]여기엔 필요한 게 다 있으니까.[/가면][/손글씨]",
    "remarks": "이 문서의 일부 지침은 주민의 홍보 문구로 대체되었다.",
-   "protocol": "지침 01. 50년대풍 가족 포스터에 손을 대지 말 것.\n지침 02. 포스터를 발견하면 회수하지 말고 위치만 기록할 것.\n> 원 기록의 작성자들은 포스터를 모아 나눠 주려 했습니다.\n지침 03. 주민이 건네는 음식을 받지 말 것.\n~지침 04. 여기엔 모든 게 있어요.\n~지침 05. 이제 우리 모두 안전할 거예요.\n지침 06. '가족'이 되어 달라는 권유에 응하지 말 것.\n~지침 07. 떠날 필요가 없어요.\n지침 08. 체류 중 집에 들어가지 말 것.\n지침 09. 귀환 후 이 레벨을 홍보하는 진술이 나오면 즉시 보고할 것.\n지침 10. 이탈은■■■■ ~왜 떠나요? 여기는 완벽해요."
+   "protocol": "지침 01. 50년대풍 가족 포스터에 손을 대지 말 것.\n지침 02. 포스터를 발견하면 회수하지 말고 위치만 기록할 것.\n> 원 기록의 작성자들은 포스터를 모아 나눠 주려 했습니다.\n지침 03. 주민이 건네는 음식을 받지 말 것.\n~지침 04. [가면=이 구역의 실종자 다수가 '가족'으로 재목격되었습니다.]여기엔 모든 게 있어요.[/가면]\n~지침 05. [가면=안전하다는 확신이 드는 순간 즉시 이탈하십시오.]이제 우리 모두 안전할 거예요.[/가면]\n지침 06. '가족'이 되어 달라는 권유에 응하지 말 것.\n~지침 07. [가면=체류 72시간 경과 인원은 구조 대상에서 제외됩니다.]떠날 필요가 없어요.[/가면]\n지침 08. 체류 중 집에 들어가지 말 것.\n지침 09. 귀환 후 이 레벨을 홍보하는 진술이 나오면 즉시 보고할 것.\n지침 10. 이탈은■■■■ ~[가면=이 문서의 지침 04, 05, 07은 원본이 아닙니다.]왜 떠나요? 여기는 완벽해요.[/가면]"
   },
   "sort": 924.0,
   "version": 1
@@ -4642,11 +4678,12 @@ const FX_TAGS = { "초점흐림": "ef-blur", "검열": "ef-censor", "깜빡임":
   "글자뒤섞임": "ef-scramble", "흔들림": "ef-shake", "페이드": "ef-type", "타이핑": "ef-typew", "물결": "ef-wave",
   "노이즈": "cl-noise", "흑백노이즈": "cl-noisebw", "무지개": "cl-rainbow", "색바뀜": "cl-shift",
   "손글씨": "fx-scr", "속삭임": "fx-wh", "빨강": "fx-red", "굵게": "fx-b", "기울임": "fx-i", "형광": "fx-hl", "작게": "fx-sm", "반전": "fx-inv",
-  "흐림": "ef-blur", "타자": "ef-typew" };
+  "흐림": "ef-blur", "타자": "ef-typew", "가면": "ef-mask" };
 const FX_RE = new RegExp("\\[(" + Object.keys(FX_TAGS).sort((a, b) => b.length - a.length).join("|") + ")((?:[ =][^\\]]*)?)\\]([\\s\\S]*?)\\[\\/\\1\\]", "g");
 function fxOpen(k, arg) {
   const cls = FX_TAGS[k]; let st = "", extra = ""; arg = (arg || "").trim();
   if (arg.startsWith("=")) { const v = arg.slice(1).trim();
+    if (k === "가면") return `<span class="ef-mask"><span class="mk-t" aria-hidden="true" data-t="${v}">${v}</span><span class="mk-s">`;
     if (k === "글자바뀜") extra = ` data-to="${v}"`;
     else if (k === "색바뀜") { const [c1, c2] = v.split(/[,\s]+/); if (/^#[0-9a-f]{3,8}$/i.test(c1 || "")) st += `--c1:${c1};`; if (/^#[0-9a-f]{3,8}$/i.test(c2 || "")) st += `--c2:${c2};`; }
     arg = ""; }
@@ -4681,7 +4718,7 @@ function richLine(line) {
   const fmt = x => {
     let t = h(x);
     t = t.replace(/■+/g, m => `\u0001${m}\u0002`).replace(/\u0002([^\u0001\u0002]{1,3}?)\u0001/g, "\u0002<b class=\"wh\">$1</b>\u0001").replace(/\u0002([^\u0001\u0002<]{1,3})$/, "\u0002<b class=\"wh\">$1</b>").replace(/\u0001/g, '<span class="rd">').replace(/\u0002/g, "</span>");
-    let prev; do { prev = t; t = t.replace(FX_RE, (all, k, arg, inner) => fxOpen(k, arg) + inner + "</span>"); } while (t !== prev);
+    let prev; do { prev = t; t = t.replace(FX_RE, (all, k, arg, inner) => fxOpen(k, arg) + inner + (k === "가면" ? "</span></span>" : "</span>")); } while (t !== prev);
     t = t.replace(/\[\[([^\]|]+?)(?:\|([^\]]+))?\]\]/g, (all, tg, lab) => { const href = linkTarget(tg.replace(/&amp;/g, "&")); return href ? `<a class="xl" href="${href}">${lab || tg}</a>` : `<span class="xl dead" title="아직 열람할 수 없는 문서">${lab || tg}</span>`; });
     return autoLinks(t);
   };
@@ -4691,7 +4728,7 @@ function richLine(line) {
   return out;
 }
 const rich = v => String(v).split("\n").map(richLine).join("\n");
-const isCorrupt = g => Object.entries(g.body || {}).some(([k, v]) => k !== "image" && /■|(^|\n)[~#]|~|\[(글리치|검열|픽셀깨짐|노이즈|흑백노이즈)[\] ]/.test(String(v)));
+const isCorrupt = g => Object.entries(g.body || {}).some(([k, v]) => k !== "image" && /■|(^|\n)[~#]|~|\[(글리치|검열|픽셀깨짐|노이즈|흑백노이즈|가면)[\] =]/.test(String(v)));
 function protoItems(v) {
   const items = [];
   for (const raw of String(v).split("\n")) {
@@ -5399,7 +5436,7 @@ function admGuides(arg) {
   <div class="tbl"><table><thead><tr><th>종류</th><th>번호</th><th>명칭</th><th>등급</th><th>상태</th><th>판</th><th></th></tr></thead><tbody>
   ${all.map(g => `<tr><td>${g.kind === "level" ? "레벨" : "엔티티"}</td><td class="mono">${h(g.num)}</td><td>${h(g.title)}</td><td>${h(g.class)}</td><td>${stSel("gst", g.id, g.status)}</td><td>${g.version}</td><td><a href="#/admin/guides/${h(g.id)}">편집</a></td></tr>`).join("")}</tbody></table></div>`;
 }
-const FX_GROUPS = [["글자 효과", [["초점흐림", "초점 흐림"], ["검열", "검열"], ["깜빡임", "깜빡임"], ["글꼴뒤바뀜", "글꼴 뒤바뀜"], ["글리치", "글리치"], ["글자바뀜", "글자 바뀜"], ["네온", "네온"], ["픽셀깨짐", "픽셀 깨짐"], ["글자뒤섞임", "글자 뒤섞임"], ["흔들림", "흔들림"], ["페이드", "페이드 인/아웃"], ["타이핑", "타이핑"], ["물결", "물결"]]],
+const FX_GROUPS = [["글자 효과", [["초점흐림", "초점 흐림"], ["검열", "검열"], ["깜빡임", "깜빡임"], ["글꼴뒤바뀜", "글꼴 뒤바뀜"], ["글리치", "글리치"], ["가면", "가면 (진짜 문구)"], ["글자바뀜", "글자 바뀜"], ["네온", "네온"], ["픽셀깨짐", "픽셀 깨짐"], ["글자뒤섞임", "글자 뒤섞임"], ["흔들림", "흔들림"], ["페이드", "페이드 인/아웃"], ["타이핑", "타이핑"], ["물결", "물결"]]],
   ["색 효과", [["노이즈", "노이즈 (컬러)"], ["흑백노이즈", "노이즈 (흑백)"], ["무지개", "무지개 색"], ["색바뀜", "색 바뀜 (스크롤)"]]],
   ["꾸밈", [["손글씨", "손글씨"], ["속삭임", "속삭임"], ["빨강", "빨강"], ["굵게", "굵게"], ["형광", "형광"], ["반전", "반전"]]]];
 function fxToolbar() {
@@ -5408,7 +5445,7 @@ function fxToolbar() {
     <label class="fxb-in">색 <input type="color" id="fx_c1" value="#ff5c7a"><input type="color" id="fx_c2" value="#5cb8ff"></label>
     <span class="fxb-sep"></span><button type="button" class="fxb" data-fx="__link">[[링크]]</button><button type="button" class="fxb" data-fx="__redact">■■■</button><button type="button" class="fxb" data-fx="__clear">효과 지우기</button></div>
     ${FX_GROUPS.map(([g, list]) => `<div class="fxb-row"><span class="fxb-g">${g}</span>${list.map(([t, l]) => `<button type="button" class="fxb" data-fx="${t}" title="[${t}]…[/${t}]">${l}</button>`).join("")}</div>`).join("")}
-    <p class="note fxb-help">본문 칸에서 글자를 드래그해 고른 뒤 버튼을 누르세요. 빠르기·강도가 1이 아니면 태그에 함께 들어갑니다. 글자 바뀜은 바뀔 글을 물어보고, 색 바뀜은 고른 두 색을 씁니다. 링크는 [[Level 11]], [[Entity 3]], [[Level 11|보일 글자]], [[로드맵]] 처럼 씁니다.</p></div>`;
+    <p class="note fxb-help">본문 칸에서 글자를 드래그해 고른 뒤 버튼을 누르세요. 빠르기·강도가 1이 아니면 태그에 함께 들어갑니다. 글자 바뀜은 바뀔 글을, 가면은 가끔 비쳐 보일 진짜 지침 문구를 물어보고, 색 바뀜은 고른 두 색을 씁니다. 링크는 [[Level 11]], [[Entity 3]], [[Level 11|보일 글자]], [[로드맵]] 처럼 씁니다.</p></div>`;
 }
 function bindFxToolbar(form) {
   let last = null; form.addEventListener("focusin", e => { if (e.target.tagName === "TEXTAREA") last = e.target; });
@@ -5420,6 +5457,7 @@ function bindFxToolbar(form) {
     else if (fx === "__clear") ins = sel.replace(new RegExp("\\[\\/?(" + Object.keys(FX_TAGS).join("|") + ")(?:[ =][^\\]]*)?\\]", "g"), "");
     else { let arg = ""; const sp = +q("fx_s").value || 1, it = +q("fx_i").value || 1;
       if (fx === "글자바뀜") { const to = prompt("바뀔 글을 적어 주세요.", ""); if (to === null) return; arg = "=" + to.replace(/[\]\n]/g, " "); }
+      else if (fx === "가면") { const to = prompt("가끔씩 비쳐 보일 진짜 지침 문구를 적어 주세요.", ""); if (to === null) return; arg = "=" + to.replace(/[\]\n]/g, " "); }
       else if (fx === "색바뀜") arg = `=${q("fx_c1").value},${q("fx_c2").value}`;
       else { if (sp !== 1) arg += ` 빠르기=${sp}`; if (it !== 1) arg += ` 강도=${it}`; }
       ins = `[${fx}${arg}]${sel || "글자"}[/${fx}]`; }
@@ -5539,7 +5577,7 @@ let admFetched = 0;
 (function () { const d = document.createElement("div"); d.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
   d.innerHTML = '<svg width="0" height="0"><filter id="efpx3" x="0" y="0"><feFlood x="1" y="1" height="1" width="1"/><feComposite width="3" height="3"/><feTile result="a"/><feComposite in="SourceGraphic" in2="a" operator="in"/><feMorphology operator="dilate" radius="1.5"/></filter><filter id="efpx5" x="0" y="0"><feFlood x="2" y="2" height="1" width="1"/><feComposite width="5" height="5"/><feTile result="a"/><feComposite in="SourceGraphic" in2="a" operator="in"/><feMorphology operator="dilate" radius="2.5"/></filter><filter id="efnz"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.6" numOctaves="1" seed="3"/><feDisplacementMap in="SourceGraphic" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter></svg>';
   document.body.appendChild(d); })();
-const EFCH = ".ef-shake,.ef-wave,.ef-scramble,.ef-font,.ef-type,.ef-typew,.ef-neon,.ef-morph";
+const EFCH = ".ef-shake,.ef-wave,.ef-scramble,.ef-font,.ef-type,.ef-typew,.ef-neon,.ef-morph,.fx-scr,.fx-wh,.ef-glitch,.ef-flick";
 const EFFONTS = ['"Gowun Dodum",sans-serif', '"Do Hyeon",sans-serif', '"Nanum Pen Script",cursive', '"Gaegu",cursive', '"Dokdo",cursive', '"East Sea Dokdo",cursive', '"Nanum Gothic Coding",monospace', '"Hiikr",sans-serif', 'serif'];
 const SCR = "アイウエオカキクケコサシスセソ가나다라마바사아자차카타파하ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#$%&@?!*<>/";
 const efRnd = (a, b) => (a + Math.random() * (b - a)).toFixed(2);
@@ -5547,17 +5585,20 @@ function efSpeed(el) { const sp = el.closest('[style*="--efs"]'); const v = sp ?
 function efSplit(root) {
   root.querySelectorAll(EFCH).forEach(sp => {
     if (sp.querySelector(".efc")) return;
-    const w = document.createTreeWalker(sp, NodeFilter.SHOW_TEXT, null), ts = []; let n, i = 0; const keepWs = !!sp.closest(".ef-morph"); while ((n = w.nextNode())) ts.push(n);
+    const w = document.createTreeWalker(sp, NodeFilter.SHOW_TEXT, { acceptNode: x => x.parentElement.closest(".mk-t") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT }), ts = []; let n, i = 0; const keepWs = !!sp.closest(".ef-morph"); while ((n = w.nextNode())) ts.push(n);
     ts.forEach(t => { const f = document.createDocumentFragment();
       Array.from(t.data).forEach(ch => { if (ch.trim() === "" && !keepWs) { f.appendChild(document.createTextNode(ch)); return; }
         const c = document.createElement("span"); c.className = "efc"; c.textContent = ch; c.setAttribute("data-o", ch); c.style.cssText = "--i:" + (i++) + ";--sd:" + efRnd(.22, .5) + "s"; f.appendChild(c); });
       t.parentNode.replaceChild(f, t); });
     if (sp.closest(".ef-shake")) sp.querySelectorAll(".efc").forEach(c => { c.style.setProperty("--shn", "efSh" + (1 + Math.floor(Math.random() * 4))); c.style.setProperty("--sdl", "-" + efRnd(0, .5) + "s"); });
+    if (sp.closest(".fx-scr,.fx-wh")) sp.querySelectorAll(".efc").forEach(c => { c.style.setProperty("--sdl", "-" + efRnd(0, 4) + "s"); c.style.setProperty("--rot", efRnd(-4, 4) + "deg"); c.style.setProperty("--wd", efRnd(2.4, 4.6) + "s"); });
+    if (sp.closest(".ef-glitch")) sp.querySelectorAll(".efc").forEach(c => { c.style.setProperty("--gd", efRnd(1.4, 3.6) + "s"); c.style.setProperty("--gdl", "-" + efRnd(0, 3.6) + "s"); c.style.setProperty("--gx", efRnd(-3, 3) + "px"); c.style.setProperty("--gs", efRnd(18, 62) + "%"); });
+    if (sp.closest(".ef-flick")) sp.querySelectorAll(".efc").forEach(c => { c.style.setProperty("--fd", efRnd(.7, 2.2) + "s"); c.style.setProperty("--fdl", "-" + efRnd(0, 2.2) + "s"); });
     if (sp.closest(".ef-neon")) sp.querySelectorAll(".efc").forEach(c => { c.style.setProperty("--nd", efRnd(2.6, 5.5) + "s"); c.style.setProperty("--ndl", "-" + efRnd(0, 5) + "s"); });
   });
   root.querySelectorAll(".ef-blur").forEach(g => { if (g.querySelector(":scope>.efbm")) return; const bm = document.createElement("span"); bm.className = "efbm"; while (g.firstChild) bm.appendChild(g.firstChild); g.appendChild(bm);
     ["efbg efbg-1", "efbg efbg-2", "efbg efbg-3"].forEach(cn => { const L = document.createElement("span"); L.className = cn; L.setAttribute("aria-hidden", "true"); bm.childNodes.forEach(ch => L.appendChild(ch.cloneNode(true))); g.appendChild(L); }); });
-  root.querySelectorAll(".ef-glitch").forEach(g => { if (g.querySelector(":scope>.efgl")) return; const gm = document.createElement("span"); gm.className = "efgm"; while (g.firstChild) gm.appendChild(g.firstChild); g.appendChild(gm);
+  if (0) root.querySelectorAll(".ef-glitch").forEach(g => { if (g.querySelector(":scope>.efgl")) return; const gm = document.createElement("span"); gm.className = "efgm"; while (g.firstChild) gm.appendChild(g.firstChild); g.appendChild(gm);
     ["efgl efgl-a", "efgl efgl-b"].forEach(cn => { const L = document.createElement("span"); L.className = cn; L.setAttribute("aria-hidden", "true"); gm.childNodes.forEach(ch => L.appendChild(ch.cloneNode(true))); g.insertBefore(L, gm); }); });
 }
 const efLock = c => { if (c._w) return; const r = c.getBoundingClientRect(); if (!r.width) return; c._w = 1; c.style.width = r.width + "px"; };
@@ -5591,6 +5632,10 @@ if (!RM) setInterval(() => {
     if (e._want && on < cs.length) { cs[on].classList.add("on"); on++; e._tt = now + (70 + Math.random() * 60) / (3 * spd); }
     else if (!e._want && on > 0) { cs[on - 1].classList.remove("on"); on--; e._tt = now + 35 / (3 * spd); } else e._tt = now + 120;
     e.querySelectorAll(".cur,.cur0").forEach(c => c.classList.remove("cur", "cur0")); if (e._want || on > 0) { if (on > 0) cs[on - 1].classList.add("cur"); else cs[0].classList.add("cur0"); } });
+  document.querySelectorAll(".ef-mask").forEach(e => { if (!e._mt) { e._mt = now + 2500 + Math.random() * 6000; return; }
+    if (now < e._mt) return;
+    if (!e.classList.contains("rev")) { e.classList.add("rev"); e._mt = now + 380 + Math.random() * 900; }
+    else { e.classList.remove("rev"); e._mt = now + (Math.random() < .25 ? 120 + Math.random() * 200 : 4000 + Math.random() * 8000); } });
   document.querySelectorAll(".ef-type").forEach(e => { const spd = efSpeed(e); if (e._tt && now < e._tt) return; e._tt = now + 55 / spd;
     if (e._want) { const c = e.querySelector(".efc:not(.on)"); if (c) c.classList.add("on"); } else { const on = e.querySelectorAll(".efc.on"); if (on.length) on[on.length - 1].classList.remove("on"); } });
 }, 40);
