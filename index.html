@@ -4207,6 +4207,7 @@ const api = {
       const old = j < 0 ? {} : D.secrets[j]; const merged = Object.assign({}, old, sec);
       j < 0 ? D.secrets.push(merged) : (D.secrets[j] = merged); return row.id;
     }
+    row = Object.assign({}, row); if (!row.id) delete row.id;
     const saved = await q(sb.from("staff").upsert(row).select().single());
     sec.staff_id = saved.id; delete sec.pass_hash;
     await q(sb.from("staff_secret").upsert(sec)); return saved.id;
@@ -4240,9 +4241,9 @@ const api = {
   async deleteGuide(id) { if (DEMO) { D.guides = D.guides.filter(x => x.id !== id); return; } await q(sb.from("guides").delete().eq("id", id)); },
   async setGuideStatus(id, status) { if (DEMO) { const g = D.guides.find(x => x.id === id); if (g) g.status = status; return; } await q(sb.from("guides").update({ status }).eq("id", id)); },
   async updateRoute(id, r) { if (DEMO) { const x = D.routes.find(y => y.id === id); if (x) Object.assign(x, r); return; } await q(sb.from("routes").update(r).eq("id", id)); },
-  async addRoute(r) { if (DEMO) { r.id = Date.now(); D.routes.push(r); return; } await q(sb.from("routes").insert(r)); },
+  async addRoute(r) { if (DEMO) { r.id = Date.now(); D.routes.push(r); return; } r = Object.assign({}, r); if (!r.id) delete r.id; await q(sb.from("routes").insert(r)); },
   async deleteRoute(id) { if (DEMO) { D.routes = D.routes.filter(x => x.id !== id); return; } await q(sb.from("routes").delete().eq("id", id)); },
-  async addNotice(n) { if (DEMO) { n.id = Date.now(); n.created_at = new Date().toISOString(); D.notices.unshift(n); return; } await q(sb.from("notices").insert(n)); },
+  async addNotice(n) { if (DEMO) { n.id = Date.now(); n.created_at = new Date().toISOString(); D.notices.unshift(n); return; } n = Object.assign({}, n); if (!n.id) delete n.id; await q(sb.from("notices").insert(n)); },
   async updateNotice(id, n) { if (DEMO) { const x = D.notices.find(y => y.id === id); if (x) Object.assign(x, n); return; } await q(sb.from("notices").update(n).eq("id", id)); },
   async deleteNotice(id) { if (DEMO) { D.notices = D.notices.filter(x => x.id !== id); return; } await q(sb.from("notices").delete().eq("id", id)); },
   async apply(payload, pass) {
