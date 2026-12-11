@@ -1424,6 +1424,17 @@ a.xl:hover{background:var(--y);color:#111;text-decoration:none}
 @keyframes stok{0%{box-shadow:0 0 0 0 rgba(243,212,25,.8)}100%{box-shadow:0 0 0 8px rgba(243,212,25,0)}}
 .edge.dr path{stroke:#9a978e;stroke-dasharray:3 5}
 .edge.dr circle{fill:#9a978e}
+/* v12 경로 필터 */
+.rflt{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:end;margin:18px 0 10px}
+.rf-st{display:flex;gap:4px;flex-wrap:wrap}
+.rfs{padding:9px 12px;background:#141413;border:1px solid #3a3a37;color:var(--line);font:700 13px var(--disp);cursor:pointer}
+.rfs b{color:var(--dim);font-size:11px;margin-left:4px}
+.rfs.on{background:var(--y);color:#111;border-color:var(--y)}.rfs.on b{color:#111}
+.rfs.st-published:not(.on){color:#7fd67a}.rfs.st-archived:not(.on){color:#d28a4a}
+.rbulk{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 12px;background:#0d0d0c;border:1px solid #3a3a37;margin-bottom:8px}
+.rbulk .rb-act{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rbulk #rf_cnt{margin-left:auto}
+@media(max-width:900px){.rflt{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 
 </style>
 </head>
@@ -5465,9 +5476,16 @@ function admRoutes() {
       <label><input type="checkbox" id="r_canon" checked> 확인 경로 (해제 시 비공식·점선)</label><label><input type="checkbox" id="r_one" checked> 일방통행</label>
       <button class="btn sm" type="submit" id="rtGo">추가</button><button class="btn sm ghost" type="button" id="rtCancel" hidden>수정 취소</button></div>
     <p class="note">초안 경로는 관리자에게만 회색 점선으로 보이고, 보관한 경로는 지도에서 숨겨집니다.</p></form>`) +
-  `<div class="row" style="margin:16px 0 8px"><span class="pill">게시 ${cnt("published")}</span><span class="pill d">초안 ${cnt("draft")}</span><span class="pill">보관 ${cnt("archived")}</span><input class="i" id="rq" placeholder="레벨 번호·방법 검색" style="max-width:240px;margin-left:auto"></div>
-  <div class="tbl"><table><thead><tr><th>출발</th><th>도착</th><th>방법</th><th>구분</th><th>상태</th><th></th></tr></thead><tbody>${rs.map(r => `<tr data-q="${h((r.from_slug + " " + r.to_slug + " " + r.method).toLowerCase())}"><td class="mono">${h(nodeNum(r.from_slug, bySlug(r.from_slug)))}</td><td class="mono">${r.oneway ? "→" : "↔"} ${h(nodeNum(r.to_slug, bySlug(r.to_slug)))}</td><td>${h(r.method)}</td><td>${r.canon ? "확인" : "비공식"}</td><td>${stSel("rst", r.id, r.status)}</td><td class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm ghost" type="button" data-redit="${h(r.id)}">편집</button><button class="btn sm red" type="button" data-rdel="${h(r.id)}">삭제</button></td></tr>`).join("")}</tbody></table></div>`;
+  `<div class="rflt">
+    <label class="f"><span>레벨</span><select class="i" id="rf_lv"><option value="">전체 레벨</option>${opt.map(x => `<option value="${h(x)}">${h(nodeLabel(x, bySlug(x)))}${bySlug(x) ? "" : " (미확보)"}</option>`).join("")}</select></label>
+    <label class="f"><span>구역</span><select class="i" id="rf_zone"><option value="">전체</option><option value="unsec">미확보 구역이 낀 경로만</option><option value="sec">확보 레벨끼리의 경로만</option></select></label>
+    <div class="f"><span>상태</span><div class="rf-st">${[["", "전체", S.routes.length], ["published", "게시", cnt("published")], ["draft", "초안", cnt("draft")], ["archived", "보관", cnt("archived")]].map(([k, l, n]) => `<button type="button" class="rfs ${k ? "st-" + k : ""} ${k ? "" : "on"}" data-rfs="${k}">${l} <b class="mono">${n}</b></button>`).join("")}</div></div>
+    <label class="f"><span>검색</span><input class="i" id="rq" placeholder="번호·방법"></label></div>
+  <div class="rbulk"><label><input type="checkbox" id="rb_all"> 보이는 경로 모두 선택</label><span class="mono" id="rb_n">0개 선택</span>
+    <span class="rb-act">선택한 경로를 <button type="button" class="btn sm" data-rb="published">게시</button><button type="button" class="btn sm ghost" data-rb="draft">초안</button><button type="button" class="btn sm ghost" data-rb="archived">보관</button> 으로</span><span class="mono note" id="rf_cnt"></span></div>
+  <div class="tbl"><table><thead><tr><th></th><th>출발</th><th>도착</th><th>방법</th><th>구분</th><th>상태</th><th></th></tr></thead><tbody>${rs.map(r => `<tr data-q="${h((r.from_slug + " " + r.to_slug + " " + nodeNum(r.from_slug, bySlug(r.from_slug)) + " " + nodeNum(r.to_slug, bySlug(r.to_slug)) + " " + r.method).toLowerCase())}" data-a="${h(r.from_slug)}" data-b="${h(r.to_slug)}" data-st="${h(r.status || "published")}" data-un="${bySlug(r.from_slug) && bySlug(r.to_slug) ? 0 : 1}"><td><input type="checkbox" class="rb" value="${h(r.id)}" aria-label="선택"></td><td class="mono">${h(nodeNum(r.from_slug, bySlug(r.from_slug)))}</td><td class="mono">${r.oneway ? "→" : "↔"} ${h(nodeNum(r.to_slug, bySlug(r.to_slug)))}</td><td>${h(r.method)}</td><td>${r.canon ? "확인" : "비공식"}</td><td>${stSel("rst", r.id, r.status)}</td><td class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm ghost" type="button" data-redit="${h(r.id)}">편집</button><button class="btn sm red" type="button" data-rdel="${h(r.id)}">삭제</button></td></tr>`).join("")}</tbody></table></div>`;
 }
+const RF = { q: "", lv: "", z: "", st: "" };
 function bindRoutes() {
   const $ = id => document.getElementById(id);
   const reset = () => { $("rtf").reset(); $("r_id").value = ""; $("rtLab").textContent = "경로 추가"; $("rtGo").textContent = "추가"; $("rtCancel").hidden = true; };
@@ -5479,7 +5497,20 @@ function bindRoutes() {
     $("rtLab").textContent = "경로 편집"; $("rtGo").textContent = "수정 저장"; $("rtCancel").hidden = false; $("rtf").scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "center" }); });
   document.querySelectorAll("[data-rdel]").forEach(b => b.onclick = () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "정말 삭제"; return; } act(b, () => api.deleteRoute(+b.dataset.rdel)); });
   bindStSel("rst", (id, v) => api.updateRoute(+id, { status: v }));
-  $("rq").oninput = () => { const v = $("rq").value.trim().toLowerCase(); document.querySelectorAll("tr[data-q]").forEach(tr => tr.hidden = v && !tr.dataset.q.includes(v.replace(/^level\s*/, "level-"))); };
+  let fst = RF.st; const rows = [...document.querySelectorAll("tr[data-q]")];
+  $("rq").value = RF.q; $("rf_lv").value = RF.lv; $("rf_zone").value = RF.z; document.querySelectorAll("[data-rfs]").forEach(x => x.classList.toggle("on", x.dataset.rfs === fst));
+  const apply = () => { const v = $("rq").value.trim().toLowerCase(), lv = $("rf_lv").value, z = $("rf_zone").value; let n = 0;
+    rows.forEach(tr => { const ok = (!v || tr.dataset.q.includes(v)) && (!lv || tr.dataset.a === lv || tr.dataset.b === lv) && (!fst || tr.dataset.st === fst) && (!z || (z === "unsec") === (tr.dataset.un === "1"));
+      tr.hidden = !ok; if (ok) n++; else tr.querySelector(".rb").checked = false; });
+    $("rf_cnt").textContent = `${n}개 표시`; Object.assign(RF, { q: $("rq").value, lv, z, st: fst }); count(); };
+  const count = () => { const n = rows.filter(tr => !tr.hidden && tr.querySelector(".rb").checked).length; $("rb_n").textContent = `${n}개 선택`; $("rb_all").checked = n && n === rows.filter(tr => !tr.hidden).length; };
+  $("rq").oninput = apply; $("rf_lv").onchange = apply; $("rf_zone").onchange = apply;
+  document.querySelectorAll("[data-rfs]").forEach(b => b.onclick = () => { fst = b.dataset.rfs; document.querySelectorAll("[data-rfs]").forEach(x => x.classList.toggle("on", x === b)); apply(); });
+  $("rb_all").onchange = () => { rows.forEach(tr => { if (!tr.hidden) tr.querySelector(".rb").checked = $("rb_all").checked; }); count(); };
+  rows.forEach(tr => tr.querySelector(".rb").onchange = count);
+  document.querySelectorAll("[data-rb]").forEach(b => b.onclick = () => { const ids = rows.filter(tr => !tr.hidden && tr.querySelector(".rb").checked).map(tr => +tr.querySelector(".rb").value);
+    if (!ids.length) return alertBox("먼저 경로를 골라 주세요."); act(b, async () => { for (const id of ids) await api.updateRoute(id, { status: b.dataset.rb }); }); });
+  apply();
 }
 
 /* 공지 · 일차 */
