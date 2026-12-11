@@ -1727,6 +1727,11 @@ main.wrap{overflow-x:clip}
 .fxl-spot i{background:conic-gradient(from 160deg at var(--sx) -14%,transparent 0deg,rgba(255,240,205,.05) 5deg,rgba(255,244,215,.24) 15deg,rgba(255,244,215,.24) 25deg,rgba(255,240,205,.05) 35deg,transparent 40deg)}
 .fxl-spot b{background:radial-gradient(ellipse 32% 42% at var(--sx) var(--sy),rgba(255,236,190,.16),transparent 70%)}
 @keyframes spSway{0%{--sx:47%}100%{--sx:53%}}
+/* v23 :: 사원증 찢김·부식 때 테두리 선이 잘리지 않도록, 마스크를 카드 안쪽 요소에 따로 적용 */
+.idc3.m-torn,.idc3.m-rust,.idc3.m-torn.m-rust{-webkit-mask-image:none!important;mask-image:none!important}
+.idc3.m-torn>.i3-body,.idc3.m-torn>.i3-line{-webkit-mask-image:var(--tx-tearmask);mask-image:var(--tx-tearmask);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.idc3.m-rust>.i3-body,.idc3.m-rust>.i3-line{-webkit-mask-image:var(--tx-ragged);mask-image:var(--tx-ragged);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.idc3.m-torn.m-rust>.i3-body,.idc3.m-torn.m-rust>.i3-line{-webkit-mask-image:var(--tx-tearmask),var(--tx-ragged);mask-image:var(--tx-tearmask),var(--tx-ragged);-webkit-mask-composite:source-in;mask-composite:intersect}
 
 </style>
 </head>
