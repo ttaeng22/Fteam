@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ASYNC F팀 단말</title>
-<meta name="description" content="에이싱크 연구소 F팀 현장 단말. 인사 기록, 확보 완료 레벨 지침서, 엔티티 대응서, 로드맵.">
+<title>S.I.L.T. F팀 홈페이지</title>
+<meta name="description" content="공간 변칙 및 경계 위상 연구소(S.I.L.T.) F팀 홈페이지. 인사 기록, 확보 완료 레벨 지침서, 엔티티 대응서, 로드맵.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Tektur:wght@500;700;900&family=Nanum+Pen+Script&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE  occasion-in-world: 회사 현장 단말, HUD 경고 화면
-   IDEA   에이싱크 F팀 현장 단말. 모서리 깎인 프레임과 노란 라벨 띠
+   IDEA   S.I.L.T. F팀 현장 단말. 모서리 깎인 프레임과 노란 라벨 띠
    PICTURE 메인의 큰 경고 삼각형과 10칸 일차 게이지
    COLOUR 검정 바탕, 흰 선과 흰 문서 패널, 경고 노랑 하나
    TYPE   Chakra Petch(라틴 표기) + IBM Plex Sans KR(본문) + IBM Plex Mono(코드·사번)
@@ -1189,6 +1189,7 @@ h3,.notice h3,.log li b,.req h3,.catch,.jf-title,.gd-h,.gd-item h4,.cb-rib b,.op
 .xn-quote::before,.xn-quote::after{content:none}
 .opol-cap small{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .xf-code{margin-right:10px}
+.core-full{display:block;margin-top:4px;font:600 11px/1.4 "Tektur",var(--disp);letter-spacing:.08em;color:var(--dim);text-transform:uppercase}
 
 </style>
 </head>
@@ -1196,7 +1197,7 @@ h3,.notice h3,.log li b,.req h3,.catch,.jf-title,.gd-h,.gd-item h4,.cb-rib b,.op
 <header class="top">
   <a class="brand" href="#/home" aria-label="처음으로">
     <svg class="brand-mark" viewBox="0 0 40 36" aria-hidden="true"><path d="M20 2 38 34H2Z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 13v10M20 27v2" stroke="currentColor" stroke-width="3"/></svg>
-    <span class="brand-txt"><b>ASYNC</b><small>F-TEAM FIELD TERMINAL</small></span>
+    <span class="brand-txt"><b>S.I.L.T.</b><small>F-TEAM HOMEPAGE</small></span>
   </a>
   <nav class="nav" id="nav">
     <a href="#/home" data-r="home">메인</a>
@@ -1212,7 +1213,7 @@ h3,.notice h3,.log li b,.req h3,.catch,.jf-title,.gd-h,.gd-item h4,.cb-rib b,.op
   </div>
 </header>
 <div class="demo-bar" id="demoBar" hidden>데모 모드 :: 서버가 연결되지 않아 예시 데이터를 보여 줍니다. 변경 사항은 새로고침하면 사라집니다.</div>
-<main id="app" class="wrap"><p class="loading">단말 기동 중…</p></main>
+<main id="app" class="wrap"><p class="loading">홈페이지 불러오는 중…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
 <script>
 /* ===== 설정: Supabase 연결 값은 여기에 넣으세요 ===== */
@@ -1220,8 +1221,8 @@ h3,.notice h3,.log li b,.req h3,.catch,.jf-title,.gd-h,.gd-item h4,.cb-rib b,.op
    anon(공개) 키는 공개되어도 괜찮은 키입니다. service_role 키는 절대 넣지 마세요.
    두 값이 비어 있으면 사이트가 데모 모드(예시 데이터)로 열립니다. */
 window.ASYNC_CONFIG = {
-  supabaseUrl: "https://envcmdnrexkpunvabeuc.supabase.co",
-  supabaseAnonKey: "sb_publishable_hJHkKOnd7s8UIA8l-Tlxzg_SvkUC72j"
+  supabaseUrl: "",
+  supabaseAnonKey: ""
 };
 
 </script>
@@ -1432,7 +1433,7 @@ window.SEED = (function () {
 <script>
 {
 /* ============================================================
-   ASYNC F팀 단말 :: 앱
+   S.I.L.T. F팀 홈페이지 :: 앱
    ============================================================ */
 const CFG = window.ASYNC_CONFIG || {};
 const DEMO = !(CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase);
@@ -1514,7 +1515,7 @@ const D = DEMO ? (() => {
   return {
     id, guides, staff: people.map(p => p.row), secrets: people.map(p => p.sec),
     routes: window.SEED.routes.map((r, i) => Object.assign({ id: i + 1 }, r)),
-    notices: [{ id: 1, day: 0, title: "보충 인원 배속 안내", body: "에이싱크 상층부의 결정에 따라 F팀에 보충 인원이 배속되었습니다.\n배속 대원은 인사 기록부에서 본인 기록을 확인하십시오.", pinned: true, created_at: "2026-12-01T09:00:00Z" }],
+    notices: [{ id: 1, day: 0, title: "보충 인원 배속 안내", body: "S.I.L.T. 상층부의 결정에 따라 F팀에 보충 인원이 배속되었습니다.\n배속 대원은 인사 기록부에서 본인 기록을 확인하십시오.", pinned: true, created_at: "2026-12-01T09:00:00Z" }],
     requests: [], apps: [], day: { day: 3, total: 10 }, undo: {}
   };
 })() : null;
@@ -1680,7 +1681,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 function bootOverlay(msg, script, opt = {}) {
   return new Promise(async res => {
     const o = document.createElement("div"); o.className = "boot crt-on";
-    o.innerHTML = `<div class="boot-scr"><div class="bios-logo" aria-hidden="true">${warnSvg}<span>ARI<br>LEDGER<br>SYSTEMS</span></div><pre class="boot-log" aria-live="polite"></pre><div class="boot-fin" hidden>${warnSvg}<div class="boot-msg"></div><div class="boot-sub mono"></div></div></div><button class="boot-skip" type="button">건너뛰기 ▸▸</button>`;
+    o.innerHTML = `<div class="boot-scr"><div class="bios-logo" aria-hidden="true">${warnSvg}<span>SILT<br>LEDGER<br>SYSTEMS</span></div><pre class="boot-log" aria-live="polite"></pre><div class="boot-fin" hidden>${warnSvg}<div class="boot-msg"></div><div class="boot-sub mono"></div></div></div><button class="boot-skip" type="button">건너뛰기 ▸▸</button>`;
     document.body.appendChild(o);
     const log = o.querySelector(".boot-log"); let fast = RM || !!opt.quick;
     o.querySelector(".boot-skip").onclick = () => { fast = true; };
@@ -1752,7 +1753,7 @@ function pageHome() {
   const menu = [["#/staff", "PS", "인사 기록부", "PERSONNEL", FT.length], ["#/levels", "LV", "레벨 지침서", "LEVEL FILES", pub("level").length], ["#/entities", "EN", "엔티티 대응서", "ENTITY FILES", pub("entity").length], ["#/roadmap", "RT", "로드맵", "ROUTE MAP", S.routes.length], ["#/request", "RQ", "갱신 요청", S.runner ? "AUTH " + S.runner.code : "AUTH REQUIRED", S.runner ? S.runner.rights.length : 0]];
   const notices = S.notices.length ? S.notices.map((n, i) => `<li><span class="nt-meta">${n.pinned ? "▲ PIN" : "▸ LOG"}${n.day ? ` · D${h(n.day)}` : ""}</span><b>${h(n.title)}</b><p>${h(n.body)}</p></li>`).join("") : `<li><p>게시된 공지가 없습니다.</p></li>`;
   const tiles = FT.map(s => { const u = s.unreadable || 0; return `<a class="stile ${u >= 4 ? "crit" : u ? "warn" : ""}" href="#/staff/${encodeURIComponent(s.code)}" title="${h(s.code)} 판독 불가 ${u}항목"><b>${h(s.code)}</b>${segs(7, 7 - u, "mini")}</a>`; }).join("") || `<span class="note sg-empty">등록된 대원 없음</span>`;
-  return `<section class="dash" aria-label="F팀 현장 단말 대시보드">
+  return `<section class="dash" aria-label="F팀 홈페이지 대시보드">
     <div class="dash-top">
       <div class="dt" style="--k:0"><span class="dt-code">LG.01</span><span class="dt-name">LEDGER INTEGRITY</span>${segs(12, Math.round(integ / 100 * 12), "y")}<span class="dt-val mono">${integ.toFixed(1)}%</span></div>
       <div class="dt" style="--k:1"><span class="dt-code">DY.02</span><span class="dt-name">OPERATION</span>${segs(t, d, "w")}<span class="dt-val mono">DAY ${String(d).padStart(2, "0")}</span></div>
@@ -1762,8 +1763,8 @@ function pageHome() {
       <section class="pnl p-left" style="--k:0" id="noticePanel"><header class="pnl-h"><span>LOG.01 // 공지</span><span class="mono">${S.notices.length} ENT</span></header>
         <div class="pnl-in"><div class="wave-box">${waveSvg()}<span class="wave-cap mono">LEDGER WAVE · 0.9▒▒</span></div>${eqBars(28, "log")}
         <ul class="log">${notices}</ul></div></section>
-      <section class="pnl p-core" style="--k:1"><header class="pnl-h"><span>MC.02 // CORE</span><span class="mono">ARI-LEDGER-01</span></header>
-        <div class="pnl-in core-in"><div class="core-title"><small class="disp">ASYNC RESEARCH INSTITUTE</small><h1>F팀 현장 단말</h1></div>${coreSvg(d, t)}</div></section>
+      <section class="pnl p-core" style="--k:1"><header class="pnl-h"><span>MC.02 // CORE</span><span class="mono">SILT-LEDGER-01</span></header>
+        <div class="pnl-in core-in"><div class="core-title"><small class="disp">S.I.L.T.</small><span class="core-full">Spatial Irregularity &amp; Liminal Topology Institute</span><h1>F팀 홈페이지</h1></div>${coreSvg(d, t)}</div></section>
       <section class="pnl p-right" style="--k:2"><header class="pnl-h"><span>RT.01 // NAVIGATION</span>${chev}</header>
         <div class="pnl-in"><div class="season"><span class="mono">SEASON</span><b>02</b><span class="season-bar">${segs(8, 5, "y")}</span></div>
           <div class="sgrid-h mono">PERSONNEL STATUS</div><div class="sgrid">${tiles}</div>
@@ -1817,7 +1818,7 @@ function idCard(s) {
     <div class="i3-body">
       <div class="i3-top">
         <span class="i3-slot"></span>
-        <span class="i3-org">ASYNC<br>FIELD<br>DIVISION F</span>
+        <span class="i3-org">S.I.L.T.<br>FIELD<br>DIVISION F</span>
         <svg class="i3-cross" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 0v8M12 16v8M0 12h8M16 12h8"/></svg>
         <span class="i3-yr">02기<svg viewBox="0 0 24 14" aria-hidden="true"><ellipse cx="12" cy="7" rx="10" ry="6"/><path d="M2 7h20M12 1v12M6 2.5c2 3 2 6 0 9M18 2.5c-2 3-2 6 0 9"/></svg></span>
         ${photo(s)}
@@ -1846,7 +1847,7 @@ function outPolaroid(s, i) {
 }
 function pageStaff() {
   const staff = S.staff.filter(x => !isOut(x)), outs = S.staff.filter(isOut);
-  const board = staff.length ? `<div class="board"><div class="hang-grid">${staff.map((s, i) => `<a class="hang" href="#/staff/${encodeURIComponent(s.code)}" aria-label="${h(s.code)} 인사 기록"><span class="rail" aria-hidden="true"><i></i></span><span class="lan"><span class="strap" aria-hidden="true"><span>ASYNC ▪ F-TEAM ▪ ASYNC ▪ F-TEAM ▪ ASYNC ▪</span></span>
+  const board = staff.length ? `<div class="board"><div class="hang-grid">${staff.map((s, i) => `<a class="hang" href="#/staff/${encodeURIComponent(s.code)}" aria-label="${h(s.code)} 인사 기록"><span class="rail" aria-hidden="true"><i></i></span><span class="lan"><span class="strap" aria-hidden="true"><span>S.I.L.T. ▪ F-TEAM ▪ S.I.L.T. ▪ F-TEAM ▪ S.I.L.T. ▪</span></span>
     <svg class="hook" viewBox="0 0 40 60" aria-hidden="true"><rect x="12" y="0" width="16" height="12" rx="2"/><circle cx="20" cy="22" r="8"/><path d="M20 30v8M13 38h14l-3 16a4 4 0 0 1-8 0Z"/></svg>${idCard(s)}</span></a>`).join("")}</div></div>` : `<p class="empty">등록된 대원이 없습니다.</p>`;
   const outsec = outs.length ? `<div class="out-div"><span>OUTSIDERS</span><b>외부인 기록</b><i></i></div><div class="opol-grid">${outs.map(outPolaroid).join("")}</div>` : "";
   return `<div class="sec-head"><div><span class="kick">PERSONNEL BOARD</span><h2>인사 기록부</h2><p>F팀 배속 대원의 사원증입니다. 눌러서 인사 기록을 엽니다.</p></div><span class="pill">${staff.length}명${outs.length ? ` · 외부인 ${outs.length}` : ""}</span></div>
@@ -1940,7 +1941,7 @@ function pageStaffDetail(code) {
       ${f.quote && f.quote.t ? `<blockquote class="quote">${ink(f.quote)}</blockquote>` : ""}
     </div>
     <article class="sheet">
-      <header class="sheet-head"><div class="sh-logo">${warnSvg}<div><b>인사 기록</b><small>FILE OF PERSONNEL</small></div></div><span class="sh-cls">기밀 문서<br><small class="mono">ARI-HR-${h(s.code)}</small></span></header>
+      <header class="sheet-head"><div class="sh-logo">${warnSvg}<div><b>인사 기록</b><small>FILE OF PERSONNEL</small></div></div><span class="sh-cls">기밀 문서<br><small class="mono">SILT-HR-${h(s.code)}</small></span></header>
       <div class="info-bar">INFORMATION :: 기본 정보</div>
       <table class="kv"><tbody>${tr("name")}${tr("gender")}${tr("birth")}${tr("age")}<tr><th>사번</th><td class="mono">${h(s.code)}</td></tr><tr><th>부서</th><td>${h(DEPT[s.dept] || "")}</td></tr><tr><th>직급</th><td>${h(s.rank)}</td></tr></tbody></table>
       <div class="info-bar">INFORMATION :: 신체 · 성격</div>
@@ -1948,7 +1949,7 @@ function pageStaffDetail(code) {
       <div class="info-bar">INFORMATION :: 능력치 <span class="ib-r mono">TOTAL ${tot} / ${statCap(s.rank)}</span></div>
       <div class="sgrid2">${gauges}</div>
       ${rel}
-      <footer class="sheet-foot"><div class="sign"><small>인사과 확인</small><span class="hand">Async HR</span></div>${barcode("ARI" + s.code)}<span class="stamp">대외비</span></footer>
+      <footer class="sheet-foot"><div class="sign"><small>인사과 확인</small><span class="hand">S.I.L.T. HR</span></div>${barcode("SILT" + s.code)}<span class="stamp">대외비</span></footer>
       ${s.unreadable ? `<p class="unread-note">판독 불가 ${s.unreadable}항목 · 원본 대조 요청 불가</p>` : ""}
       ${S.admin ? `<p><a class="btn sm" href="#/admin/staff/${h(s.id)}">기록 관리</a></p>` : ""}
       ${s.dead ? `<span class="dead-stamp big" aria-label="사망">사망</span>` : ""}${(s.marks || []).includes("missing") ? `<span class="dead-stamp big miss" aria-label="실종">실종</span>` : ""}
@@ -2293,7 +2294,7 @@ function pageApply() {
   ${applyTabs(false)}
   <div class="apply-wrap">
     <form class="jobform" id="apf" novalidate>
-      <header class="jf-head"><div class="jf-logo">${warnSvg}<div><b>ASYNC RESEARCH INSTITUTE</b><small>에이싱크 연구소 인사과</small></div></div><div class="jf-no mono">ARI-HR-FORM 02<br>F팀 보충 인원</div></header>
+      <header class="jf-head"><div class="jf-logo">${warnSvg}<div><b>S.I.L.T.</b><small>공간 변칙 및 경계 위상 연구소 인사과</small></div></div><div class="jf-no mono">SILT-HR-FORM 02<br>F팀 보충 인원</div></header>
       <h1 class="jf-title">입 사 지 원 서</h1>
       <p class="jf-sub">F팀(현장 조사 부문) 배속 신청 · <b class="rq">*</b> 표시는 필수 항목</p>
       ${hrForm("ap_", {}, "apply")}
@@ -2301,7 +2302,7 @@ function pageApply() {
         ${hrRow("접속 코드 <b class='rq'>*</b>", `<input class="i" id="ap_p1" type="password" autocomplete="new-password" placeholder="4자 이상">`)}
         ${hrRow("접속 코드 확인 <b class='rq'>*</b>", `<input class="i" id="ap_p2" type="password" autocomplete="new-password">`)}
         <p class="note jf-note">접속 코드는 나중에 바꿀 수 없으며 관리자도 볼 수 없습니다. 잊지 않을 것으로 정하세요.</p></div>
-      <div class="jf-oath"><p>위 기재 사항은 사실과 다름이 없으며, 에이싱크 연구소의 현장 조사 규정과 보안 서약을 준수할 것을 서약합니다.</p>
+      <div class="jf-oath"><p>위 기재 사항은 사실과 다름이 없으며, 공간 변칙 및 경계 위상 연구소(S.I.L.T.)의 현장 조사 규정과 보안 서약을 준수할 것을 서약합니다.</p>
         <div class="jf-sign"><span>${ds}</span><span>지원자 <span class="hand" id="ap_sign">　　　</span> (서명)</span></div>
         <div class="jf-stamp"><span>접수</span><small>인사과</small></div></div>
       <div class="msg" id="apmsg" hidden></div>
@@ -2384,7 +2385,7 @@ function pageRequest(target) {
         <fieldset class="fs" data-s="3"><legend><span class="mono">04</span> EVIDENCE · 근거</legend>
           <label class="f"><span>요청 근거 <b>(필수)</b> · 조사 일차, 조사 레벨, 확인한 내용</span><textarea class="i" id="rreason" rows="3" required></textarea></label></fieldset>
         <div class="msg" id="rmsg" hidden></div>
-        <div class="xfer-go"><button class="btn big" type="submit">전송 ${chev}</button><span class="mono note">ENCRYPTED · ARI-LEDGER-01</span></div>
+        <div class="xfer-go"><button class="btn big" type="submit">전송 ${chev}</button><span class="mono note">ENCRYPTED · SILT-LEDGER-01</span></div>
       </form>
       <div class="xfer-ov" id="xov" hidden><span class="xo-t">DATA SCANNING AND FILE TRANSFER</span><div class="xo-bar"><i id="xbar"></i></div><span class="xo-p mono" id="xpct">0%</span></div>
     </section>` : `<section class="hf"><span class="hf-tag">READ ONLY</span><p>이 부서는 지침서 열람만 가능합니다.</p></section>`}
@@ -2402,7 +2403,7 @@ function bindRequest(target) {
       const cred = { code: document.getElementById("rcode").value.trim().toUpperCase(), pass: document.getElementById("rpass").value };
       try { S.runner = await api.runnerLogin(cred.code, cred.pass); S.cred = cred; store.set("async_runner", cred); setWho();
         await bootOverlay(`환영합니다, ${S.runner.name || S.runner.code}.`, [
-          { type: `C:\\ASYNC> auth --id ${S.runner.code}` }, "",
+          { type: `C:\\SILT> auth --id ${S.runner.code}` }, "",
           { text: "  Querying personnel ledger ......... FOUND" }, { text: "  Verifying access code ............. OK" },
           { text: `  Department ........................ ${DEPT_EN[S.runner.dept]}` },
           { text: `  Privilege ......................... ${S.runner.rights.length ? S.runner.rights.map(k => k.toUpperCase()).join(" + ") : "READ ONLY"}` },
@@ -2501,7 +2502,7 @@ function bindAdmin(tab, arg) {
   const al = document.getElementById("alog");
   if (al) {
     al.onsubmit = async e => { e.preventDefault(); const err = document.getElementById("alogErr"); err.hidden = true;
-      try { if (!(await api.adminLogin(document.getElementById("aem").value, document.getElementById("apw").value))) throw new Error("NOT_ADMIN"); S.admin = true; await refresh(); setWho(); await bootOverlay("관리자 권한으로 접속하였습니다.", [{ type: "C:\\ASYNC> auth --admin" }, "", { text: "  Administrator credential .......... OK" }, { text: "  Sealed ledger ..................... UNLOCKED", cls: "warn" }, { bar: "  Mounting admin console" }], { sub: "ADMINISTRATOR" }); render(); }
+      try { if (!(await api.adminLogin(document.getElementById("aem").value, document.getElementById("apw").value))) throw new Error("NOT_ADMIN"); S.admin = true; await refresh(); setWho(); await bootOverlay("관리자 권한으로 접속하였습니다.", [{ type: "C:\\SILT> auth --admin" }, "", { text: "  Administrator credential .......... OK" }, { text: "  Sealed ledger ..................... UNLOCKED", cls: "warn" }, { bar: "  Mounting admin console" }], { sub: "ADMINISTRATOR" }); render(); }
       catch (x) { err.textContent = errMsg(x); err.hidden = false; } };
     return;
   }
@@ -2781,10 +2782,10 @@ function mountBg() {
     <svg class="bg-ring" viewBox="0 0 400 400"><g class="r1">${ticks}</g><circle class="r2" cx="200" cy="200" r="150"/><circle class="r3" cx="200" cy="200" r="118"/><path class="r4" d="M200 60 A140 140 0 0 1 340 200"/><circle class="r5" cx="200" cy="200" r="60"/></svg>
     <div class="bg-ruler v"></div><div class="bg-ruler h"></div>
     <div class="bg-read tl">SECTOR F-0 // NOCLIP WATCH<br><span class="bg-coord">X 0000.0 · Y 0000.0</span></div>
-    <div class="bg-read tr">ARI-NET <b>●</b> ONLINE<br><span class="bg-clock">--:--:--</span></div>
+    <div class="bg-read tr">SILT-NET <b>●</b> ONLINE<br><span class="bg-clock">--:--:--</span></div>
     <div class="bg-read bl">LEDGER INTEGRITY <span class="bg-led">97.2</span>%<br>SIGNAL NOISE ▒.▒▒</div>
     <div class="bg-hazard"></div><div class="bg-scan"></div><div class="bg-vig"></div>
-    <div class="bg-ticker"><span>ASYNC RESEARCH INSTITUTE ▸ FIELD DIVISION F ▸ 확인된 것만 기록한다 ▸ 조사 전 장비 점검을 마칠 것 ▸ 귀환 즉시 보고서를 제출할 것 ▸ 배급 시간 08:00 / 18:00 ▸ LEDGER SYNC ▸ NOCLIP EVENT LOG 000 ▸ </span><span>ASYNC RESEARCH INSTITUTE ▸ FIELD DIVISION F ▸ 확인된 것만 기록한다 ▸ 조사 전 장비 점검을 마칠 것 ▸ 귀환 즉시 보고서를 제출할 것 ▸ 배급 시간 08:00 / 18:00 ▸ LEDGER SYNC ▸ NOCLIP EVENT LOG 000 ▸ </span></div>`;
+    <div class="bg-ticker"><span>SPATIAL IRREGULARITY &amp; LIMINAL TOPOLOGY INSTITUTE ▸ FIELD DIVISION F ▸ 확인된 것만 기록한다 ▸ 조사 전 장비 점검을 마칠 것 ▸ 귀환 즉시 보고서를 제출할 것 ▸ 배급 시간 08:00 / 18:00 ▸ LEDGER SYNC ▸ NOCLIP EVENT LOG 000 ▸ </span><span>SPATIAL IRREGULARITY &amp; LIMINAL TOPOLOGY INSTITUTE ▸ FIELD DIVISION F ▸ 확인된 것만 기록한다 ▸ 조사 전 장비 점검을 마칠 것 ▸ 귀환 즉시 보고서를 제출할 것 ▸ 배급 시간 08:00 / 18:00 ▸ LEDGER SYNC ▸ NOCLIP EVENT LOG 000 ▸ </span></div>`;
   document.body.prepend(d);
   const clk = d.querySelector(".bg-clock"), led = d.querySelector(".bg-led"), co = d.querySelector(".bg-coord");
   const p2 = n => String(n).padStart(2, "0");
@@ -2799,15 +2800,15 @@ async function boot() {
   let ready; const readyP = new Promise(r => ready = r);
   let booted = false; try { booted = sessionStorage.getItem("async_booted") === "1"; sessionStorage.setItem("async_booted", "1"); } catch {}
   const intro = bootOverlay("접속하였습니다.", [
-    { text: "ASYNC RESEARCH INSTITUTE  FIELD TERMINAL BIOS v2.07", cls: "hi" }, "Copyright (C) 1983-1991, Async Research Institute", "",
-    "CPU  : ARI-386DX  33 MHz", { mem: 4096, label: "Memory Test : " }, "",
-    "Detecting Primary Master ...... ARI-LEDGER-01", "Detecting Primary Slave  ...... None", { wait: readyP },
+    { text: "S.I.L.T.  FIELD TERMINAL BIOS v2.07", cls: "hi" }, "Copyright (C) 1983-1991, Spatial Irregularity & Liminal Topology Institute", "",
+    "CPU  : SILT-386DX  33 MHz", { mem: 4096, label: "Memory Test : " }, "",
+    "Detecting Primary Master ...... SILT-LEDGER-01", "Detecting Primary Slave  ...... None", { wait: readyP },
     { text: () => `Personnel Ledger ............. ${S.staff.length} RECORDS` },
     { text: () => `Level Index .................. ${S.guides.filter(g => g.kind === "level").length} FILES` },
     { text: () => `Route Table .................. ${S.routes.length} ENTRIES` },
     { text: "Ledger Checksum .............. MISMATCH (ignored)", cls: "warn", after: 420 }, "",
-    "Booting from ARI-LEDGER-01 ...", { bar: "Loading F-TEAM TERMINAL" }
-  ], { quick: booted, sub: "ASYNC // F-TEAM FIELD TERMINAL" });
+    "Booting from SILT-LEDGER-01 ...", { bar: "Loading F-TEAM HOMEPAGE" }
+  ], { quick: booted, sub: "S.I.L.T. // F-TEAM HOMEPAGE" });
   try {
     S.admin = await api.adminCheck();
     await refresh();
