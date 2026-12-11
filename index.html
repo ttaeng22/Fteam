@@ -1604,6 +1604,12 @@ main.wrap{overflow-x:clip}
 .dossier.m-rust .sheet,.xfile.m-rust .xf-sheet{background-image:var(--tx-rust);background-size:cover;background-blend-mode:multiply}
 .dossier.m-rust .sheet{background-image:radial-gradient(ellipse at 50% 42%,#f2f1ec 42%,rgba(242,241,236,0) 78%),var(--tx-rust);background-size:100% 100%,cover;background-blend-mode:normal,multiply}
 .xfile.m-rust .xf-sheet{background-image:radial-gradient(ellipse at 50% 42%,var(--xp,#f1ece1) 42%,transparent 78%),var(--tx-rust);background-size:100% 100%,cover;background-blend-mode:normal,multiply}
+.al-log{margin-top:12px;border:1px solid #2f2f2c;padding:10px 12px;display:grid;gap:6px;font-size:13px}
+.al-row{display:grid;grid-template-columns:150px 44px minmax(0,1fr);gap:10px;align-items:start}
+.al-row.ok span:last-child{color:#7fd08a}
+.al-row.bad span:last-child{color:#ff7a6e}
+.al-row small{display:block;color:#9a988f;overflow-wrap:anywhere}
+@media(max-width:560px){.al-row{grid-template-columns:minmax(0,1fr) auto}.al-row span:last-child{grid-column:1/-1}}
 
 </style>
 </head>
@@ -4341,6 +4347,8 @@ const api = {
     return { reqs, apps };
   },
   async alertCfg() { if (DEMO) return { discord_webhook: D.hook || "" }; try { return (await q(sb.from("alert_config").select("discord_webhook").eq("id", 1).maybeSingle())) || { discord_webhook: "" }; } catch { return null; } },
+  async testAlert() { if (DEMO) return { ok: !!D.hook, why: D.hook ? "" : "NO_URL", id: 1 }; return await q(sb.rpc("test_alert")); },
+  async alertLog() { if (DEMO) return [{ id: 1, status_code: 204, body: "", error_msg: null, created: new Date().toISOString() }]; return await q(sb.rpc("alert_log")); },
   async setAlertCfg(url) { if (DEMO) { D.hook = url; return; } await q(sb.from("alert_config").upsert({ id: 1, discord_webhook: url, updated_at: new Date().toISOString() })); },
   async saveStaff(row, sec) {
     if (DEMO) {
@@ -5769,7 +5777,8 @@ function alertPanel() {
     <ul class="note" style="margin:0 0 12px;padding-left:18px"><li>이 홈페이지를 관리자로 열어 두면: 화면 오른쪽 아래 알림, 소리, 관리자 버튼의 숫자 표시. 30초마다 확인합니다.</li><li>브라우저 알림을 켜면 다른 탭을 보고 있어도 알림이 뜹니다.</li><li>디스코드 웹후크 주소를 적어 두면 홈페이지를 닫아 두어도 디스코드 채널로 메시지가 갑니다. (update_v9_alerts.sql 실행 필요)</li></ul>
     <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" type="button" id="alPerm">브라우저 알림 켜기</button><button class="btn sm ghost" type="button" id="alTest">알림 시험</button><span class="note" id="alPermSt"></span></div>
     <form class="form" id="alf" style="margin-top:14px"><label class="f"><span>디스코드 웹후크 주소</span><input class="i" id="al_hook" placeholder="https://discord.com/api/webhooks/…" autocomplete="off"></label>
-    <div class="row"><button class="btn" type="submit">저장</button><span class="note" id="alMsg"></span></div></form>
+    <div class="row"><button class="btn" type="submit">저장</button><button class="btn ghost" type="button" id="alDc">디스코드 시험 발송</button><span class="note" id="alMsg"></span></div></form>
+    <div class="al-log" id="alLog" hidden></div>
     <p class="note">디스코드 채널 설정 → 연동 → 웹후크 → 새 웹후크 → 웹후크 URL 복사 순서로 주소를 얻을 수 있습니다. 주소는 관리자만 볼 수 있게 저장됩니다.</p>`);
 }
 function bindAlertPanel() {
@@ -5778,8 +5787,18 @@ function bindAlertPanel() {
   st(); $("alPerm").onclick = async () => { try { if ("Notification" in window) await Notification.requestPermission(); } catch {} st(); };
   $("alTest").onclick = () => { toast("<b>알림 시험</b> 새 신청이 들어오면 이렇게 표시됩니다."); chime(); if ("Notification" in window && Notification.permission === "granted") try { new Notification("S.I.L.T. 알림 시험", { body: "새 신청이 들어오면 이렇게 알려 드립니다." }); } catch {} };
   api.alertCfg().then(c => { if (!c) { $("alMsg").textContent = "update_v9_alerts.sql을 아직 실행하지 않았습니다."; return; } $("al_hook").value = c.discord_webhook || ""; });
+  const showLog = async () => { const box = $("alLog"); try { const L = await api.alertLog() || []; box.hidden = false;
+      box.innerHTML = `<b class="mono">최근 발송 기록</b>` + (L.length ? L.map(x => { const ok = x.status_code >= 200 && x.status_code < 300; const why = x.error_msg ? x.error_msg : x.status_code === 404 ? "웹후크가 지워졌거나 주소가 틀렸습니다." : x.status_code === 401 || x.status_code === 403 ? "웹후크 토큰이 맞지 않습니다." : x.status_code === 429 ? "디스코드가 잠시 막았습니다(너무 잦은 요청)." : x.status_code === 400 ? "디스코드가 메시지 형식을 거부했습니다." : x.status_code == null ? "아직 응답이 없습니다." : "";
+        return `<div class="al-row ${ok ? "ok" : "bad"}"><span class="mono">${h(String(x.created || "").replace("T", " ").slice(0, 19))}</span><span class="mono">${x.status_code == null ? "—" : h(x.status_code)}</span><span>${ok ? "전송됨" : h(why || "실패")}${!ok && x.body ? `<small class="mono">${h(x.body)}</small>` : ""}</span></div>`; }).join("") : `<p class="note">기록이 없습니다. 아직 한 번도 보내지 않았거나 pg_net이 켜지지 않았습니다.</p>`);
+    } catch (x) { box.hidden = false; box.innerHTML = `<p class="note">기록을 불러오지 못했습니다: ${h(errMsg(x))} · update_v10_alert_test.sql을 실행했는지 확인해 주세요.</p>`; } };
+  $("alDc").onclick = async () => { const b = $("alDc"); b.disabled = true; $("alMsg").textContent = "보내는 중…";
+    try { const r = await api.testAlert();
+      if (!r || !r.ok) $("alMsg").textContent = r && r.why === "NO_URL" ? "먼저 웹후크 주소를 저장해 주세요." : "저장된 주소가 디스코드 웹후크 형식이 아닙니다.";
+      else { $("alMsg").textContent = "보냈습니다. 결과를 확인하는 중…"; await new Promise(z => setTimeout(z, 3000)); await showLog(); $("alMsg").textContent = "아래 기록에서 결과를 확인하세요."; } }
+    catch (x) { $("alMsg").textContent = "시험 발송 실패: " + errMsg(x) + " (update_v10_alert_test.sql을 실행했는지 확인해 주세요.)"; }
+    finally { b.disabled = false; } };
   $("alf").onsubmit = async e => { e.preventDefault(); const u = $("al_hook").value.trim();
-    if (u && !/^https:\/\/(discord\.com|discordapp\.com|ptb\.discord\.com|canary\.discord\.com)\/api\/webhooks\//.test(u)) { $("alMsg").textContent = "디스코드 웹후크 주소가 아닙니다."; return; }
+    if (u && !/^https:\/\/([a-z]+\.)?(discord\.com|discordapp\.com)\/api\/(v\d+\/)?webhooks\//.test(u)) { $("alMsg").textContent = "디스코드 웹후크 주소가 아닙니다."; return; }
     try { await api.setAlertCfg(u); $("alMsg").textContent = u ? "저장했습니다." : "비웠습니다. 디스코드로는 보내지 않습니다."; } catch (x) { $("alMsg").textContent = errMsg(x); } };
 }
 function bindNotices() {
