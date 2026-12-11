@@ -4096,7 +4096,7 @@ function displayOf(o) {
   d.birth = o.birth || "";
   const a = calcAge(o.birth); d.age = a != null ? a + "세" : o.birth === "불명" ? (o.age === "불명" ? "불명" : /^\d+$/.test(o.age || "") ? o.age + "세" : (o.age || "")) : "";
   d.look = o.look || "";
-  const ht = o.height ? (/^\d+(\.\d+)?$/.test(o.height) ? o.height + "cm" : o.height) : "", wt = o.weight ? (/^\d+(\.\d+)?$/.test(o.weight) ? o.weight + "kg" : o.weight) : "";
+  const ht = o.height ? (/^\d+(\.\d+)?$/.test(o.height) ? o.height + "cm" : o.height) : "", wt = o.weight ? (/^\d+(\.\d+)?$/.test(o.weight) ? o.weight + "kg" : /^평균[+-]/.test(o.weight) ? "평균 " + o.weight.slice(2) + "kg" : o.weight) : "";
   d.hw = [ht, wt].filter(Boolean).join(" · ");
   d.persona = (o.persona_tags || []).join(" · "); d.persona_note = o.persona_note || "";
   d.traits = o.traits || "─"; d.items = o.items || "─";
@@ -4920,7 +4920,7 @@ const hrRow = (label, ctrl, opt = "") => `<div class="hr-row ${opt}"><div class=
 function hrForm(P, v = {}, mode = "apply", extra = {}) {
   v = v || {}; const edit = mode === "edit", req = edit ? "" : " <b class='rq'>*</b>", ph = edit ? "바꿀 때만 적으세요" : "";
   const val = k => h(v[k] || "");
-  const unkB = v.birth === "불명", avgW = v.weight === "평균";
+  const unkB = v.birth === "불명", avgW = /^평균/.test(v.weight || ""), wOff = avgW ? String(v.weight).slice(2).trim() : "";
   const stats = extra.stats || {};
   const relOpts = (sel) => `<option value="">— 대원 선택 —</option>${S.staff.filter(s => s.code !== extra.self).map(s => `<option value="${h(s.code)}" ${s.code === sel ? "selected" : ""}>${h(s.code)} · ${h((s.fields && s.fields.name && s.fields.name.t) || "")}</option>`).join("")}`;
   const relRow = (r = {}) => `<div class="rel-row"><select class="i" data-rel-code>${relOpts(r.code)}</select><select class="i" data-rel-type>${REL_TYPES.map(t => `<option ${t === r.type ? "selected" : ""}>${t}</option>`).join("")}</select><button type="button" class="btn sm ghost" data-rel-del>삭제</button></div>`;
@@ -4931,7 +4931,7 @@ function hrForm(P, v = {}, mode = "apply", extra = {}) {
       <div class="hr-photo"><label class="ph-box" for="${P}photo"><img id="${P}phimg" alt="" ${okPhoto(extra.photo) ? `src="${h(extra.photo)}"` : "hidden"}><span id="${P}phtx" ${okPhoto(extra.photo) ? "hidden" : ""}>사진<br>3 × 4<br><small>눌러서 올리기</small></span></label><input type="file" id="${P}photo" accept="image/*" hidden><button type="button" class="ph-del" id="${P}phdel" ${okPhoto(extra.photo) ? "" : "hidden"}>사진 지우기</button></div>
       <div class="hr-grid">
         ${hrRow("성명" + req, `<input class="i" id="${P}name" value="${val("name")}" placeholder="${ph || "홍길동"}" ${mode === "apply" ? "required" : ""}>`)}
-        ${hrRow("성별", `<input class="i" id="${P}gender" list="${P}gl" value="${val("gender")}" placeholder="${ph || "여성 / 남성 / 불명"}"><datalist id="${P}gl"><option>여성</option><option>남성</option><option>불명</option></datalist>`)}
+        ${hrRow("성별", `<input class="i" id="${P}gender" value="${val("gender")}" maxlength="30" placeholder="${ph || "자유롭게 적어 주세요 (예: 여성, 남성, 불명)"}">`)}
         ${hrRow("생년월일", `<div class="hr-inline"><input class="i" id="${P}birth" value="${unkB ? "" : val("birth")}" placeholder="${ph || "0000-00-00"}" inputmode="numeric" ${unkB ? "disabled" : ""}><label class="ck"><input type="checkbox" id="${P}bunk" ${unkB ? "checked" : ""}> 불명</label><span class="hr-age mono" id="${P}agev"></span></div>`)}
         ${hrRow("나이", `<div class="hr-inline"><input class="i" id="${P}age" value="${v.age && v.age !== "불명" ? val("age") : ""}" placeholder="숫자" inputmode="numeric" ${v.age === "불명" ? "disabled" : ""}><label class="ck"><input type="checkbox" id="${P}aunk" ${v.age === "불명" ? "checked" : ""}> 불명</label></div>`, `hr-agerow" id="${P}agerow" ${unkB ? "" : "hidden"} data-x="`)}
         ${extra.codename ? hrRow("코드네임" + req, `<input class="i" id="${P}codename" placeholder="영문·숫자·한글 (예: V)" maxlength="16">`) : ""}
@@ -4944,7 +4944,7 @@ function hrForm(P, v = {}, mode = "apply", extra = {}) {
   </div>
   <div class="hr-sec"><div class="hr-sh"><span>02</span>신체 및 성격</div>
     ${hrRow("외관", `<textarea class="i" id="${P}look" rows="3" placeholder="${ph || "머리색, 옷차림, 눈에 띄는 특징"}">${val("look")}</textarea>`)}
-    ${hrRow("키 · 몸무게", `<div class="hr-inline"><input class="i" id="${P}height" value="${val("height")}" placeholder="${ph || "키 (cm)"}"><input class="i" id="${P}weight" value="${avgW ? "" : val("weight")}" placeholder="${ph || "몸무게 (kg)"}" ${avgW ? "disabled" : ""}><label class="ck"><input type="checkbox" id="${P}wavg" ${avgW ? "checked" : ""}> 평균</label></div>`)}
+    ${hrRow("키 · 몸무게", `<div class="hr-inline"><input class="i" id="${P}height" value="${val("height")}" placeholder="${ph || "키 (cm)"}"><input class="i" id="${P}weight" value="${avgW ? h(wOff) : val("weight")}" placeholder="${ph || (avgW ? "평균에서 ± (예: -3, +5)" : "몸무게 (kg)")}"><label class="ck"><input type="checkbox" id="${P}wavg" ${avgW ? "checked" : ""}> 평균</label></div>`)}
     ${hrRow("성격" + (edit ? "" : " <b class='rq'>*</b>"), `<input class="i" id="${P}ptags" value="${h((v.persona_tags || []).join(", "))}" placeholder="${ph || "키워드 3개 이상, 쉼표로 구분 (예: 냉정, 꼼꼼함, 겁 많음)"}"><textarea class="i" id="${P}pnote" rows="2" placeholder="부가 설명 (선택)">${val("persona_note")}</textarea>`)}
     ${hrRow("특징", `<textarea class="i" id="${P}traits" rows="2" placeholder="${ph || "공란이면 ─ 로 표기됩니다"}">${val("traits")}</textarea>`)}
     ${hrRow("소지품", `<textarea class="i" id="${P}items" rows="2" placeholder="${ph || "공란이면 ─ 로 표기됩니다"}">${val("items")}</textarea>`)}
@@ -4973,7 +4973,7 @@ function bindHrForm(P, photo0) {
   const age = () => { const unk = $("bunk").checked; $("birth").disabled = unk; $("agerow").hidden = !unk; const a = calcAge($("birth").value.trim()); $("agev").textContent = !unk && a != null ? `만 ${a}세` : ""; $("age").disabled = $("aunk").checked; };
   ["bunk", "aunk"].forEach(k => $(k).onchange = age); $("birth").oninput = age; age();
   if ($("dept") && $("rank")) { const pos = () => { const w = $("dept").value === "wanderer"; if (w) $("rank").value = ""; $("rank").disabled = w; }; $("dept").addEventListener("change", pos); pos(); }
-  $("wavg").onchange = () => { $("weight").disabled = $("wavg").checked; };
+  $("wavg").onchange = () => { const w = $("weight"), on = $("wavg").checked; if (!w.placeholder.startsWith("변경")) w.placeholder = on ? "평균에서 ± (예: -3, +5)" : "몸무게 (kg)"; w.value = ""; };
   const cap = () => statCap($("rank") ? $("rank").value : $("stsec").dataset.rank);
   const tot = () => { let t = 0; for (const [k] of STATS) { const el = $("st_" + k), v = +el.value || 0; t += Math.max(0, v); el.classList.toggle("soft", v > STAT_SOFT); el.classList.toggle("bad", el.value !== "" && (v < STAT_MIN || v > STAT_MAX)); } const c = cap(), o = $("stot"); o.textContent = `${t} / ${c}`; o.classList.toggle("over", t > c); $("sbar").style.width = Math.min(100, t / c * 100) + "%"; $("sbar").classList.toggle("over", t > c); };
   if ($("rank")) $("rank").addEventListener("change", () => tot());
@@ -4992,7 +4992,10 @@ function readHr(P, mode = "apply") {
   put("name", g("name")); put("gender", g("gender")); put("catch", g("catch")); put("quote", g("quote")); put("look", g("look"));
   if ($("bunk").checked) { o.birth = "불명"; o.age = $("aunk").checked ? "불명" : g("age"); }
   else { const b = g("birth"); if (b && !/^\d{4}-\d{2}-\d{2}$/.test(b)) err.push("생년월일은 0000-00-00 형식으로 적거나 불명에 체크해 주세요."); put("birth", b); if (!edit) o.age = ""; }
-  put("height", g("height")); if ($("wavg").checked) o.weight = "평균"; else put("weight", g("weight"));
+  put("height", g("height")); if ($("wavg").checked) { const d = g("weight").replace(/\s|kg/gi, "");
+    if (d && !/^[+-]?\d+(\.\d+)?$/.test(d)) err.push("평균 몸무게 옆에는 -3, +5 처럼 숫자만 적어 주세요.");
+    o.weight = "평균" + (d && +d !== 0 ? (/^[+-]/.test(d) ? d : "+" + d) : ""); }
+  else put("weight", g("weight"));
   const tags = g("ptags").split(/[,，、]/).map(x => x.trim()).filter(Boolean);
   if (tags.length) { if (tags.length < 3) err.push("성격 키워드는 3개 이상 적어 주세요."); o.persona_tags = tags; } else if (!edit) { o.persona_tags = []; err.push("성격 키워드는 3개 이상 적어 주세요."); }
   put("persona_note", g("pnote")); put("traits", g("traits")); put("items", g("items"));
