@@ -1541,6 +1541,7 @@ a.xl:hover{background:var(--y);color:#111;text-decoration:none}
 .mk-prev{display:flex;justify-content:center;padding:28px 10px 18px;margin-top:10px;background:#0b0b0a radial-gradient(#222 1px,transparent 1.2px) 0 0/8px 8px;border:1px dashed #3a3a37}
 .mkp-card{pointer-events:none}
 .mkp-card .opol{position:relative;transform:none}
+.ero-in{width:64px;padding:4px 6px}.ero-up{color:var(--y)}
 /* v15 :: 번짐 = 흔들리는 검은 상자 + 가끔 글리치 */
 .ink.l1,.ink.l2,.xfile .ink.l2{filter:none;color:inherit}
 .blk{display:inline-block;position:relative;color:transparent!important;-webkit-text-fill-color:transparent!important;background:#050505;box-shadow:0 0 0 1px rgba(255,255,255,.06);line-height:1;padding:0 .5px;margin:0 -.5px;vertical-align:-.12em;height:1.05em;animation:blkShk .09s steps(2) var(--bd,0s) infinite,blkGl var(--gl,4s) steps(1) var(--gd,0s) infinite;user-select:none}
@@ -4458,6 +4459,11 @@ const KIND = { level: "레벨 지침서", entity: "엔티티 대응서", profile
 const FIELDS = [["catch", "캐치프레이즈"], ["quote", "한 마디"], ["name", "성명"], ["gender", "성별"], ["birth", "생년월일"], ["age", "나이"], ["look", "외관"], ["hw", "키 · 몸무게"], ["persona", "성격"], ["persona_note", "성격 부가 설명"], ["traits", "특징"], ["items", "소지품"], ["rel", "주변 관계"]];
 const SMUDGE = ["rel", "items", "traits", "persona_note", "hw", "look", "age", "birth", "gender", "persona", "quote", "catch", "name"];
 const MAXINK = 2 * (SMUDGE.length - 1) + 1;
+/* 침식치 0~50: 번진 항목 수 = 침식치 ÷ 4, 25 = 완치선, 50 = 퇴적(실종 도장) */
+const ERO_MAX = 50, ERO_CURE = 25, ANCHOR_MAX = 3;
+const ERO_BASE = { A: 1, B: 2, C: 3, D: 4 };
+const eroStage = e => e >= 50 ? 5 : e >= 35 ? 4 : e >= 20 ? 3 : e >= 10 ? 2 : e >= 1 ? 1 : 0;
+const eroLabel = e => { const st = eroStage(e); return st ? st + "단계" + (st === 3 ? (e >= ERO_CURE ? " · 완치선 넘음" : " · 완치 가능") : st === 5 ? " · 퇴적" : "") : "없음"; };
 const STATS = [["str", "근력"], ["con", "건강"], ["siz", "크기"], ["dex", "민첩"], ["int", "지능"], ["pow", "정신력"], ["luck", "행운"], ["spot", "관찰력"], ["listen", "듣기"], ["intu", "직감"], ["stealth", "은밀행동"], ["research", "자료조사"]];
 const STAT_TOTAL = 730, STAT_MAX = 100, STAT_MIN = 10, STAT_SOFT = 90;
 const statCap = rank => STAT_TOTAL + (rank === "팀장" ? 20 : 0);
@@ -4495,7 +4501,8 @@ function displayOf(o) {
   d.rel = (o.rel_list || []).filter(r => r && r.code).map(r => `${r.code} (${r.type || "관계"})`).join(" · ");
   return d;
 }
-function publicOf(orig, ink, code) {
+function publicOf(orig, ero, code) {
+  const ink = Math.min(MAXINK, Math.floor(Math.max(0, +ero || 0) / 2));
   const d = displayOf(orig), fields = {}; let unreadable = 0;
   for (const [k] of FIELDS) { const v = d[k] || ""; const l = v && v !== "─" ? lvl(k, ink) : 0; fields[k] = { t: smear(v, l, code + k), l }; if (l >= 2) unreadable++; }
   return { fields, unreadable };
@@ -4514,7 +4521,7 @@ const store = {
 const D = DEMO ? (() => {
   const id = () => Math.random().toString(36).slice(2, 10);
   const guides = window.SEED.guides.map(g => Object.assign({ id: id(), updated_at: "2026-12-01T09:00:00Z", updated_by: "관리자" }, g));
-  const mk = (code, dept, rank, orig, grade, inkv, pass, stats, marks, dead) => { const sid = id(); return { row: Object.assign({ id: sid, code, dept, rank, photo_url: "", sort: 0, stats, marks, dead: !!dead }, publicOf(orig, inkv, code)), sec: { staff_id: sid, original: orig, grade, risk: false, ink: inkv, pass } }; };
+  const mk = (code, dept, rank, orig, grade, inkv, pass, stats, marks, dead) => { const sid = id(); return { row: Object.assign({ id: sid, code, dept, rank, photo_url: "", sort: 0, stats, marks, dead: !!dead }, publicOf(orig, inkv * 2, code)), sec: { staff_id: sid, original: orig, grade, risk: false, ink: inkv * 2, pass } }; };
   const people = [
     mk("F-02", "field", "연구원", { catch: "기록되지 않은 건 존재하지 않는다", quote: "“그거, 적어 두셨어요?”", name: "한서윤", gender: "여성", birth: "1998-04-11", look: "단발 흑발, 늘 소매를 걷은 작업복 차림", height: "164", weight: "평균", persona_tags: ["꼼꼼함", "냉정함", "겁이 많음"], persona_note: "", traits: "", items: "방수 수첩, 4색 볼펜", rel_list: [{ code: "F-04", type: "친구" }], pub: "O" }, "D", 5, "0000", { str: 40, con: 55, siz: 45, dex: 60, int: 75, pow: 60, luck: 50, spot: 70, listen: 55, intu: 45, stealth: 50, research: 80 }, []),
     mk("F-03", "entity", "연구원", { catch: "앞에 서는 건 내 일", quote: "“뒤로.”", name: "로건 베이커", gender: "남성", birth: "1991-10-02", look: "짧게 깎은 금발, 왼쪽 눈썹에 흉터", height: "188", weight: "86", persona_tags: ["과묵함", "책임감", "무모함"], traits: "A팀 전근", items: "", rel_list: [], pub: "X" }, "A", 2, "0000", { str: 80, con: 75, siz: 70, dex: 60, int: 50, pow: 55, luck: 40, spot: 60, listen: 50, intu: 55, stealth: 40, research: 30 }, ["blood"]),
@@ -6067,35 +6074,40 @@ function bindApps() {
 
 /* 인사 기록 */
 const secOf = id => S.adm.secrets.find(x => x.staff_id === id) || { staff_id: id, original: {}, grade: "B", risk: false, ink: 0 };
-const RATE = { A: nd => nd % 2 === 0 ? 1 : 0, B: () => 1, C: () => 2, D: () => 3 };
+const eroNet = (up, an) => { up = Math.max(0, up | 0); return up - Math.min(ANCHOR_MAX, Math.max(0, an | 0), up); };
 function plan() {
-  const nd = S.day.day + 1;
-  return S.staff.map(s => { const x = secOf(s.id); const a = (RATE[x.grade] || RATE.B)(nd) + (x.risk ? 1 : 0); return { s, x, from: x.ink, to: Math.min(MAXINK, x.ink + a) }; });
+  return S.staff.filter(s => !isOut(s)).map(s => { const x = secOf(s.id); const done = s.dead || (s.marks || []).includes("missing") || x.ink >= ERO_MAX; const up = done ? 0 : (ERO_BASE[x.grade] || 2); return { s, x, from: x.ink, up, an: 0, to: Math.min(ERO_MAX, x.ink + up) }; });
 }
 function admStaff(arg) {
   if (arg) return staffEditor(arg === "new" ? null : S.staff.find(s => s.id === arg));
   const undo = S.adm.undo && S.adm.undo.prev;
   return `<div class="row" style="margin-bottom:14px"><span class="pill y">현재 DAY ${S.day.day}</span><button class="btn sm" id="mPrev" type="button">아침 갱신 미리보기</button>${undo ? `<button class="btn sm ghost" id="mUndo" type="button">DAY ${S.adm.undo.day}로 되돌리기</button>` : ""}<a class="btn sm ghost" href="#/admin/staff/new">대원 추가</a></div>
   <div id="mBox"></div>
-  <div class="tbl"><table><thead><tr><th>사번</th><th>성명(원문)</th><th>부서</th><th>직급</th><th>등급</th><th>퍼블</th><th>고위험</th><th>번짐</th><th>상태</th><th></th></tr></thead><tbody>
-  ${S.staff.map(s => { const x = secOf(s.id); const stt = [...(s.marks || []).map(k => (MARKS.find(m => m[0] === k) || [, k])[1]), s.dead ? "사망" : ""].filter(Boolean).join(", "); return `<tr><td class="mono">${h(s.code)}</td><td>${h(x.original.name)}</td><td>${h(DEPT[s.dept] || "")}</td><td>${h(s.rank)}</td><td>${h(x.grade)}</td><td>${h(x.original.pub || "")}</td><td><input type="checkbox" data-risk="${h(s.id)}" ${x.risk ? "checked" : ""} aria-label="고위험 귀환"></td><td class="mono">${x.ink}/${MAXINK}</td><td>${h(stt) || "—"}</td><td><a href="#/admin/staff/${h(s.id)}">편집</a></td></tr>`; }).join("") || '<tr><td colspan="10" class="note">등록된 대원이 없습니다.</td></tr>'}
-  </tbody></table></div><p class="note">등급은 현실 기록의 두께입니다. A는 짝수 일차에만 1점, B는 매일 1점, C는 2점, D는 3점이 번집니다(최대 ${MAXINK}점). 고위험 표시는 갱신 때 1점을 더하고 해제됩니다. 이 정보는 관리자에게만 보입니다.</p>`;
+  <div class="tbl"><table><thead><tr><th>사번</th><th>성명(원문)</th><th>부서</th><th>직급</th><th>등급</th><th>퍼블</th><th>침식치</th><th>단계</th><th>상태</th><th></th></tr></thead><tbody>
+  ${S.staff.map(s => { const x = secOf(s.id); const stt = [...(s.marks || []).map(k => (MARKS.find(m => m[0] === k) || [, k])[1]), s.dead ? "사망" : ""].filter(Boolean).join(", "); return `<tr><td class="mono">${h(s.code)}</td><td>${h(x.original.name)}</td><td>${h(DEPT[s.dept] || "")}</td><td>${h(s.rank)}</td><td>${h(x.grade)}</td><td>${h(x.original.pub || "")}</td><td class="mono">${x.ink}/${ERO_MAX}</td><td>${h(eroLabel(x.ink))}</td><td>${h(stt) || "—"}</td><td><a href="#/admin/staff/${h(s.id)}">편집</a></td></tr>`; }).join("") || '<tr><td colspan="10" class="note">등록된 대원이 없습니다.</td></tr>'}
+  </tbody></table></div><p class="note">침식치는 0~${ERO_MAX}입니다. 침식치 4마다 프로필 항목이 하나씩 번지고, ${ERO_CURE}는 완치선, ${ERO_MAX}에서는 실종 도장이 자동으로 찍힙니다. 아침 갱신에서 대원마다 그날의 증가(등급 A 1 · B 2 · C 3 · D 4 + 심도 + 사건)와 닻(최대 ${ANCHOR_MAX}, 그날 증가분까지만)을 넣으면 됩니다. 이 정보는 관리자에게만 보입니다.</p>`;
 }
 async function saveStaffRow(s, x) {
+  x = Object.assign({}, x, { ink: Math.max(0, Math.min(ERO_MAX, x.ink | 0)) });
+  let marks = s.marks || []; if (x.ink >= ERO_MAX && !marks.includes("missing")) marks = marks.concat("missing");
   const p = publicOf(x.original, x.ink, s.code);
-  const row = { id: s.id, code: s.code, dept: s.dept, rank: s.rank, photo_url: okPhoto(s.photo_url) ? s.photo_url : null, sort: s.sort || 0, fields: p.fields, unreadable: p.unreadable, stats: s.stats || {}, marks: s.marks || [], dead: !!s.dead };
+  const row = { id: s.id, code: s.code, dept: s.dept, rank: s.rank, photo_url: okPhoto(s.photo_url) ? s.photo_url : null, sort: s.sort || 0, fields: p.fields, unreadable: p.unreadable, stats: s.stats || {}, marks, dead: !!s.dead };
   if ("board_ok" in s) row.board_ok = !!s.board_ok;
   return api.saveStaff(row, { original: x.original, grade: x.grade, risk: x.risk, ink: x.ink });
 }
 function bindStaffAdm(arg) {
   if (arg) return bindStaffEditor(arg);
-  document.querySelectorAll("[data-risk]").forEach(c => c.onchange = () => { const s = S.staff.find(y => y.id === c.dataset.risk); const x = secOf(s.id); x.risk = c.checked; act(c, () => saveStaffRow(s, x)); });
   document.getElementById("mPrev").onclick = () => {
     const p = plan();
-    document.getElementById("mBox").innerHTML = frame(`<span class="lab">DAY ${S.day.day} → ${S.day.day + 1} 미리보기</span><div class="tbl preview" style="margin-top:12px"><table><thead><tr><th>사번</th><th>등급</th><th>고위험</th><th>번짐</th></tr></thead><tbody>${p.map(r => `<tr><td class="mono">${h(r.s.code)}</td><td>${h(r.x.grade)}</td><td>${r.x.risk ? "예" : ""}</td><td class="mono">${r.from} → <b>${r.to}</b></td></tr>`).join("")}</tbody></table></div><div class="row"><button class="btn" id="mApply" type="button">적용하고 일차 넘기기</button><button class="btn ghost" id="mCancel" type="button">닫기</button></div>`, "dim");
-    document.getElementById("mCancel").onclick = () => { document.getElementById("mBox").innerHTML = ""; };
+    const num = (k, i, v, mx) => `<input class="i ero-in" type="number" min="0" max="${mx}" value="${v}" data-${k}="${i}" aria-label="${k === "up" ? "증가" : "닻"}">`;
+    document.getElementById("mBox").innerHTML = frame(`<span class="lab">DAY ${S.day.day} → ${S.day.day + 1} 침식치 갱신</span><p class="note" style="margin:8px 0 0">증가에는 등급 기본값이 들어 있습니다. 심도와 사건을 더하고, 본부에 머문 대원은 0으로 바꾸세요. 닻은 시선 · 호명 · 기록 각 1(최대 ${ANCHOR_MAX})이며 그날 증가분보다 많이 깎이지 않습니다.</p><div class="tbl preview" style="margin-top:12px"><table><thead><tr><th>사번</th><th>성명(원문)</th><th>등급</th><th>현재</th><th>증가</th><th>닻</th><th>결과</th><th>단계</th></tr></thead><tbody>${p.map((r, i) => `<tr><td class="mono">${h(r.s.code)}</td><td>${h(r.x.original.name)}</td><td>${h(r.x.grade)}</td><td class="mono">${r.from}</td><td>${num("up", i, r.up, ERO_MAX)}</td><td>${num("an", i, r.an, ANCHOR_MAX)}</td><td class="mono" data-to="${i}"></td><td data-st="${i}"></td></tr>`).join("") || '<tr><td colspan="8" class="note">갱신할 대원이 없습니다.</td></tr>'}</tbody></table></div><div class="row"><button class="btn" id="mApply" type="button">적용하고 일차 넘기기</button><button class="btn ghost" id="mCancel" type="button">닫기</button></div>`, "dim");
+    const box = document.getElementById("mBox");
+    const sync = () => p.forEach((r, i) => { const up = +box.querySelector(`[data-up="${i}"]`).value || 0, an = +box.querySelector(`[data-an="${i}"]`).value || 0; r.up = up; r.an = an; r.to = Math.min(ERO_MAX, r.from + eroNet(up, an)); const net = r.to - r.from; box.querySelector(`[data-to="${i}"]`).innerHTML = `${r.from} → <b>${r.to}</b> <small>(+${net})</small>`; const crossed = (r.from < ERO_CURE && r.to >= ERO_CURE) || (r.from < ERO_MAX && r.to >= ERO_MAX) || eroStage(r.to) > eroStage(r.from); box.querySelector(`[data-st="${i}"]`).innerHTML = crossed ? `<b class="ero-up">${h(eroLabel(r.to))}</b>` : h(eroLabel(r.to)); });
+    box.querySelectorAll(".ero-in").forEach(el => el.oninput = sync); sync();
+    document.getElementById("mCancel").onclick = () => { box.innerHTML = ""; };
     document.getElementById("mApply").onclick = e => act(e.target, async () => {
-      const prev = {}; for (const r of p) { prev[r.s.id] = { ink: r.from, risk: r.x.risk }; await saveStaffRow(r.s, Object.assign({}, r.x, { ink: r.to, risk: false })); }
+      sync();
+      const prev = {}; for (const r of p) { prev[r.s.id] = { ink: r.from, marks: (r.s.marks || []).slice() }; if (r.to !== r.from) await saveStaffRow(r.s, Object.assign({}, r.x, { ink: r.to, risk: false })); }
       await api.setSetting("undo", { day: S.day.day, prev });
       await api.setSetting("day", { day: S.day.day + 1, total: S.day.total });
     });
@@ -6103,7 +6115,7 @@ function bindStaffAdm(arg) {
   const u = document.getElementById("mUndo");
   if (u) u.onclick = () => act(u, async () => {
     const un = S.adm.undo;
-    for (const s of S.staff) { const pv = un.prev[s.id]; if (!pv) continue; await saveStaffRow(s, Object.assign({}, secOf(s.id), pv)); }
+    for (const s of S.staff) { const pv = un.prev[s.id]; if (!pv) continue; const s2 = pv.marks ? Object.assign({}, s, { marks: pv.marks }) : s; await saveStaffRow(s2, Object.assign({}, secOf(s.id), { ink: pv.ink, risk: false })); }
     await api.setSetting("day", { day: un.day, total: S.day.total }); await api.setSetting("undo", {});
   });
 }
@@ -6119,17 +6131,18 @@ function staffEditor(s) {
       <p class="note">여러 개를 함께 고를 수 있습니다. 사망 도장을 찍으면 사진이 회색으로 바뀝니다. 아래 미리보기에 바로 반영됩니다.</p>
       <label class="ck bd-allow"><input type="checkbox" id="s_board" ${s.board_ok ? "checked" : ""}> 사망 · 실종이어도 익명 게시판 이용 허용 <small class="note">(글 · 댓글 · 좋아요. 체크하지 않으면 사망 · 실종 대원은 읽기만 가능)</small></label>
       <div class="mk-prev" id="mkPrev" aria-label="상태 미리보기"></div></div>
-    <div class="hr-sec"><div class="hr-sh"><span>07</span>번짐 관리 (비공개)</div>
+    <div class="hr-sec"><div class="hr-sh"><span>07</span>침식 관리 (비공개)</div>
       <div class="grid2"><label class="f"><span>현실 기록 등급</span><select class="i" id="s_grade">${["A", "B", "C", "D"].map(g => `<option ${g === x.grade ? "selected" : ""}>${g}</option>`).join("")}</select></label>
-      <label class="f"><span>번짐 점수 (0~${MAXINK})</span><input class="i" id="s_ink" type="number" min="0" max="${MAXINK}" value="${x.ink}"></label>
+      <label class="f"><span>침식치 (0~${ERO_MAX}) <b id="s_ero_lab">${h(eroLabel(x.ink))}</b></span><input class="i" id="s_ink" type="number" min="0" max="${ERO_MAX}" value="${x.ink}"></label>
       <label class="f"><span>새 접속 코드 <b>(비우면 유지)</b></span><input class="i" id="s_pass" autocomplete="new-password"></label>
-      <label class="ck" style="align-self:end"><input type="checkbox" id="s_risk" ${x.risk ? "checked" : ""}> 오늘 고위험·심층 레벨 귀환</label></div></div>
+      <p class="note" style="align-self:end;margin:0">침식치 4마다 항목 하나가 번집니다. ${ERO_CURE} = 완치선, ${ERO_MAX} = 실종 도장 자동.</p></div></div>
     <div class="row"><button class="btn" type="submit">저장</button><a class="btn ghost" href="#/admin/staff">취소</a>${s.id ? `<button class="btn red" type="button" id="sdel">삭제</button>` : ""}</div>
   </form></section>`;
 }
 function bindStaffEditor(arg) {
   const $ = id => document.getElementById(id), s0 = arg === "new" ? null : S.staff.find(s => s.id === arg);
   bindHrForm("e_", s0 ? s0.photo_url : "");
+  if ($("s_ink")) $("s_ink").oninput = () => { $("s_ero_lab").textContent = eroLabel(Math.max(0, Math.min(ERO_MAX, +$("s_ink").value || 0))); };
   const mkPrev = () => { const box = $("mkPrev"); if (!box) return; const base = s0 || { code: ($("s_code") && $("s_code").value) || "F-00", dept: "field", rank: "연구원", fields: {}, stats: {} };
     const ph = (typeof PHOTO !== "undefined" && PHOTO["e_"]) || base.photo_url || "";
     const sp = Object.assign({}, base, { photo_url: ph, marks: [...document.querySelectorAll("[data-mark]:checked")].map(c => c.dataset.mark), dead: $("s_dead").checked });
@@ -6141,7 +6154,7 @@ function bindStaffEditor(arg) {
     if (S.staff.some(t => t.code === code && (!s0 || t.id !== s0.id))) return alertHr("e_", "이미 쓰고 있는 사번입니다.");
     const s = { id: s0 && s0.id, code, dept: r.dept, rank: r.rank, sort: +$("s_sort").value || 0, photo_url: r.photo_url || "", stats: r.stats, marks: [...document.querySelectorAll("[data-mark]:checked")].map(c => c.dataset.mark), dead: $("s_dead").checked };
     { const bo = !!($("s_board") && $("s_board").checked); if (bo || (s0 && s0.board_ok)) s.board_ok = bo; }
-    const x = { original: r.orig, grade: $("s_grade").value, risk: $("s_risk").checked, ink: Math.max(0, Math.min(MAXINK, +$("s_ink").value || 0)) };
+    const x = { original: r.orig, grade: $("s_grade").value, risk: false, ink: Math.max(0, Math.min(ERO_MAX, +$("s_ink").value || 0)) };
     const pass = $("s_pass").value;
     act(btn, async () => { const id = await saveStaffRow(s, x); if (pass) await api.setPass(id, pass); location.hash = "#/admin/staff"; });
   };
