@@ -4742,7 +4742,7 @@ const api = {
   async deleteNotice(id) { if (DEMO) { D.notices = D.notices.filter(x => x.id !== id); return; } await q(sb.from("notices").delete().eq("id", id)); },
   async apply(payload, pass) {
     if (!DEMO) payload = Object.assign({}, payload, { _pc: pass });
-    if (DEMO) { if (pass.length < 4) throw new Error("SHORT_PASS"); const t = "AP-" + Math.random().toString(36).slice(2, 7).toUpperCase(); D.apps.unshift({ id: D.id(), ticket: t, payload, pass, pass_plain: pass, status: "pending", staff_code: null, admin_note: "", created_at: new Date().toISOString() }); return t; }
+    if (DEMO) { if (pass.length < 4) throw new Error("SHORT_PASS"); const t = "AP-" + Math.random().toString(36).slice(2, 7).toUpperCase(); D.apps.unshift({ id: D.id(), ticket: t, payload, pass, pass_plain: pass, reserved_code: OUT_DEPTS.includes(payload.dept) ? null : demoNextF(), status: "pending", staff_code: null, admin_note: "", created_at: new Date().toISOString() }); return t; }
     const d = await q(sb.rpc("apply_staff", { p_payload: payload, p_pass: pass })); if (d.error) throw new Error(d.error); return d.ticket;
   },
   async appStatus(ticket, pass) {
@@ -4765,6 +4765,10 @@ const api = {
     if (DEMO) { const a = D.apps.find(x => x.id === appId); if (!a || a.status !== "pending") throw new Error("NOT_PENDING"); a.pass = pass; a.pass_plain = pass; return; }
     try { await q(sb.rpc("admin_set_app_pass", { p_app: appId, p_pass: pass })); }
     catch (x) { if (x && (x.code === "PGRST202" || /admin_set_app_pass/.test(x.message || ""))) throw new Error("update_v20_app_pass.sql을 먼저 실행해 주세요."); throw x; }
+  },
+  async setReserved(appId, code) {
+    if (DEMO) { const a = D.apps.find(x => x.id === appId); if (a) a.reserved_code = code; return; }
+    await q(sb.from("applications").update({ reserved_code: code }).eq("id", appId).eq("status", "pending"));
   },
   async finishApplication(appId, staffId, note) {
     if (DEMO) { const a = D.apps.find(x => x.id === appId); const sec = D.secrets.find(x => x.staff_id === staffId); sec.pass = a.pass; a.status = "approved"; a.staff_code = D.staff.find(x => x.id === staffId).code; a.admin_note = note; a.decided_at = new Date().toISOString(); return; }
@@ -5840,7 +5844,7 @@ function bindApply() {
   $("stf").onsubmit = async e => { e.preventDefault(); const out = $("st_res");
     try { const a = await api.appStatus($("st_t").value, $("st_p").value);
       out.innerHTML = a.status === "approved" ? `<div class="wbox y"><b>APPROVED</b><p>발급 사번(코드네임) <span class="mono big-code">${h(a.staff_code)}</span><br>대원 인증 화면에서 이 값과 접속 코드로 접속하세요.${a.admin_note ? "<br>메모: " + h(a.admin_note) : ""}</p></div>`
-        : a.status === "rejected" ? `<div class="wbox"><b>WARNING · 반려</b><p>${h(a.admin_note || "사유 없음")}</p></div>` : `<div class="wbox"><b>PENDING</b><p>심사 중입니다. 심사가 끝나기 전까지는 제출한 신청서를 열어 고칠 수 있습니다.</p><button class="btn sm" id="st_edit" type="button">신청서 열어 수정</button></div>`;
+        : a.status === "rejected" ? `<div class="wbox"><b>WARNING · 반려</b><p>${h(a.admin_note || "사유 없음")}</p></div>` : `<div class="wbox"><b>PENDING</b><p>심사 중입니다.${a.reserved_code ? ` 예정 ${OUT_DEPTS.includes((a.payload || {}).dept) || !/^F-/.test(a.reserved_code) ? "코드네임" : "사번"} <span class="mono">${h(a.reserved_code)}</span> (승인 전이라 아직 접속에는 쓸 수 없습니다.)` : ""} 심사가 끝나기 전까지는 제출한 신청서를 열어 고칠 수 있습니다.</p><button class="btn sm" id="st_edit" type="button">신청서 열어 수정</button></div>`;
       const eb = $("st_edit"); if (eb) eb.onclick = async () => { eb.disabled = true;
         try { const t = $("st_t").value.trim().toUpperCase(), pw = $("st_p").value, g = await api.appGet(t, pw); if (g.status !== "pending" || !g.payload) throw new Error("APP_DONE");
           S.apEdit = { ticket: t, pass: pw, payload: g.payload }; const to = OUT_DEPTS.includes(g.payload.dept) ? "#/apply/out" : "#/apply";
@@ -6126,11 +6130,11 @@ function hrTable(o, stats, photoU, withSecret) {
 function admApps() {
   const list = S.adm.apps || []; if (!list.length) return `<p class="empty">들어온 배속 신청·외부인 기록이 없습니다.</p>`;
   const sorted = [...list].sort((a, b) => (a.status === "pending" ? 0 : 1) - (b.status === "pending" ? 0 : 1));
-  const base = +nextCode().slice(2); let i = 0;
-  return sorted.map(a => { const p = a.payload || {}, o = p.orig || {}, out = OUT_DEPTS.includes(p.dept); const code = a.status !== "pending" ? a.staff_code : out ? (p.codename || "") : "F-" + String(base + i++).padStart(2, "0");
+  const base = Math.max(+nextCode().slice(2), ...list.filter(a => a.status === "pending").map(a => fNum(a.reserved_code) + 1)); let i = 0;
+  return sorted.map(a => { const p = a.payload || {}, o = p.orig || {}, out = OUT_DEPTS.includes(p.dept); const code = a.status !== "pending" ? a.staff_code : a.reserved_code || (out ? (p.codename || "") : "F-" + String(base + i++).padStart(2, "0"));
     return `<div class="req" style="margin-bottom:12px" data-app="${h(a.id)}"><div class="row"><b class="mono">${h(a.ticket)}</b><span class="pill">${h(DEPT[p.dept] || p.dept || "")}</span>${out ? '<span class="pill y">외부인</span>' : ""}<span class="pill d">${h(p.rank === ATEAM ? "A팀 전근 · 표시 연구원" : p.rank || (out ? "직책 없음" : "연구원"))}</span>${st(a.status)}<span class="note">${fmtDate(a.created_at)}</span>${a.staff_code ? `<span class="pill y">발급 ${h(a.staff_code)}</span>` : ""}<span class="pill ${+p.gen === 1 ? "y" : ""}">${+p.gen === 1 ? 1 : 2}기</span>${a.updated_at && a.status === "pending" ? `<span class="pill y" title="${h(fmtDate(a.updated_at))}">신청자 수정 ${h(fmtDate(a.updated_at))}</span>` : ""}</div>
       <h3>${h(o.name || "(이름 없음)")}</h3><div class="pc-cur pc-on app-pc"><span class="note">신청자가 정한 접속 코드</span>${codeCell(codeOf(a))}${a.status === "pending" ? `<input class="i" data-apppass="${h(a.id)}" placeholder="새 코드 (4자 이상)" autocomplete="off"><button type="button" class="btn sm ghost" data-apppass-go="${h(a.id)}">코드 변경</button>` : ""}</div>${hrTable(o, p.stats, p.photo_url, true)}
-      ${a.status === "pending" ? `<div class="grid2"><label class="f"><span>${out ? "발급 코드네임" : "발급 사번"}</span><input class="i" data-code value="${h(code)}"></label><label class="f"><span>${out ? "소속" : "부서"}</span><select class="i" data-dept>${(out ? OUT_DEPTS : DEPT_PICK).map(k => `<option value="${k}" ${k === p.dept ? "selected" : ""}>${DEPT[k]}</option>`).join("")}</select></label>
+      ${a.status === "pending" ? `<div class="grid2"><label class="f"><span>${out ? "발급 코드네임" : "발급 사번"} <b class="note">${a.reserved_code ? "예약됨 · 고치면 저장" : ""}</b></span><input class="i" data-code value="${h(code)}"></label><label class="f"><span>${out ? "소속" : "부서"}</span><select class="i" data-dept>${(out ? OUT_DEPTS : DEPT_PICK).map(k => `<option value="${k}" ${k === p.dept ? "selected" : ""}>${DEPT[k]}</option>`).join("")}</select></label>
         <label class="f"><span>${out ? "직책" : "직급"}</span><select class="i" data-rank>${(out ? ["", ...OUT_POS] : RANKS).map(r => `<option value="${h(r)}" ${r === p.rank ? "selected" : ""}>${h(rankOpt(r)) || "없음"}</option>`).join("")}</select></label>
         <label class="f"><span>현실 기록 등급 (비공개)</span><select class="i" data-grade>${["A", "B", "C", "D"].map(g => `<option ${g === "B" ? "selected" : ""}>${g}</option>`).join("")}</select></label>
         <label class="f"><span>기수</span><select class="i" data-gen>${GEN_OPTS.map(([k, l]) => `<option value="${k}" ${k === (+p.gen === 1 ? 1 : 2) ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
@@ -6139,6 +6143,10 @@ function admApps() {
 }
 function bindApps() {
   bindPcodes();
+  document.querySelectorAll("[data-app] [data-code]").forEach(inp => { const box = inp.closest("[data-app]"), id = box.dataset.app, a = (S.adm.apps || []).find(x => x.id === id); if (!a || a.status !== "pending") return;
+    inp.onchange = () => { const v = inp.value.trim().toUpperCase(); inp.value = v; if (!v || v === a.reserved_code) return;
+      if (S.staff.some(s => s.code === v) || S.adm.apps.some(x => x.id !== id && x.status === "pending" && x.reserved_code === v)) { inp.classList.add("bad"); return alertBox("이미 쓰고 있거나 예약된 사번(코드네임)입니다: " + v); }
+      inp.classList.remove("bad"); act(null, () => api.setReserved(id, v)); }; });
   document.querySelectorAll("[data-apppass-go]").forEach(b => b.onclick = () => { const id = b.dataset.apppassGo, inp = document.querySelector(`[data-apppass="${id}"]`), v = inp.value.trim();
     if (v.length < 4) { inp.focus(); inp.classList.add("bad"); return; } act(b, () => api.setAppPass(id, v)); });
   document.querySelectorAll("[data-aok],[data-ano]").forEach(b => b.onclick = () => {
@@ -6146,6 +6154,7 @@ function bindApps() {
     if (b.hasAttribute("data-ano")) { if (!note && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = "메모 없이 반려"; return; } return act(b, () => api.rejectApplication(id, note)); }
     const code = box.querySelector("[data-code]").value.trim().toUpperCase(); if (!code) return alertBox("사번(코드네임)을 적어 주세요.");
     if (S.staff.some(s => s.code === code)) return alertBox("이미 쓰고 있는 사번(코드네임)입니다: " + code);
+    if (S.adm.apps.some(x => x.id !== id && x.status === "pending" && x.reserved_code === code)) return alertBox("다른 대기 신청에 예약된 사번입니다: " + code);
     const p = a.payload || {};
     act(b, async () => { const sid = await saveStaffRow({ _explicit: true, code, gen: +box.querySelector("[data-gen]").value === 1 ? 1 : 2, dept: box.querySelector("[data-dept]").value, rank: box.querySelector("[data-rank]").value, sort: S.staff.reduce((m, x) => Math.max(m, +x.sort || 0), 0) + 10, photo_url: p.photo_url || "", stats: p.stats || {}, marks: [], dead: false }, { original: p.orig || {}, grade: box.querySelector("[data-grade]").value, risk: false, ink: 0 });
       await api.finishApplication(id, sid, note); });
@@ -6153,6 +6162,8 @@ function bindApps() {
 }
 
 /* 인사 기록 */
+const fNum = c => { const m = /^F-(\d+)$/.exec(c || ""); return m ? +m[1] : 0; };
+const demoNextF = () => "F-" + String(Math.max(0, ...D.staff.map(x => fNum(x.code)), ...D.apps.filter(a => a.status !== "rejected").map(a => Math.max(fNum(a.reserved_code), fNum(a.staff_code)))) + 1).padStart(2, "0");
 const codeOf = x => (x && (x.pass_plain || (DEMO ? x.pass : ""))) || "";
 const codeCell = c => c ? `<button type="button" class="pcode mono" data-pcode="${h(c)}" title="눌러서 복사"><span>${h(c)}</span></button>` : `<span class="note pcode-none" title="이 대원이 다음에 접속하면 기록됩니다">미기록</span>`;
 let showCodes = false;
