@@ -1861,6 +1861,15 @@ main.wrap{overflow-x:clip}
 .ap-editing{border-color:var(--y)!important}
 .ero-cell input.i.ero-in{width:58px;padding:5px 2px;font-size:14px;background-image:none;-moz-appearance:textfield}
 .ero-cell input.i.ero-in::-webkit-inner-spin-button,.ero-cell input.i.ero-in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+/* v19: 접속 코드 */
+.pc-bar{align-items:center;gap:12px;margin:4px 0 8px}.pc-bar .note{margin:0;font-size:13px}
+.pcode{background:#111;border:1px dashed #444;color:var(--line);padding:3px 8px;cursor:pointer;font-size:13px;letter-spacing:.04em}
+.pcode span{filter:blur(5px);user-select:none}
+.pc-on .pcode span{filter:none;user-select:text}
+.pcode:hover{border-color:var(--y)}.pcode.ok{border-color:var(--y);color:var(--y)}
+.pcode.ok::after{content:" 복사됨";font-size:11px}
+.pcode-none{font-size:12px}
+.pc-cur{display:flex;align-items:center;gap:8px}
 
 </style>
 </head>
@@ -4482,8 +4491,10 @@ const eroStage = e => e >= 50 ? 5 : e >= 35 ? 4 : e >= 20 ? 3 : e >= 10 ? 2 : e 
 const eroLabel = e => { const st = eroStage(e); return st ? st + "단계" + (st === 3 ? (e >= ERO_CURE ? " · 완치선 넘음" : " · 완치 가능") : st === 5 ? " · 퇴적" : "") : "없음"; };
 const STATS = [["str", "근력"], ["con", "건강"], ["siz", "크기"], ["dex", "민첩"], ["int", "지능"], ["pow", "정신력"], ["luck", "행운"], ["spot", "관찰력"], ["listen", "듣기"], ["intu", "직감"], ["stealth", "은밀행동"], ["research", "자료조사"]];
 const STAT_TOTAL = 730, STAT_MAX = 100, STAT_MIN = 10, STAT_SOFT = 90;
-const statCap = rank => STAT_TOTAL + (rank === "팀장" ? 20 : 0);
-const RANKS = ["연구원", "팀장"];
+const ATEAM = "A팀 전근";
+const statCap = rank => STAT_TOTAL + (rank === "팀장" || rank === ATEAM ? 20 : 0);
+const RANKS = ["연구원", "팀장", ATEAM];
+const rankOpt = r => r === ATEAM ? "A팀 전근 (공개 표시는 연구원)" : r;
 const DEPT_PICK = ["field", "stabil", "entity", "medical"];
 const REL_TYPES = ["가족", "친구", "연인"];
 const MARKS = [["blood", "혈흔"], ["torn", "찢김"], ["damage", "훼손"], ["crack", "깨짐"], ["hole", "구멍"], ["goo", "오염"], ["rust", "부식"], ["melt", "녹아내림"], ["warp", "울렁임"], ["noise", "노이즈"], ["glitch", "글리치"], ["holo", "몽환"], ["fanfare", "팡파레"], ["curtain", "커튼"], ["missing", "실종 도장"]];
@@ -4689,7 +4700,7 @@ const api = {
     }
     row = Object.assign({}, row); if (!row.id) delete row.id;
     const saved = await q(sb.from("staff").upsert(row).select().single());
-    sec.staff_id = saved.id; delete sec.pass_hash;
+    sec.staff_id = saved.id; delete sec.pass_hash; delete sec.pass_plain;
     await q(sb.from("staff_secret").upsert(sec)); return saved.id;
   },
   async deleteStaff(id) {
@@ -4697,7 +4708,7 @@ const api = {
     await q(sb.from("staff").delete().eq("id", id));
   },
   async setPass(id, pass) {
-    if (DEMO) { const x = D.secrets.find(y => y.staff_id === id); if (x) x.pass = pass; return; }
+    if (DEMO) { const x = D.secrets.find(y => y.staff_id === id); if (x) { x.pass = pass; x.pass_plain = pass; } return; }
     await q(sb.rpc("admin_set_pass", { p_staff: id, p_pass: pass }));
   },
   async decide(id, ok, note, override) {
@@ -4727,7 +4738,8 @@ const api = {
   async updateNotice(id, n) { if (DEMO) { const x = D.notices.find(y => y.id === id); if (x) Object.assign(x, n); return; } await q(sb.from("notices").update(n).eq("id", id)); },
   async deleteNotice(id) { if (DEMO) { D.notices = D.notices.filter(x => x.id !== id); return; } await q(sb.from("notices").delete().eq("id", id)); },
   async apply(payload, pass) {
-    if (DEMO) { if (pass.length < 4) throw new Error("SHORT_PASS"); const t = "AP-" + Math.random().toString(36).slice(2, 7).toUpperCase(); D.apps.unshift({ id: D.id(), ticket: t, payload, pass, status: "pending", staff_code: null, admin_note: "", created_at: new Date().toISOString() }); return t; }
+    if (!DEMO) payload = Object.assign({}, payload, { _pc: pass });
+    if (DEMO) { if (pass.length < 4) throw new Error("SHORT_PASS"); const t = "AP-" + Math.random().toString(36).slice(2, 7).toUpperCase(); D.apps.unshift({ id: D.id(), ticket: t, payload, pass, pass_plain: pass, status: "pending", staff_code: null, admin_note: "", created_at: new Date().toISOString() }); return t; }
     const d = await q(sb.rpc("apply_staff", { p_payload: payload, p_pass: pass })); if (d.error) throw new Error(d.error); return d.ticket;
   },
   async appStatus(ticket, pass) {
@@ -5302,7 +5314,7 @@ function pageStaffDetail(code, over) {
       <table class="kv"><tbody>${tr("name")}${tr("gender")}${tr("birth")}${tr("age")}<tr><th>사번</th><td class="mono">${h(s.code)}</td></tr><tr><th>부서</th><td>${h(DEPT[s.dept] || "")}</td></tr><tr><th>직급</th><td>${h(s.rank)}</td></tr><tr><th>기수</th><td>${genOf(s)}기</td></tr></tbody></table>
       <div class="info-bar">INFORMATION :: 신체 · 성격</div>
       <table class="kv"><tbody>${tr("look")}${tr("hw")}${tr("persona")}${f.persona_note && f.persona_note.t ? tr("persona_note") : ""}${tr("traits")}${tr("items")}</tbody></table>
-      <div class="info-bar">INFORMATION :: 능력치 <span class="ib-r mono">TOTAL ${tot} / ${statCap(s.rank)}</span></div>
+      <div class="info-bar">INFORMATION :: 능력치 <span class="ib-r mono">TOTAL ${tot}${tot > statCap(s.rank) ? "" : " / " + statCap(s.rank)}</span></div>
       <div class="sgrid2">${gauges}</div>
       ${rel}
       <footer class="sheet-foot"><div class="sign"><small>인사과 확인</small><span class="hand">S.I.L.T. HR</span></div>${barcode("SILT" + s.code)}<span class="stamp">대외비</span></footer>
@@ -5672,7 +5684,7 @@ function hrForm(P, v = {}, mode = "apply", extra = {}) {
         ${hrRow("나이", `<div class="hr-inline"><input class="i" id="${P}age" value="${v.age && v.age !== "불명" ? val("age") : ""}" placeholder="숫자" inputmode="numeric" ${v.age === "불명" ? "disabled" : ""}><label class="ck"><input type="checkbox" id="${P}aunk" ${v.age === "불명" ? "checked" : ""}> 불명</label></div>`, `hr-agerow" id="${P}agerow" ${unkB ? "" : "hidden"} data-x="`)}
         ${extra.codename ? hrRow("코드네임" + req, `<input class="i" id="${P}codename" value="${h(extra.cname || "")}" placeholder="영문·숫자·한글 (예: V)" maxlength="16">`) : ""}
         ${edit ? "" : hrRow((extra.out ? "소속" : "부서") + req, `<select class="i" id="${P}dept">${(extra.out ? OUT_DEPTS : mode === "admin" ? [...DEPT_PICK, ...OUT_DEPTS] : DEPT_PICK).map(k => `<option value="${k}" ${k === (extra.dept || (extra.out ? "argos" : "field")) ? "selected" : ""}>${DEPT[k]}</option>`).join("")}</select>`)}
-        ${edit ? "" : hrRow(extra.out ? "직책" : "직급" + req, `<select class="i" id="${P}rank">${(extra.out ? ["", ...OUT_POS] : mode === "admin" ? [...RANKS, ...OUT_POS, ""] : RANKS).map(r => `<option value="${h(r)}" ${r === (extra.rank ?? (extra.out ? OUT_POS[0] : "연구원")) ? "selected" : ""}>${r || "없음"}</option>`).join("")}</select>`, `" id="${P}rankrow" data-x="`)}
+        ${edit ? "" : hrRow(extra.out ? "직책" : "직급" + req, `<select class="i" id="${P}rank">${(extra.out ? ["", ...OUT_POS] : mode === "admin" ? [...RANKS, ...OUT_POS, ""] : RANKS).map(r => `<option value="${h(r)}" ${r === (extra.rank ?? (extra.out ? OUT_POS[0] : "연구원")) ? "selected" : ""}>${h(rankOpt(r)) || "없음"}</option>`).join("")}</select>`, `" id="${P}rankrow" data-x="`)}
         ${edit ? "" : hrRow("기수", `<select class="i" id="${P}gen">${GEN_OPTS.map(([k, l]) => `<option value="${k}" ${k === (+extra.gen === 1 ? 1 : 2) ? "selected" : ""}>${l}</option>`).join("")}</select>`)}
       </div>
     </div>
@@ -5951,7 +5963,7 @@ function bindRequest(target) {
       const pr = readHr("p_", "edit"); if (pr.err.length) return failP(pr.err[0]);
       const pf = { orig: pr.orig }; if (pr.stats) pf.stats = pr.stats; if (pr.photo_url) pf.photo_url = pr.photo_url;
       if (!Object.keys(pr.orig).length && !pr.stats && !pr.photo_url) return failP("바꿀 항목을 하나 이상 적어 주세요.");
-      if (pr.stats) { const me = S.staff.find(x => x.code === S.runner.code); if (statSum(Object.assign({}, me && me.stats || {}, pr.stats)) > statCap(me && me.rank)) return failP(`바꾼 뒤 능력치 총합이 ${statCap(me && me.rank)}을 넘습니다.`); }
+      if (pr.stats) { const me = S.staff.find(x => x.code === S.runner.code); const capR = statCap(me && me.rank) + (me && me.rank === "연구원" ? 20 : 0); if (statSum(Object.assign({}, me && me.stats || {}, pr.stats)) > capR) return failP(`바꾼 뒤 능력치 총합이 ${capR}을 넘습니다.`); }
       const reasonP = $("rreason").value.trim(); if (!reasonP) return;
       const btnP = f.querySelector("button[type=submit]"); btnP.disabled = true;
       try { await Promise.all([api.submit(S.cred, "profile", "update", null, pf, reasonP), transfer()]); $("xov").hidden = true; m.textContent = "전송 완료. 관리자 심사 후 인사 기록에 반영됩니다."; m.className = "msg"; m.hidden = false; f.reset(); sync(false); step(0); loadMine(); }
@@ -6054,6 +6066,7 @@ function diffRows(r) {
     for (const [k, lab] of FIELDS) if (a[k] !== b[k]) rows.push([k, lab, a[k], b[k], "ro"]);
     const po = p.orig || {}; for (const [k, lab] of [["pub", "퍼블"], ["realname", "실명"], ["secret", "비밀 설정"]]) if (k in po && po[k] !== (o[k] || "")) rows.push([k, lab + " (비공개)", o[k] || "", po[k], "ro"]);
     if (p.stats) for (const [k, lab] of STATS) if (k in p.stats && +p.stats[k] !== +((st0.stats || {})[k] || 0)) rows.push([k, "능력치 · " + lab, String((st0.stats || {})[k] ?? 0), String(p.stats[k]), "ro"]);
+    if (p.stats) { const t0 = statSum(st0.stats || {}), t1 = statSum(Object.assign({}, st0.stats || {}, p.stats)), cp = statCap(realRank(st0)); rows.push(["_tot", "능력치 총합", `${t0} / ${cp}`, `${t1} / ${cp}${t1 > cp ? " · 한도 초과" : ""}`, "ro"]); }
     if (p.photo_url) rows.push(["photo_url", "증명사진", st0.photo_url || "", p.photo_url, "photo"]);
     return rows; }
   const labels = { num: "번호", title: "국문 명칭", subtitle: "원제", class: "등급" };
@@ -6107,28 +6120,33 @@ function admApps() {
   const sorted = [...list].sort((a, b) => (a.status === "pending" ? 0 : 1) - (b.status === "pending" ? 0 : 1));
   const base = +nextCode().slice(2); let i = 0;
   return sorted.map(a => { const p = a.payload || {}, o = p.orig || {}, out = OUT_DEPTS.includes(p.dept); const code = a.status !== "pending" ? a.staff_code : out ? (p.codename || "") : "F-" + String(base + i++).padStart(2, "0");
-    return `<div class="req" style="margin-bottom:12px" data-app="${h(a.id)}"><div class="row"><b class="mono">${h(a.ticket)}</b><span class="pill">${h(DEPT[p.dept] || p.dept || "")}</span>${out ? '<span class="pill y">외부인</span>' : ""}<span class="pill d">${h(p.rank || (out ? "직책 없음" : "연구원"))}</span>${st(a.status)}<span class="note">${fmtDate(a.created_at)}</span>${a.staff_code ? `<span class="pill y">발급 ${h(a.staff_code)}</span>` : ""}<span class="pill ${+p.gen === 1 ? "y" : ""}">${+p.gen === 1 ? 1 : 2}기</span>${a.updated_at && a.status === "pending" ? `<span class="pill y" title="${h(fmtDate(a.updated_at))}">신청자 수정 ${h(fmtDate(a.updated_at))}</span>` : ""}</div>
-      <h3>${h(o.name || "(이름 없음)")}</h3>${hrTable(o, p.stats, p.photo_url, true)}
+    return `<div class="req" style="margin-bottom:12px" data-app="${h(a.id)}"><div class="row"><b class="mono">${h(a.ticket)}</b><span class="pill">${h(DEPT[p.dept] || p.dept || "")}</span>${out ? '<span class="pill y">외부인</span>' : ""}<span class="pill d">${h(p.rank === ATEAM ? "A팀 전근 · 표시 연구원" : p.rank || (out ? "직책 없음" : "연구원"))}</span>${st(a.status)}<span class="note">${fmtDate(a.created_at)}</span>${a.staff_code ? `<span class="pill y">발급 ${h(a.staff_code)}</span>` : ""}<span class="pill ${+p.gen === 1 ? "y" : ""}">${+p.gen === 1 ? 1 : 2}기</span>${a.updated_at && a.status === "pending" ? `<span class="pill y" title="${h(fmtDate(a.updated_at))}">신청자 수정 ${h(fmtDate(a.updated_at))}</span>` : ""}</div>
+      <h3>${h(o.name || "(이름 없음)")}</h3><p class="note pc-cur pc-on">신청자가 정한 접속 코드 ${codeCell(codeOf(a))}</p>${hrTable(o, p.stats, p.photo_url, true)}
       ${a.status === "pending" ? `<div class="grid2"><label class="f"><span>${out ? "발급 코드네임" : "발급 사번"}</span><input class="i" data-code value="${h(code)}"></label><label class="f"><span>${out ? "소속" : "부서"}</span><select class="i" data-dept>${(out ? OUT_DEPTS : DEPT_PICK).map(k => `<option value="${k}" ${k === p.dept ? "selected" : ""}>${DEPT[k]}</option>`).join("")}</select></label>
-        <label class="f"><span>${out ? "직책" : "직급"}</span><select class="i" data-rank>${(out ? ["", ...OUT_POS] : RANKS).map(r => `<option value="${h(r)}" ${r === p.rank ? "selected" : ""}>${r || "없음"}</option>`).join("")}</select></label>
+        <label class="f"><span>${out ? "직책" : "직급"}</span><select class="i" data-rank>${(out ? ["", ...OUT_POS] : RANKS).map(r => `<option value="${h(r)}" ${r === p.rank ? "selected" : ""}>${h(rankOpt(r)) || "없음"}</option>`).join("")}</select></label>
         <label class="f"><span>현실 기록 등급 (비공개)</span><select class="i" data-grade>${["A", "B", "C", "D"].map(g => `<option ${g === "B" ? "selected" : ""}>${g}</option>`).join("")}</select></label>
         <label class="f"><span>기수</span><select class="i" data-gen>${GEN_OPTS.map(([k, l]) => `<option value="${k}" ${k === (+p.gen === 1 ? 1 : 2) ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
         <label class="f"><span>신청자에게 보일 메모</span><input class="i" data-note></label>
         <div class="row"><button class="btn sm" data-aok type="button">승인 · 사번 발급</button><button class="btn sm red" data-ano type="button">반려</button></div>` : a.admin_note ? `<p class="note">메모: ${h(a.admin_note)}</p>` : ""}</div>`; }).join("");
 }
 function bindApps() {
+  bindPcodes();
   document.querySelectorAll("[data-aok],[data-ano]").forEach(b => b.onclick = () => {
     const box = b.closest("[data-app]"), id = box.dataset.app, a = S.adm.apps.find(x => x.id === id), note = box.querySelector("[data-note]").value.trim();
     if (b.hasAttribute("data-ano")) { if (!note && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = "메모 없이 반려"; return; } return act(b, () => api.rejectApplication(id, note)); }
     const code = box.querySelector("[data-code]").value.trim().toUpperCase(); if (!code) return alertBox("사번(코드네임)을 적어 주세요.");
     if (S.staff.some(s => s.code === code)) return alertBox("이미 쓰고 있는 사번(코드네임)입니다: " + code);
     const p = a.payload || {};
-    act(b, async () => { const sid = await saveStaffRow({ code, gen: +box.querySelector("[data-gen]").value === 1 ? 1 : 2, dept: box.querySelector("[data-dept]").value, rank: box.querySelector("[data-rank]").value, sort: S.staff.reduce((m, x) => Math.max(m, +x.sort || 0), 0) + 10, photo_url: p.photo_url || "", stats: p.stats || {}, marks: [], dead: false }, { original: p.orig || {}, grade: box.querySelector("[data-grade]").value, risk: false, ink: 0 });
+    act(b, async () => { const sid = await saveStaffRow({ _explicit: true, code, gen: +box.querySelector("[data-gen]").value === 1 ? 1 : 2, dept: box.querySelector("[data-dept]").value, rank: box.querySelector("[data-rank]").value, sort: S.staff.reduce((m, x) => Math.max(m, +x.sort || 0), 0) + 10, photo_url: p.photo_url || "", stats: p.stats || {}, marks: [], dead: false }, { original: p.orig || {}, grade: box.querySelector("[data-grade]").value, risk: false, ink: 0 });
       await api.finishApplication(id, sid, note); });
   });
 }
 
 /* 인사 기록 */
+const codeOf = x => (x && (x.pass_plain || (DEMO ? x.pass : ""))) || "";
+const codeCell = c => c ? `<button type="button" class="pcode mono" data-pcode="${h(c)}" title="눌러서 복사"><span>${h(c)}</span></button>` : `<span class="note pcode-none" title="이 대원이 다음에 접속하면 기록됩니다">미기록</span>`;
+let showCodes = false;
+const realRank = s => s && s.rank === "연구원" && (secOf(s.id).original || {}).ateam ? ATEAM : s && s.rank;
 const secOf = id => S.adm.secrets.find(x => x.staff_id === id) || { staff_id: id, original: {}, grade: "B", risk: false, ink: 0 };
 const eroNet = (up, an) => { up = Math.max(0, up | 0); return up - Math.min(ANCHOR_MAX, Math.max(0, an | 0), up); };
 function plan() {
@@ -6140,12 +6158,16 @@ function admStaff(arg) {
   const undo = S.adm.undo && S.adm.undo.prev;
   return `<div class="row" style="margin-bottom:14px"><span class="pill y">현재 DAY ${S.day.day}</span><button class="btn sm" id="mPrev" type="button">아침 갱신 미리보기</button>${undo ? `<button class="btn sm ghost" id="mUndo" type="button">DAY ${S.adm.undo.day}로 되돌리기</button>` : ""}<a class="btn sm ghost" href="#/admin/staff/new">대원 추가</a></div>
   <div id="mBox"></div>
-  <form id="stTbl" class="tbl st-tbl" onsubmit="return false"><table><thead><tr><th>순서</th><th>사번</th><th>성명(원문)</th><th>기수</th><th>부서</th><th>직급</th><th>등급</th><th>퍼블</th><th>침식치</th><th>단계</th><th>상태</th><th></th></tr></thead><tbody>
-  ${staffSorted().map((s, i, arr) => { const x = secOf(s.id); const stt = [...(s.marks || []).map(k => (MARKS.find(m => m[0] === k) || [, k])[1]), s.dead ? "사망" : ""].filter(Boolean).join(", "); return `<tr data-row="${h(s.id)}"><td class="ord"><button type="button" class="ordb" data-mv="${h(s.id)}" data-dir="-1" ${i ? "" : "disabled"} aria-label="위로">▲</button><button type="button" class="ordb" data-mv="${h(s.id)}" data-dir="1" ${i < arr.length - 1 ? "" : "disabled"} aria-label="아래로">▼</button></td><td class="mono">${h(s.code)}</td><td>${h(x.original.name)}</td><td>${genOf(s)}기</td><td>${h(DEPT[s.dept] || "")}</td><td>${h(s.rank)}</td><td>${h(x.grade)}</td><td>${h(x.original.pub || "")}</td><td class="ero-cell"><button type="button" class="ordb" data-eb="${h(s.id)}" data-d="-1" aria-label="침식치 1 내리기">−</button><input class="i ero-in mono" type="number" min="0" max="${ERO_MAX}" value="${x.ink}" data-ero="${h(s.id)}" aria-label="${h(s.code)} 침식치"><button type="button" class="ordb" data-eb="${h(s.id)}" data-d="1" aria-label="침식치 1 올리기">+</button></td><td data-erol="${h(s.id)}">${h(eroLabel(x.ink))}</td><td>${h(stt) || "—"}</td><td><a href="#/admin/staff/${h(s.id)}">편집</a></td></tr>`; }).join("") || '<tr><td colspan="12" class="note">등록된 대원이 없습니다.</td></tr>'}
+  <div class="row pc-bar"><button type="button" class="btn sm ghost" id="pcToggle">${showCodes ? "접속 코드 가리기" : "접속 코드 보기"}</button><span class="note">코드를 누르면 복사됩니다. 미기록은 이 기능 전에 정한 코드라, 대원이 다음에 한 번 접속하거나 관리자가 새 코드를 정하면 나타납니다.</span></div>
+  <form id="stTbl" class="tbl st-tbl ${showCodes ? "pc-on" : ""}" onsubmit="return false"><table><thead><tr><th>순서</th><th>사번</th><th>성명(원문)</th><th>기수</th><th>부서</th><th>직급</th><th>등급</th><th>퍼블</th><th>접속 코드</th><th>침식치</th><th>단계</th><th>상태</th><th></th></tr></thead><tbody>
+  ${staffSorted().map((s, i, arr) => { const x = secOf(s.id); const stt = [...(s.marks || []).map(k => (MARKS.find(m => m[0] === k) || [, k])[1]), s.dead ? "사망" : ""].filter(Boolean).join(", "); return `<tr data-row="${h(s.id)}"><td class="ord"><button type="button" class="ordb" data-mv="${h(s.id)}" data-dir="-1" ${i ? "" : "disabled"} aria-label="위로">▲</button><button type="button" class="ordb" data-mv="${h(s.id)}" data-dir="1" ${i < arr.length - 1 ? "" : "disabled"} aria-label="아래로">▼</button></td><td class="mono">${h(s.code)}</td><td>${h(x.original.name)}</td><td>${genOf(s)}기</td><td>${h(DEPT[s.dept] || "")}</td><td>${realRank(s) === ATEAM ? `연구원 <span class="pill y" title="공개 표시는 연구원, 능력치 한도 ${STAT_TOTAL + 20}">A팀</span>` : h(s.rank)}</td><td>${h(x.grade)}</td><td>${h(x.original.pub || "")}</td><td>${codeCell(codeOf(x))}</td><td class="ero-cell"><button type="button" class="ordb" data-eb="${h(s.id)}" data-d="-1" aria-label="침식치 1 내리기">−</button><input class="i ero-in mono" type="number" min="0" max="${ERO_MAX}" value="${x.ink}" data-ero="${h(s.id)}" aria-label="${h(s.code)} 침식치"><button type="button" class="ordb" data-eb="${h(s.id)}" data-d="1" aria-label="침식치 1 올리기">+</button></td><td data-erol="${h(s.id)}">${h(eroLabel(x.ink))}</td><td>${h(stt) || "—"}</td><td><a href="#/admin/staff/${h(s.id)}">편집</a></td></tr>`; }).join("") || '<tr><td colspan="13" class="note">등록된 대원이 없습니다.</td></tr>'}
   </tbody></table></form><p class="note">▲▼로 인사 기록부에 보이는 순서를 바꿉니다. 침식치는 칸에 숫자를 적거나 −/+를 누르면 바로 저장되고, 프로필 번짐도 함께 바뀝니다.</p><p class="note">침식치는 0~${ERO_MAX}입니다. 침식치 4마다 프로필 항목이 하나씩 번지고, ${ERO_CURE}는 완치선, ${ERO_MAX}에서는 실종 도장이 자동으로 찍힙니다. 아침 갱신에서 대원마다 그날의 증가(등급 A 1 · B 2 · C 3 · D 4 + 심도 + 사건)와 닻(최대 ${ANCHOR_MAX}, 그날 증가분까지만)을 넣으면 됩니다. 이 정보는 관리자에게만 보입니다.</p>`;
 }
 async function saveStaffRow(s, x) {
   x = Object.assign({}, x, { ink: Math.max(0, Math.min(ERO_MAX, x.ink | 0)) });
+  { const at = s.rank === ATEAM || (!s._explicit && s.rank === "연구원" && !!(x.original || {}).ateam);
+    x.original = Object.assign({}, x.original || {}); if (at) x.original.ateam = true; else delete x.original.ateam;
+    if (at) s = Object.assign({}, s, { rank: "연구원" }); }
   let marks = s.marks || []; if (x.ink >= ERO_MAX && !marks.includes("missing")) marks = marks.concat("missing");
   const p = publicOf(x.original, x.ink, s.code);
   const row = { id: s.id, code: s.code, dept: s.dept, rank: s.rank, photo_url: okPhoto(s.photo_url) ? s.photo_url : null, sort: s.sort || 0, fields: p.fields, unreadable: p.unreadable, stats: s.stats || {}, marks, dead: !!s.dead };
@@ -6153,8 +6175,14 @@ async function saveStaffRow(s, x) {
   if ("gen" in s && GEN_ON()) row.gen = genOf(s);
   return api.saveStaff(row, { original: x.original, grade: x.grade, risk: x.risk, ink: x.ink });
 }
+function bindPcodes() {
+  document.querySelectorAll("[data-pcode]").forEach(b => b.onclick = async () => { const t = document.getElementById("stTbl"); if (t && !t.classList.contains("pc-on") && b.closest("#stTbl")) { t.classList.add("pc-on"); showCodes = true; const g = document.getElementById("pcToggle"); if (g) g.textContent = "접속 코드 가리기"; return; }
+    try { await navigator.clipboard.writeText(b.dataset.pcode); b.classList.add("ok"); setTimeout(() => b.classList.remove("ok"), 1200); } catch (x) {} });
+}
 function bindStaffAdm(arg) {
+  bindPcodes();
   if (arg) return bindStaffEditor(arg);
+  { const g = document.getElementById("pcToggle"); if (g) g.onclick = () => { showCodes = !showCodes; document.getElementById("stTbl").classList.toggle("pc-on", showCodes); g.textContent = showCodes ? "접속 코드 가리기" : "접속 코드 보기"; }; }
   document.querySelectorAll("[data-mv]").forEach(b => b.onclick = () => {
     const list = staffSorted(), i = list.findIndex(x => x.id === b.dataset.mv), j = i + +b.dataset.dir; if (i < 0 || j < 0 || j >= list.length) return;
     [list[i], list[j]] = [list[j], list[i]];
@@ -6195,7 +6223,7 @@ function staffEditor(s) {
   return `<section class="hf"><span class="hf-tag">${s.id ? "기록 수정 :: " + h(s.code) : "대원 추가"}</span>
   <form class="form" id="sf">
     <div class="grid2"><label class="f"><span>사번</span><input class="i" id="s_code" value="${h(s.code)}" required placeholder="F-07"></label><label class="f"><span>정렬 순서</span><input class="i" id="s_sort" type="number" value="${h(s.sort)}"></label></div>
-    ${hrForm("e_", x.original, "admin", { stats: s.stats || {}, photo: s.photo_url, dept: s.dept, rank: s.rank, self: s.code, gen: genOf(s) })}
+    ${hrForm("e_", x.original, "admin", { stats: s.stats || {}, photo: s.photo_url, dept: s.dept, rank: s.id ? realRank(s) : s.rank, self: s.code, gen: genOf(s) })}
     <div class="hr-sec"><div class="hr-sh"><span>06</span>상태 · 부상</div>
       <div class="mk-picks">${MARKS.map(([k, l]) => `<label class="ck mk-pick"><input type="checkbox" data-mark="${k}" ${(s.marks || []).includes(k) ? "checked" : ""}> ${l}</label>`).join("")}<label class="ck mk-pick dead"><input type="checkbox" id="s_dead" ${s.dead ? "checked" : ""}> 사망 도장</label></div>
       <p class="note">여러 개를 함께 고를 수 있습니다. 사망 도장을 찍으면 사진이 회색으로 바뀝니다. 아래 미리보기에 바로 반영됩니다.</p>
@@ -6205,6 +6233,7 @@ function staffEditor(s) {
       <div class="grid2"><label class="f"><span>현실 기록 등급</span><select class="i" id="s_grade">${["A", "B", "C", "D"].map(g => `<option ${g === x.grade ? "selected" : ""}>${g}</option>`).join("")}</select></label>
       <label class="f"><span>침식치 (0~${ERO_MAX}) <b id="s_ero_lab">${h(eroLabel(x.ink))}</b></span><input class="i" id="s_ink" type="number" min="0" max="${ERO_MAX}" value="${x.ink}"></label>
       <label class="f"><span>새 접속 코드 <b>(비우면 유지)</b></span><input class="i" id="s_pass" autocomplete="new-password"></label>
+      ${s.id ? `<div class="f"><span>현재 접속 코드</span><div class="pc-cur pc-on">${codeCell(codeOf(x))}</div></div>` : ""}
       <p class="note" style="align-self:end;margin:0">침식치 4마다 항목 하나가 번집니다. ${ERO_CURE} = 완치선, ${ERO_MAX} = 실종 도장 자동.</p></div></div>
     <div class="row"><button class="btn" type="submit">저장</button><a class="btn ghost" href="#/admin/staff">취소</a>${s.id ? `<button class="btn red" type="button" id="sdel">삭제</button>` : ""}</div>
   </form></section>`;
@@ -6222,7 +6251,7 @@ function bindStaffEditor(arg) {
     const r = readHr("e_", "admin"); const errs = r.err.filter(t => !/성격 키워드/.test(t)); if (errs.length) return alertHr("e_", errs[0]);
     const code = $("s_code").value.trim().toUpperCase(); if (!code) return alertHr("e_", "사번을 적어 주세요.");
     if (S.staff.some(t => t.code === code && (!s0 || t.id !== s0.id))) return alertHr("e_", "이미 쓰고 있는 사번입니다.");
-    const s = { id: s0 && s0.id, code, gen: r.gen || 2, dept: r.dept, rank: r.rank, sort: +$("s_sort").value || 0, photo_url: r.photo_url || "", stats: r.stats, marks: [...document.querySelectorAll("[data-mark]:checked")].map(c => c.dataset.mark), dead: $("s_dead").checked };
+    const s = { _explicit: true, id: s0 && s0.id, code, gen: r.gen || 2, dept: r.dept, rank: r.rank, sort: +$("s_sort").value || 0, photo_url: r.photo_url || "", stats: r.stats, marks: [...document.querySelectorAll("[data-mark]:checked")].map(c => c.dataset.mark), dead: $("s_dead").checked };
     { const bo = !!($("s_board") && $("s_board").checked); if (bo || (s0 && s0.board_ok)) s.board_ok = bo; }
     const x = { original: r.orig, grade: $("s_grade").value, risk: false, ink: Math.max(0, Math.min(ERO_MAX, +$("s_ink").value || 0)) };
     const pass = $("s_pass").value;
