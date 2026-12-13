@@ -1845,6 +1845,22 @@ main.wrap{overflow-x:clip}
 .ib-pv{grid-area:p;color:#9a988f;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #nav a .nbadge{margin-left:4px;min-width:16px;height:16px;font-size:10px}
 @media(max-width:600px){.bd-rl{margin-left:8px}.bd-rform{grid-template-columns:minmax(0,1fr)}}
+/* v17: 기수 · 순서 · 침식치 · 신청서 수정 */
+.i3-yr.g1{color:#111;background:var(--y);padding:3px 5px 4px;margin:-3px -5px 0 0}.i3-yr.g1 svg{stroke:#111}
+.opol-cap .gen1{font-style:normal;font-weight:700;color:#7a5a00}
+.gen-f{margin-top:-4px}
+.my-req{margin-right:auto}
+.dl-row .my-req{margin-left:12px}
+.st-tbl{display:block;overflow-x:auto}
+.st-tbl td.ord{white-space:nowrap}
+.ordb{display:inline-grid;place-items:center;width:24px;height:24px;padding:0;margin:0 1px;background:#1b1b19;border:1px solid #3a3a37;color:var(--line);font:700 11px "IBM Plex Mono",monospace;cursor:pointer;vertical-align:middle}
+.ordb:hover:not(:disabled){border-color:var(--y);color:var(--y)}
+.ordb:disabled{opacity:.3;cursor:default}
+.ero-cell{white-space:nowrap}.ero-cell .ero-in{display:inline-block;width:56px;margin:0 2px;text-align:center;vertical-align:middle}
+.ap-edtag{display:inline-block;background:var(--y);color:#111;padding:1px 8px;font:700 12px "IBM Plex Mono",monospace;margin-right:6px}
+.ap-editing{border-color:var(--y)!important}
+.ero-cell input.i.ero-in{width:58px;padding:5px 2px;font-size:14px;background-image:none;-moz-appearance:textfield}
+.ero-cell input.i.ero-in::-webkit-inner-spin-button,.ero-cell input.i.ero-in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 
 </style>
 </head>
@@ -4473,11 +4489,14 @@ const REL_TYPES = ["가족", "친구", "연인"];
 const MARKS = [["blood", "혈흔"], ["torn", "찢김"], ["damage", "훼손"], ["crack", "깨짐"], ["hole", "구멍"], ["goo", "오염"], ["rust", "부식"], ["melt", "녹아내림"], ["warp", "울렁임"], ["noise", "노이즈"], ["glitch", "글리치"], ["holo", "몽환"], ["fanfare", "팡파레"], ["curtain", "커튼"], ["missing", "실종 도장"]];
 const OUT_DEPTS = ["argos", "wanderer"], OUT_POS = ["감시의 파수꾼", "죄악 사냥꾼"];
 const isOut = s => !!s && OUT_DEPTS.includes(s.dept);
+const genOf = s => +(s && s.gen) === 1 ? 1 : 2;
+const GEN_ON = () => !S.staff.length || S.staff.some(x => "gen" in x);
+const GEN_OPTS = [[2, "2기 · 신규 보충 인원"], [1, "1기 · 1기에서 이어지는 캐릭터"]];
 const TPL = {
   level: [["code", "문서 번호"], ["doctitle", "규정명"], ["summary", "개요", "text", 1], ["environment", "환경"], ["hazards", "위험 요소"], ["protocol", "생존 지침", "list"], ["entities", "출현 엔티티"], ["resources", "자원"], ["entrances", "진입 경로"], ["exits", "이탈 경로"], ["remarks", "비고", "text", 1], ["tags", "난이도 키워드 (쉼표로 구분)"], ["image", "사진 주소 (https://…)"], ["image_cap", "사진 설명"]],
   entity: [["code", "문서 번호"], ["doctitle", "규정명"], ["habitat", "출현 레벨"], ["appearance", "외형"], ["behavior", "행동"], ["protocol", "대응 지침", "list"], ["weakness", "유효 수단"], ["remarks", "비고", "text", 1], ["tags", "위험도 키워드 (쉼표로 구분)"], ["image", "사진 주소 (https://…)"], ["image_cap", "사진 설명"]]
 };
-const ERR = { BAD_HOOK: "디스코드 웹후크 주소가 아닙니다.", GONE: "사망 · 실종 처리된 대원은 게시판을 이용할 수 없습니다.", TOO_FAST: "조금 뒤에 다시 올려 주세요. (글 30초, 댓글 5초 간격)", EMPTY: "내용을 적어 주세요.", NOT_MINE: "본인이 쓴 것만 지울 수 있습니다.", NOT_FOUND: "글을 찾을 수 없습니다. 지워졌거나 숨겨진 글입니다.", AUTH: "사번 또는 접속 코드가 맞지 않습니다.", LOCKED: "실패가 반복되어 5분간 접속이 잠겼습니다.", NO_RIGHT: "이 종류의 지침서를 요청할 권한이 없습니다.", NO_GUIDE: "대상 문서를 찾을 수 없습니다.", TOO_MANY: "심사 대기 중인 요청이 너무 많습니다. 결과를 기다려 주세요.", TOO_LONG: "내용이 너무 깁니다.", NOT_PENDING: "이미 처리된 요청입니다.", NOT_ADMIN: "관리자 권한이 없습니다.", SHORT_PASS: "접속 코드는 4자 이상이어야 합니다.", NO_NAME: "성명은 반드시 적어야 합니다." };
+const ERR = { BAD_HOOK: "디스코드 웹후크 주소가 아닙니다.", GONE: "사망 · 실종 처리된 대원은 게시판을 이용할 수 없습니다.", TOO_FAST: "조금 뒤에 다시 올려 주세요. (글 30초, 댓글 5초 간격)", EMPTY: "내용을 적어 주세요.", NOT_MINE: "본인이 쓴 것만 지울 수 있습니다.", NOT_FOUND: "글을 찾을 수 없습니다. 지워졌거나 숨겨진 글입니다.", AUTH: "사번 또는 접속 코드가 맞지 않습니다.", LOCKED: "실패가 반복되어 5분간 접속이 잠겼습니다.", NO_RIGHT: "이 종류의 지침서를 요청할 권한이 없습니다.", NO_GUIDE: "대상 문서를 찾을 수 없습니다.", TOO_MANY: "심사 대기 중인 요청이 너무 많습니다. 결과를 기다려 주세요.", TOO_LONG: "내용이 너무 깁니다.", NOT_PENDING: "이미 처리된 요청입니다.", APP_DONE: "이미 심사가 끝난 신청서라 고칠 수 없습니다.", NOT_ADMIN: "관리자 권한이 없습니다.", SHORT_PASS: "접속 코드는 4자 이상이어야 합니다.", NO_NAME: "성명은 반드시 적어야 합니다." };
 const errMsg = e => { const m = String(e && e.message || e); for (const k in ERR) if (m.includes(k)) return ERR[k]; return "처리하지 못했습니다: " + m; };
 
 /* ---------- 번짐 ---------- */
@@ -4531,7 +4550,7 @@ const D = DEMO ? (() => {
     mk("STRAY", "wanderer", "", { catch: "", quote: "“출구 봤어요?”", name: "예시 방랑자", gender: "여성", birth: "2004-02-14", look: "찢어진 후드티, 맨발에 가까운 슬리퍼", height: "158", weight: "평균", persona_tags: ["불안함", "끈질김", "솔직함"], traits: "", items: "", rel_list: [] }, "D", 9, "0000", { str: 40, con: 50, siz: 40, dex: 70, int: 50, pow: 45, luck: 70, spot: 60, listen: 65, intu: 70, stealth: 60, research: 30 }, ["torn", "melt", "missing"])
   ];
   return {
-    id, guides, staff: people.map(p => p.row), secrets: people.map(p => p.sec),
+    id, guides, staff: people.map((p, i) => Object.assign(p.row, { gen: [2, 2, 1, 2, 1, 2][i] || 2, sort: (i + 1) * 10 })), secrets: people.map(p => p.sec),
     routes: window.SEED.routes.map((r, i) => Object.assign({ id: i + 1 }, r)),
     notices: [{ id: 1, day: 0, title: "보충 인원 배속 안내", body: "S.I.L.T. 상층부의 결정에 따라 F팀에 보충 인원이 배속되었습니다.\n배속 대원은 인사 기록부에서 본인 기록을 확인하십시오.", pinned: true, created_at: "2026-12-01T09:00:00Z" }],
     requests: [], apps: [], day: { day: 3, total: 10 }, undo: {}, bposts: [], bcomments: [], blikes: []
@@ -4539,11 +4558,12 @@ const D = DEMO ? (() => {
 })() : null;
 const clone = o => JSON.parse(JSON.stringify(o));
 async function q(p) { const r = await p; if (r.error) throw r.error; return r.data; }
+async function qv18(p) { try { return await q(p); } catch (x) { if (x && (x.code === "PGRST202" || /application_(get|update)/.test(x.message || ""))) throw new Error("아직 서버에 update_v18_gen_appedit.sql이 실행되지 않아 신청서를 고칠 수 없습니다. 관리자에게 알려 주세요."); throw x; } }
 
 /* ---------- API ---------- */
 const api = {
   async publicData() {
-    if (DEMO) return clone({ day: D.day, wiki: D.wiki || {}, notices: D.notices, staff: D.staff, guides: D.guides.filter(g => S.admin || g.status === "published"), routes: D.routes.filter(r => S.admin || (r.status || "published") === "published") });
+    if (DEMO) return clone({ day: D.day, wiki: D.wiki || {}, notices: D.notices, staff: [...D.staff].sort((a, b) => (a.sort || 0) - (b.sort || 0) || a.code.localeCompare(b.code)), guides: D.guides.filter(g => S.admin || g.status === "published"), routes: D.routes.filter(r => S.admin || (r.status || "published") === "published") });
     const [day, notices, staff, guides, routes] = await Promise.all([
       q(sb.from("settings").select("key,value").in("key", ["day", "wiki"])),
       q(sb.from("notices").select("*").order("pinned", { ascending: false }).order("created_at", { ascending: false })),
@@ -4595,9 +4615,9 @@ const api = {
       q(sb.from("staff_secret").select("*")),
       q(sb.from("requests").select("*").order("created_at", { ascending: false }).limit(200)),
       q(sb.from("settings").select("value").eq("key", "undo").maybeSingle()),
-      q(sb.from("applications").select("id,ticket,payload,status,staff_code,admin_note,created_at,decided_at").order("created_at", { ascending: false }).limit(200))
+      q(sb.from("applications").select("*").order("created_at", { ascending: false }).limit(200))
     ]);
-    return { secrets, requests, undo: undo ? undo.value : {}, apps };
+    return { secrets, requests, undo: undo ? undo.value : {}, apps: (apps || []).map(a => { const b = Object.assign({}, a); delete b.pass_hash; return b; }) };
   },
   /* ----- 익명 게시판 ----- */
   async boardList(page) {
@@ -4713,6 +4733,18 @@ const api = {
   async appStatus(ticket, pass) {
     if (DEMO) { const a = D.apps.find(x => x.ticket === ticket.trim().toUpperCase()); if (!a || a.pass !== pass) throw new Error("AUTH"); return a; }
     const d = await q(sb.rpc("application_status", { p_ticket: ticket, p_pass: pass })); if (d.error) throw new Error(d.error); return d;
+  },
+  async appGet(ticket, pass) {
+    if (DEMO) { const a = D.apps.find(x => x.ticket === ticket.trim().toUpperCase()); if (!a || a.pass !== pass) throw new Error("AUTH"); return clone({ status: a.status, payload: a.status === "pending" ? a.payload : null }); }
+    const d = await qv18(sb.rpc("application_get", { p_ticket: ticket, p_pass: pass })); if (d.error) throw new Error(d.error); return d;
+  },
+  async appUpdate(ticket, pass, payload) {
+    if (DEMO) { const a = D.apps.find(x => x.ticket === ticket.trim().toUpperCase()); if (!a || a.pass !== pass) throw new Error("AUTH"); if (a.status !== "pending") throw new Error("APP_DONE"); a.payload = clone(payload); a.updated_at = new Date().toISOString(); return; }
+    const d = await qv18(sb.rpc("application_update", { p_ticket: ticket, p_pass: pass, p_payload: payload })); if (d && d.error) throw new Error(d.error);
+  },
+  async setSorts(list) {
+    if (DEMO) { for (const [id, sort] of list) { const x = D.staff.find(y => y.id === id); if (x) x.sort = sort; } return; }
+    await Promise.all(list.map(([id, sort]) => q(sb.from("staff").update({ sort }).eq("id", id))));
   },
   async finishApplication(appId, staffId, note) {
     if (DEMO) { const a = D.apps.find(x => x.id === appId); const sec = D.secrets.find(x => x.staff_id === staffId); sec.pass = a.pass; a.status = "approved"; a.staff_code = D.staff.find(x => x.id === staffId).code; a.admin_note = note; a.decided_at = new Date().toISOString(); return; }
@@ -5137,7 +5169,7 @@ function idCard(s) {
         <span class="i3-slot"></span>
         <span class="i3-org">S.I.L.T.<br>FIELD<br>DIVISION F</span>
         <svg class="i3-cross" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 0v8M12 16v8M0 12h8M16 12h8"/></svg>
-        <span class="i3-yr">02기<svg viewBox="0 0 24 14" aria-hidden="true"><ellipse cx="12" cy="7" rx="10" ry="6"/><path d="M2 7h20M12 1v12M6 2.5c2 3 2 6 0 9M18 2.5c-2 3-2 6 0 9"/></svg></span>
+        <span class="i3-yr ${genOf(s) === 1 ? "g1" : ""}" title="${genOf(s)}기">0${genOf(s)}기<svg viewBox="0 0 24 14" aria-hidden="true"><ellipse cx="12" cy="7" rx="10" ry="6"/><path d="M2 7h20M12 1v12M6 2.5c2 3 2 6 0 9M18 2.5c-2 3-2 6 0 9"/></svg></span>
         ${photo(s)}
         <span class="i3-tick" aria-hidden="true"></span>
         <span class="i3-side">STAFF</span>
@@ -5160,17 +5192,22 @@ function outPolaroid(s, i) {
   const f = s.fields || {};
   return `<a class="opol ${markCls(s)}" href="#/staff/${encodeURIComponent(s.code)}" style="--r:${((fnv(s.code) % 9) - 4) * .8}deg;--k:${i}"><span class="opol-tape" aria-hidden="true"></span>${(s.marks || []).includes("fanfare") ? `<canvas class="ffx" aria-hidden="true"></canvas>` : ""}
     <div class="pol-ph">${photo(s)}${marksHtml(s)}</div>${s.dept === "argos" ? `<span class="opol-logo">${ARGOS_SVG}</span>` : ""}
-    <span class="opol-cap"><b>${ink(f.name)}</b><small>${h(s.code)} · ${h(s.rank || DEPT[s.dept])}</small></span></a>`;
+    <span class="opol-cap"><b>${ink(f.name)}</b><small>${h(s.code)} · ${h(s.rank || DEPT[s.dept])}${genOf(s) === 1 ? ` · <em class="gen1">1기</em>` : ""}</small></span></a>`;
 }
+let genFilter = "all";
 function pageStaff() {
-  const staff = S.staff.filter(x => !isOut(x)), outs = S.staff.filter(isOut);
+  const gm = x => genFilter === "all" || String(genOf(x)) === genFilter;
+  const all = S.staff, n1 = all.filter(x => genOf(x) === 1).length;
+  const staff = all.filter(x => !isOut(x) && gm(x)), outs = all.filter(x => isOut(x) && gm(x));
+  const chips = `<div class="cfilter gen-f" role="group" aria-label="기수로 보기">${[["all", "전체", all.length, "var(--y)"], ["1", "1기", n1, "#e8e4d8"], ["2", "2기", all.length - n1, "#8a8a84"]].map(([k, l, n, c]) => `<button type="button" class="cfb ${k === genFilter ? "on" : ""}" data-gen="${k}" style="--cc:${c};--ci:#111"><i></i>${l}<small class="mono">${n}</small></button>`).join("")}</div>`;
   const board = staff.length ? `<div class="board"><div class="hang-grid">${staff.map((s, i) => `<a class="hang" href="#/staff/${encodeURIComponent(s.code)}" aria-label="${h(s.code)} 인사 기록"><span class="rail" aria-hidden="true"><i></i></span><span class="lan"><span class="strap" aria-hidden="true"><span>S.I.L.T. ▪ F-TEAM ▪ S.I.L.T. ▪ F-TEAM ▪ S.I.L.T. ▪</span></span>
-    <svg class="hook" viewBox="0 0 40 60" aria-hidden="true"><rect x="12" y="0" width="16" height="12" rx="2"/><circle cx="20" cy="22" r="8"/><path d="M20 30v8M13 38h14l-3 16a4 4 0 0 1-8 0Z"/></svg>${idCard(s)}</span></a>`).join("")}</div></div>` : `<p class="empty">등록된 대원이 없습니다.</p>`;
+    <svg class="hook" viewBox="0 0 40 60" aria-hidden="true"><rect x="12" y="0" width="16" height="12" rx="2"/><circle cx="20" cy="22" r="8"/><path d="M20 30v8M13 38h14l-3 16a4 4 0 0 1-8 0Z"/></svg>${idCard(s)}</span></a>`).join("")}</div></div>` : `<p class="empty">${genFilter === "all" ? "등록된 대원이 없습니다." : "해당 기수의 대원이 없습니다."}</p>`;
   const outsec = outs.length ? `<div class="out-div"><span>OUTSIDERS</span><b>외부인 기록</b><i></i></div><div class="opol-grid">${outs.map(outPolaroid).join("")}</div>` : "";
-  return `<div class="sec-head"><div><span class="kick">PERSONNEL BOARD</span><h2>인사 기록부</h2><p>F팀 배속 대원의 사원증입니다. 눌러서 인사 기록을 엽니다.</p></div><span class="pill">${staff.length}명${outs.length ? ` · 외부인 ${outs.length}` : ""}</span></div>
-  ${board}${outsec}`;
+  return `<div class="sec-head"><div><span class="kick">PERSONNEL BOARD</span><h2>인사 기록부</h2><p>F팀 배속 대원의 사원증입니다. 눌러서 인사 기록을 엽니다. 사원증 오른쪽 위 숫자가 기수입니다.</p></div><span class="pill">${staff.length}명${outs.length ? ` · 외부인 ${outs.length}` : ""}</span></div>
+  ${chips}${board}${outsec}`;
 }
 function bindStaff() {
+  document.querySelectorAll("[data-gen]").forEach(b => b.onclick = () => { genFilter = b.dataset.gen; render("silent"); });
   const els = [...document.querySelectorAll(".hang")]; if (!els.length) return;
   const now0 = performance.now();
   const st = els.map((el, i) => ({ sw: el.querySelector(".lan"), y: -760, vy: 0, a: (Math.random() - .5) * .25, va: 0, t0: now0 + 120 + i * 130, landed: false, target: 0 }));
@@ -5197,12 +5234,13 @@ function bindStaff() {
   }
   kick();
 }
+const myReqBtn = s => S.runner && S.runner.code !== s.code ? "" : `<a class="btn sm ghost my-req" href="#/request/profile" title="${S.runner ? "내 인사 기록 수정을 요청합니다" : "본인 사번(코드네임)으로 인증한 뒤 수정을 요청합니다"}">${S.runner ? "내 기록 수정 요청" : "기록 수정 요청"}</a>`;
 function pageOutDetail(s) {
   const f = s.fields || {}, st = s.stats || {}, ag = s.dept === "argos";
   const v = k => f[k] && f[k].t ? ink(f[k]) : `<span class="dimtx">─</span>`;
   const row = (l, html) => `<div class="xf-row"><span class="xf-lab">${l} <i>▶</i></span><span class="xf-val">${html}</span></div>`;
   const stats = STATS.map(([k, l], i) => { const n = +st[k] || 0; return `<div class="xs" style="--k:${i}"><span>${l}</span><span class="xs-bar"><i style="--w:${Math.min(100, n)}%"></i></span><b>${n}</b></div>`; }).join("");
-  return `<p class="dl-row"><a href="#/staff" class="back">← 인사 기록부</a>${dlBar(s)}</p>
+  return `<p class="dl-row"><a href="#/staff" class="back">← 인사 기록부</a>${myReqBtn(s)}${dlBar(s)}</p>
   <div class="xfile ${ag ? "is-argos" : "is-wander"} ${markCls(s)}"><div class="dfx" aria-hidden="true">${fxLayers(s, true)}</div>
     <header class="xf-tab"><b>외 부 인 &nbsp;기 록</b>${ag ? `<span class="xf-logo">${ARGOS_SVG}</span>` : ""}<span class="xf-code mono">CODE // ${h(s.code)}</span></header>
     <span class="xf-band" aria-hidden="true"></span><span class="xf-clip" aria-hidden="true"></span>
@@ -5215,6 +5253,7 @@ function pageOutDetail(s) {
           ${row("코드네임", `<span class="mono">${h(s.code)}</span>`)}
           ${row("소속", h(DEPT[s.dept]))}
           ${s.rank ? row("직책", h(s.rank)) : ""}
+          ${row("기수", genOf(s) + "기")}
           ${row("성별", v("gender"))}
           ${row("생년월일", v("birth") + (f.age && f.age.t ? ` <small>(${ink(f.age)})</small>` : ""))}
           ${row("키 · 몸무게", v("hw"))}
@@ -5250,7 +5289,7 @@ function pageStaffDetail(code, over) {
   const tot = statSum(st);
   const gauges = STATS.map(([k, l], i) => { const v = +st[k] || 0; return `<div class="sg" style="--k:${i}"><span class="sg-l">${l}</span><span class="sg-bar"><i style="--w:${Math.min(100, v / STAT_MAX * 100)}%"></i></span><b class="mono">${v}</b></div>`; }).join("");
   const rel = f.rel && f.rel.t ? `<div class="info-bar">INFORMATION :: 주변 관계</div><div class="memo">${ink(f.rel)}</div>` : "";
-  return `<p class="dl-row"><a href="#/staff" class="back">← 인사 기록부</a>${dlBar(s)}</p>
+  return `<p class="dl-row"><a href="#/staff" class="back">← 인사 기록부</a>${myReqBtn(s)}${dlBar(s)}</p>
   <div class="dossier ${markCls(s)}"><div class="dfx" aria-hidden="true">${fxLayers(s, true)}</div>
     <div class="pol-col">
       <div class="polaroid"><svg class="pclip" viewBox="0 0 30 80" aria-hidden="true"><path d="M10 78V12a8 8 0 0 1 16 0v52a6 6 0 0 1-12 0V20" fill="none" stroke="#bdbdb6" stroke-width="3"/></svg><div class="pol-ph">${photo(s)}${marksHtml(s)}</div><div class="pol-cap"><span class="mono">${h(s.code)}</span><span>${ink(f.name)}</span></div></div>
@@ -5260,7 +5299,7 @@ function pageStaffDetail(code, over) {
     <article class="sheet">
       <header class="sheet-head"><div class="sh-logo">${warnSvg}<div><b>인사 기록</b><small>FILE OF PERSONNEL</small></div></div><span class="sh-cls">기밀 문서<br><small class="mono">SILT-HR-${h(s.code)}</small></span></header>
       <div class="info-bar">INFORMATION :: 기본 정보</div>
-      <table class="kv"><tbody>${tr("name")}${tr("gender")}${tr("birth")}${tr("age")}<tr><th>사번</th><td class="mono">${h(s.code)}</td></tr><tr><th>부서</th><td>${h(DEPT[s.dept] || "")}</td></tr><tr><th>직급</th><td>${h(s.rank)}</td></tr></tbody></table>
+      <table class="kv"><tbody>${tr("name")}${tr("gender")}${tr("birth")}${tr("age")}<tr><th>사번</th><td class="mono">${h(s.code)}</td></tr><tr><th>부서</th><td>${h(DEPT[s.dept] || "")}</td></tr><tr><th>직급</th><td>${h(s.rank)}</td></tr><tr><th>기수</th><td>${genOf(s)}기</td></tr></tbody></table>
       <div class="info-bar">INFORMATION :: 신체 · 성격</div>
       <table class="kv"><tbody>${tr("look")}${tr("hw")}${tr("persona")}${f.persona_note && f.persona_note.t ? tr("persona_note") : ""}${tr("traits")}${tr("items")}</tbody></table>
       <div class="info-bar">INFORMATION :: 능력치 <span class="ib-r mono">TOTAL ${tot} / ${statCap(s.rank)}</span></div>
@@ -5631,9 +5670,10 @@ function hrForm(P, v = {}, mode = "apply", extra = {}) {
         ${hrRow("성별", `<input class="i" id="${P}gender" value="${val("gender")}" maxlength="30" placeholder="${ph || "자유롭게 적어 주세요 (예: 여성, 남성, 불명)"}">`)}
         ${hrRow("생년월일", `<div class="hr-inline"><input class="i" id="${P}birth" value="${unkB ? "" : val("birth")}" placeholder="${ph || "0000-00-00"}" inputmode="numeric" ${unkB ? "disabled" : ""}><label class="ck"><input type="checkbox" id="${P}bunk" ${unkB ? "checked" : ""}> 불명</label><span class="hr-age mono" id="${P}agev"></span></div>`)}
         ${hrRow("나이", `<div class="hr-inline"><input class="i" id="${P}age" value="${v.age && v.age !== "불명" ? val("age") : ""}" placeholder="숫자" inputmode="numeric" ${v.age === "불명" ? "disabled" : ""}><label class="ck"><input type="checkbox" id="${P}aunk" ${v.age === "불명" ? "checked" : ""}> 불명</label></div>`, `hr-agerow" id="${P}agerow" ${unkB ? "" : "hidden"} data-x="`)}
-        ${extra.codename ? hrRow("코드네임" + req, `<input class="i" id="${P}codename" placeholder="영문·숫자·한글 (예: V)" maxlength="16">`) : ""}
+        ${extra.codename ? hrRow("코드네임" + req, `<input class="i" id="${P}codename" value="${h(extra.cname || "")}" placeholder="영문·숫자·한글 (예: V)" maxlength="16">`) : ""}
         ${edit ? "" : hrRow((extra.out ? "소속" : "부서") + req, `<select class="i" id="${P}dept">${(extra.out ? OUT_DEPTS : mode === "admin" ? [...DEPT_PICK, ...OUT_DEPTS] : DEPT_PICK).map(k => `<option value="${k}" ${k === (extra.dept || (extra.out ? "argos" : "field")) ? "selected" : ""}>${DEPT[k]}</option>`).join("")}</select>`)}
         ${edit ? "" : hrRow(extra.out ? "직책" : "직급" + req, `<select class="i" id="${P}rank">${(extra.out ? ["", ...OUT_POS] : mode === "admin" ? [...RANKS, ...OUT_POS, ""] : RANKS).map(r => `<option value="${h(r)}" ${r === (extra.rank ?? (extra.out ? OUT_POS[0] : "연구원")) ? "selected" : ""}>${r || "없음"}</option>`).join("")}</select>`, `" id="${P}rankrow" data-x="`)}
+        ${edit ? "" : hrRow("기수", `<select class="i" id="${P}gen">${GEN_OPTS.map(([k, l]) => `<option value="${k}" ${k === (+extra.gen === 1 ? 1 : 2) ? "selected" : ""}>${l}</option>`).join("")}</select>`)}
       </div>
     </div>
     ${hrRow("캐치프레이즈", `<input class="i" id="${P}catch" value="${val("catch")}" placeholder="${ph || "한 줄로 나를 소개하는 문구"}">`)}
@@ -5705,6 +5745,7 @@ function readHr(P, mode = "apply") {
   for (const [k] of STATS) { const raw = g("st_" + k); if (raw === "") { if (!edit) err.push(`능력치를 모두 적어 주세요. (${STAT_MIN} 이상)`); continue; } const n = Math.round(+raw); if (!(n >= STAT_MIN && n <= STAT_MAX)) err.push(`능력치는 ${STAT_MIN}~${STAT_MAX} 사이로 적어 주세요.`); stats[k] = n; any = true; }
   const out = { orig: o, stats: edit && !any ? null : stats, err };
   if ($("dept")) out.dept = $("dept").value; if ($("rank")) out.rank = $("rank").disabled ? "" : $("rank").value;
+  if ($("gen")) out.gen = +$("gen").value === 1 ? 1 : 2;
   if ($("codename")) { out.codename = $("codename").value.trim(); if (!out.codename) err.push("코드네임을 적어 주세요."); }
   if (PHOTO[P]) out.photo_url = PHOTO[P]; else if (!edit) out.photo_url = "";
   out.err = [...new Set(err)];
@@ -5719,19 +5760,25 @@ const STATUS_ASIDE = `<aside class="op">
           <button class="btn" type="submit">조회 <span class="chev" aria-hidden="true"><i></i><i></i><i></i></span></button><div id="st_res"></div></form></section>
       <section class="hf"><span class="hf-tag">PROCEDURE</span><ol class="proc"><li><b>01</b><span>양식과 접속 코드를 적어 제출합니다.</span></li><li><b>02</b><span>화면에 뜨는 <em>신청 번호</em>를 꼭 적어 둡니다.</span></li><li><b>03</b><span>심사가 끝나면 결과 조회에서 발급된 <em>사번 또는 코드네임</em>을 확인합니다.</span></li><li><b>04</b><span>그 사번(코드네임)과 직접 정한 접속 코드로 인증합니다.</span></li></ol></section>
     </aside>`;
+const apEdit = out => { const E = S.apEdit; return E && OUT_DEPTS.includes(E.payload.dept) === !!out ? E : null; };
+const apExtra = E => E ? { stats: E.payload.stats || {}, photo: E.payload.photo_url, dept: E.payload.dept, rank: E.payload.rank, cname: E.payload.codename, gen: E.payload.gen } : {};
+const apEditSec = E => `<div class="hr-sec ap-editing"><div class="hr-sh"><span>06</span>신청서 수정 중</div>
+        <p class="note" style="margin:0">신청 번호 <b class="mono">${h(E.ticket)}</b> · 심사가 끝나기 전까지는 몇 번이든 고칠 수 있습니다. 접속 코드는 바꿀 수 없습니다.</p>
+        <div class="row"><button type="button" class="btn sm ghost" id="ap_cancel">수정 그만두기</button></div></div>`;
 function pageApplyOut() {
+  const E = apEdit(true);
   return `<div class="sec-head"><div><span class="kick">OUTSIDER RECORD</span><h2>외부인 정보 작성</h2><p>F팀 소속이 아닌 인원의 기록입니다. 관리자 심사 후 코드네임이 발급되고 인사 기록부 아래 외부인 기록에 게시됩니다.</p></div><a class="btn ghost sm" href="#/request">← 대원 인증</a></div>
   ${applyTabs(true)}
   <div class="apply-wrap">
     <form class="outform" id="apf" novalidate>
       <header class="of-head"><b>외 부 인 &nbsp;기 록</b><span class="of-logo" id="ofLogo">${ARGOS_SVG}</span><span class="mono of-no">OBSERVED · UNREGISTERED</span></header>
-      <p class="of-sub">이 기록은 관측자가 대신 작성한 것으로 간주됩니다. <b class="rq">*</b> 표시는 필수 항목</p>
-      ${hrForm("ap_", {}, "apply", { out: true, codename: true })}
-      <div class="hr-sec"><div class="hr-sh"><span>06</span>접속 코드 설정</div>
+      <p class="of-sub">${E ? `<b class="ap-edtag">수정 중 · ${h(E.ticket)}</b> ` : ""}이 기록은 관측자가 대신 작성한 것으로 간주됩니다. <b class="rq">*</b> 표시는 필수 항목</p>
+      ${hrForm("ap_", E ? E.payload.orig : {}, "apply", Object.assign({ out: true, codename: true }, apExtra(E)))}
+      ${E ? apEditSec(E) : `<div class="hr-sec"><div class="hr-sh"><span>06</span>접속 코드 설정</div>
         ${hrRow("접속 코드 <b class='rq'>*</b>", `<input class="i" id="ap_p1" type="password" autocomplete="new-password" placeholder="4자 이상">`)}
-        ${hrRow("접속 코드 확인 <b class='rq'>*</b>", `<input class="i" id="ap_p2" type="password" autocomplete="new-password">`)}</div>
+        ${hrRow("접속 코드 확인 <b class='rq'>*</b>", `<input class="i" id="ap_p2" type="password" autocomplete="new-password">`)}</div>`}
       <div class="msg" id="apmsg" hidden></div>
-      <div class="jf-go"><button class="btn big" type="submit">기록 제출 <span class="chev" aria-hidden="true"><i></i><i></i><i></i></span></button></div>
+      <div class="jf-go"><button class="btn big" type="submit">${E ? "수정 내용 저장" : "기록 제출"} <span class="chev" aria-hidden="true"><i></i><i></i><i></i></span></button></div>
       <div class="xfer-ov" id="xov" hidden><span class="xo-t">DATA SCANNING AND FILE TRANSFER</span><div class="xo-bar"><i id="xbar"></i></div><span class="xo-p mono" id="xpct">0%</span></div>
     </form>
     <div class="ticket" id="ticket" hidden></div>
@@ -5739,6 +5786,7 @@ function pageApplyOut() {
   </div>`;
 }
 function pageApply() {
+  const E = apEdit(false);
   const n = new Date(), ds = `${n.getFullYear()}년 ${n.getMonth() + 1}월 ${n.getDate()}일`;
   return `<div class="sec-head"><div><span class="kick">APPLICATION</span><h2>신규 배속 신청</h2><p>입사 지원서를 작성해 제출하면 관리자 심사 후 사번이 발급되고 인사 기록부에 게시됩니다.</p></div><a class="btn ghost sm" href="#/request">← 대원 인증</a></div>
   ${applyTabs(false)}
@@ -5746,17 +5794,17 @@ function pageApply() {
     <form class="jobform" id="apf" novalidate>
       <header class="jf-head"><div class="jf-logo">${warnSvg}<div><b>S.I.L.T.</b><small>공간 변칙 및 경계 위상 연구소 인사과</small></div></div><div class="jf-no mono">SILT-HR-FORM 02<br>F팀 보충 인원</div></header>
       <h1 class="jf-title">입 사 지 원 서</h1>
-      <p class="jf-sub">F팀(현장 조사 부문) 배속 신청 · <b class="rq">*</b> 표시는 필수 항목</p>
-      ${hrForm("ap_", {}, "apply")}
-      <div class="hr-sec"><div class="hr-sh"><span>06</span>접속 코드 설정</div>
+      <p class="jf-sub">${E ? `<b class="ap-edtag">수정 중 · ${h(E.ticket)}</b> ` : ""}F팀(현장 조사 부문) 배속 신청 · <b class="rq">*</b> 표시는 필수 항목</p>
+      ${hrForm("ap_", E ? E.payload.orig : {}, "apply", apExtra(E))}
+      ${E ? apEditSec(E) : `<div class="hr-sec"><div class="hr-sh"><span>06</span>접속 코드 설정</div>
         ${hrRow("접속 코드 <b class='rq'>*</b>", `<input class="i" id="ap_p1" type="password" autocomplete="new-password" placeholder="4자 이상">`)}
         ${hrRow("접속 코드 확인 <b class='rq'>*</b>", `<input class="i" id="ap_p2" type="password" autocomplete="new-password">`)}
-        <p class="note jf-note">접속 코드는 나중에 바꿀 수 없으며 관리자도 볼 수 없습니다. 잊지 않을 것으로 정하세요.</p></div>
+        <p class="note jf-note">접속 코드는 나중에 바꿀 수 없으며 관리자도 볼 수 없습니다. 잊지 않을 것으로 정하세요.</p></div>`}
       <div class="jf-oath"><p>위 기재 사항은 사실과 다름이 없으며, 공간 변칙 및 경계 위상 연구소(S.I.L.T.)의 현장 조사 규정과 보안 서약을 준수할 것을 서약합니다.</p>
         <div class="jf-sign"><span>${ds}</span><span>지원자 <span class="hand" id="ap_sign">　　　</span> (서명)</span></div>
         <div class="jf-stamp"><span>접수</span><small>인사과</small></div></div>
       <div class="msg" id="apmsg" hidden></div>
-      <div class="jf-go"><button class="btn big" type="submit">지원서 제출 ${chev}</button></div>
+      <div class="jf-go"><button class="btn big" type="submit">${E ? "수정 내용 저장" : "지원서 제출"} ${chev}</button></div>
       <div class="xfer-ov" id="xov" hidden><span class="xo-t">DATA SCANNING AND FILE TRANSFER</span><div class="xo-bar"><i id="xbar"></i></div><span class="xo-p mono" id="xpct">0%</span></div>
     </form>
     <div class="ticket" id="ticket" hidden></div>
@@ -5764,26 +5812,32 @@ function pageApply() {
   </div>`;
 }
 function bindApply() {
-  const $ = id => document.getElementById(id);
-  bindHrForm("ap_", "");
-  if ($("ap_sign")) $("ap_name").addEventListener("input", () => { $("ap_sign").textContent = $("ap_name").value || "　　　"; });
+  const $ = id => document.getElementById(id), E = apEdit(!!$("ofLogo"));
+  bindHrForm("ap_", E ? E.payload.photo_url : "");
+  if ($("ap_sign")) { const sg = () => { $("ap_sign").textContent = $("ap_name").value || "　　　"; }; $("ap_name").addEventListener("input", sg); sg(); }
+  if ($("ap_cancel")) $("ap_cancel").onclick = () => { S.apEdit = null; render("silent"); };
   if ($("ofLogo")) { const lg = () => { $("ofLogo").hidden = $("ap_dept").value !== "argos"; }; $("ap_dept").addEventListener("change", lg); lg(); }
   $("stf").onsubmit = async e => { e.preventDefault(); const out = $("st_res");
     try { const a = await api.appStatus($("st_t").value, $("st_p").value);
       out.innerHTML = a.status === "approved" ? `<div class="wbox y"><b>APPROVED</b><p>발급 사번(코드네임) <span class="mono big-code">${h(a.staff_code)}</span><br>대원 인증 화면에서 이 값과 접속 코드로 접속하세요.${a.admin_note ? "<br>메모: " + h(a.admin_note) : ""}</p></div>`
-        : a.status === "rejected" ? `<div class="wbox"><b>WARNING · 반려</b><p>${h(a.admin_note || "사유 없음")}</p></div>` : `<div class="wbox"><b>PENDING</b><p>심사 중입니다.</p></div>`; }
+        : a.status === "rejected" ? `<div class="wbox"><b>WARNING · 반려</b><p>${h(a.admin_note || "사유 없음")}</p></div>` : `<div class="wbox"><b>PENDING</b><p>심사 중입니다. 심사가 끝나기 전까지는 제출한 신청서를 열어 고칠 수 있습니다.</p><button class="btn sm" id="st_edit" type="button">신청서 열어 수정</button></div>`;
+      const eb = $("st_edit"); if (eb) eb.onclick = async () => { eb.disabled = true;
+        try { const t = $("st_t").value.trim().toUpperCase(), pw = $("st_p").value, g = await api.appGet(t, pw); if (g.status !== "pending" || !g.payload) throw new Error("APP_DONE");
+          S.apEdit = { ticket: t, pass: pw, payload: g.payload }; const to = OUT_DEPTS.includes(g.payload.dept) ? "#/apply/out" : "#/apply";
+          if (location.hash === to) render(); else location.hash = to; }
+        catch (x) { eb.disabled = false; out.insertAdjacentHTML("beforeend", `<p class="msg err">${h(x.message === "AUTH" ? "신청 번호 또는 접속 코드가 맞지 않습니다." : errMsg(x))}</p>`); } }; }
     catch (x) { out.innerHTML = `<p class="msg err">${h(x.message === "AUTH" ? "신청 번호 또는 접속 코드가 맞지 않습니다." : errMsg(x))}</p>`; } };
   $("apf").onsubmit = async e => { e.preventDefault(); const m = $("apmsg"); m.hidden = true; m.className = "msg";
     const fail = t => { m.textContent = t; m.className = "msg err"; m.hidden = false; m.scrollIntoView({ block: "center", behavior: RM ? "auto" : "smooth" }); };
     const r = readHr("ap_", "apply");
     if (r.err.length) return fail(r.err[0]);
     if (statSum(r.stats) > statCap(r.rank)) return fail(`능력치 총합이 ${statCap(r.rank)}을 넘었습니다.`);
-    if ($("ap_p1").value.length < 4) return fail("접속 코드는 4자 이상이어야 합니다."); if ($("ap_p1").value !== $("ap_p2").value) return fail("접속 코드 확인이 일치하지 않습니다.");
-    const payload = { dept: r.dept, rank: r.rank, orig: r.orig, stats: r.stats, photo_url: r.photo_url || "" }; if (r.codename) payload.codename = r.codename;
+    if (!E) { if ($("ap_p1").value.length < 4) return fail("접속 코드는 4자 이상이어야 합니다."); if ($("ap_p1").value !== $("ap_p2").value) return fail("접속 코드 확인이 일치하지 않습니다."); }
+    const payload = { dept: r.dept, rank: r.rank, orig: r.orig, stats: r.stats, photo_url: r.photo_url || "", gen: r.gen || 2 }; if (r.codename) payload.codename = r.codename;
     const btn = e.submitter; btn.disabled = true; const ov = $("xov"), bar = $("xbar"), pct = $("xpct"); ov.hidden = false;
     const anim = new Promise(res => { const t0 = performance.now(); const f2 = now => { const k = Math.min(1, (now - t0) / (RM ? 1 : 1400)); bar.style.width = Math.round(k * 100) + "%"; pct.textContent = Math.round(k * 100) + "%"; k < 1 ? requestAnimationFrame(f2) : setTimeout(res, 200); }; requestAnimationFrame(f2); });
-    try { const [t] = await Promise.all([api.apply(payload, $("ap_p1").value), anim]); ov.hidden = true; $("apf").hidden = true;
-      const tk = $("ticket"); tk.hidden = false; tk.innerHTML = `<span class="mono note">SUBMITTED · 신청 번호</span><b class="tk-no">${h(t)}</b><p>이 번호를 꼭 적어 두세요. 심사가 끝나면 <em>결과 조회</em>에서 발급된 사번(코드네임)을 확인할 수 있습니다.</p>`; window.scrollTo({ top: 0, behavior: RM ? "auto" : "smooth" }); }
+    try { const [t] = await Promise.all([E ? api.appUpdate(E.ticket, E.pass, payload).then(() => E.ticket) : api.apply(payload, $("ap_p1").value), anim]); ov.hidden = true; $("apf").hidden = true; const was = !!E; S.apEdit = null;
+      const tk = $("ticket"); tk.hidden = false; tk.innerHTML = `<span class="mono note">${was ? "UPDATED · 수정 저장됨" : "SUBMITTED · 신청 번호"}</span><b class="tk-no">${h(t)}</b><p>${was ? "고친 내용이 저장되었습니다. 심사가 끝나기 전까지는 결과 조회에서 다시 열어 고칠 수 있습니다." : "이 번호를 꼭 적어 두세요. 심사가 끝나면 <em>결과 조회</em>에서 발급된 사번(코드네임)을 확인할 수 있습니다. 심사 전까지는 같은 곳에서 신청서를 열어 고칠 수 있습니다."}</p>`; window.scrollTo({ top: 0, behavior: RM ? "auto" : "smooth" }); }
     catch (x) { ov.hidden = true; fail(errMsg(x)); btn.disabled = false; } };
 }
 
@@ -5803,12 +5857,12 @@ function pageRequest(target) {
         <div class="clockbox"><span class="cb-time mono" id="accClock">00:00:00</span><span class="cb-warn">${warnSvg}<b>WARNING</b></span></div>
         <div class="wbox"><b>WARNING</b><p>접속 코드를 5번 틀리면 해당 사번이 5분간 잠깁니다.</p></div>
         <div class="wbox"><b>WARNING</b><p>접속 코드는 다른 대원과 공유하지 마십시오.</p></div>
-        <div class="wbox y"><b>NOTICE</b><p>권한은 소속 부서로 정해집니다. 현장 자료·레벨 안정화는 레벨 지침서, 엔티티 대응은 엔티티 대응서.</p></div>
+        <div class="wbox y"><b>NOTICE</b><p>${target === "profile" ? "인증하면 본인 인사 기록 수정 요청서가 바로 열립니다. 관리자 승인 후 반영됩니다." : "권한은 소속 부서로 정해집니다. 현장 자료·레벨 안정화는 레벨 지침서, 엔티티 대응은 엔티티 대응서. 인사 기록 수정은 모든 대원이 요청할 수 있습니다."}</p></div>
       </aside>
     </div>`;
   const r = S.runner, kinds = r.rights, kinds2 = [...r.rights, "profile"];
   const tg = target && S.guides.find(g => g.id === target);
-  const kind = tg ? tg.kind : kinds2[0];
+  const kind = target === "profile" ? "profile" : tg ? tg.kind : kinds2[0];
   const priv = [["A1", "LEVEL", kinds.includes("level")], ["A2", "ENTITY", kinds.includes("entity")], ["A3", "READ", true], ["A4", "ADMIN", false]];
   return `<div class="sec-head"><div><span class="kick">DATA TRANSFER</span><h2>지침서 갱신 요청</h2></div><button class="btn ghost sm" id="rout" type="button">접속 종료</button></div>
   <div class="req-grid">
@@ -5862,6 +5916,7 @@ function bindRequest(target) {
       catch (x) { err.textContent = errMsg(x); err.hidden = false; lf.classList.remove("shake"); void lf.offsetWidth; lf.classList.add("shake"); } };
     return;
   }
+  if (target === "profile") target = null;
   document.getElementById("rout").onclick = () => { S.runner = null; S.cred = null; store.set("async_runner", null); setWho(); render(); };
   loadMine();
   const f = document.getElementById("rf2"); if (!f) return;
@@ -6052,11 +6107,12 @@ function admApps() {
   const sorted = [...list].sort((a, b) => (a.status === "pending" ? 0 : 1) - (b.status === "pending" ? 0 : 1));
   const base = +nextCode().slice(2); let i = 0;
   return sorted.map(a => { const p = a.payload || {}, o = p.orig || {}, out = OUT_DEPTS.includes(p.dept); const code = a.status !== "pending" ? a.staff_code : out ? (p.codename || "") : "F-" + String(base + i++).padStart(2, "0");
-    return `<div class="req" style="margin-bottom:12px" data-app="${h(a.id)}"><div class="row"><b class="mono">${h(a.ticket)}</b><span class="pill">${h(DEPT[p.dept] || p.dept || "")}</span>${out ? '<span class="pill y">외부인</span>' : ""}<span class="pill d">${h(p.rank || (out ? "직책 없음" : "연구원"))}</span>${st(a.status)}<span class="note">${fmtDate(a.created_at)}</span>${a.staff_code ? `<span class="pill y">발급 ${h(a.staff_code)}</span>` : ""}</div>
+    return `<div class="req" style="margin-bottom:12px" data-app="${h(a.id)}"><div class="row"><b class="mono">${h(a.ticket)}</b><span class="pill">${h(DEPT[p.dept] || p.dept || "")}</span>${out ? '<span class="pill y">외부인</span>' : ""}<span class="pill d">${h(p.rank || (out ? "직책 없음" : "연구원"))}</span>${st(a.status)}<span class="note">${fmtDate(a.created_at)}</span>${a.staff_code ? `<span class="pill y">발급 ${h(a.staff_code)}</span>` : ""}<span class="pill ${+p.gen === 1 ? "y" : ""}">${+p.gen === 1 ? 1 : 2}기</span>${a.updated_at && a.status === "pending" ? `<span class="pill y" title="${h(fmtDate(a.updated_at))}">신청자 수정 ${h(fmtDate(a.updated_at))}</span>` : ""}</div>
       <h3>${h(o.name || "(이름 없음)")}</h3>${hrTable(o, p.stats, p.photo_url, true)}
       ${a.status === "pending" ? `<div class="grid2"><label class="f"><span>${out ? "발급 코드네임" : "발급 사번"}</span><input class="i" data-code value="${h(code)}"></label><label class="f"><span>${out ? "소속" : "부서"}</span><select class="i" data-dept>${(out ? OUT_DEPTS : DEPT_PICK).map(k => `<option value="${k}" ${k === p.dept ? "selected" : ""}>${DEPT[k]}</option>`).join("")}</select></label>
         <label class="f"><span>${out ? "직책" : "직급"}</span><select class="i" data-rank>${(out ? ["", ...OUT_POS] : RANKS).map(r => `<option value="${h(r)}" ${r === p.rank ? "selected" : ""}>${r || "없음"}</option>`).join("")}</select></label>
-        <label class="f"><span>현실 기록 등급 (비공개)</span><select class="i" data-grade>${["A", "B", "C", "D"].map(g => `<option ${g === "B" ? "selected" : ""}>${g}</option>`).join("")}</select></label></div>
+        <label class="f"><span>현실 기록 등급 (비공개)</span><select class="i" data-grade>${["A", "B", "C", "D"].map(g => `<option ${g === "B" ? "selected" : ""}>${g}</option>`).join("")}</select></label>
+        <label class="f"><span>기수</span><select class="i" data-gen>${GEN_OPTS.map(([k, l]) => `<option value="${k}" ${k === (+p.gen === 1 ? 1 : 2) ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
         <label class="f"><span>신청자에게 보일 메모</span><input class="i" data-note></label>
         <div class="row"><button class="btn sm" data-aok type="button">승인 · 사번 발급</button><button class="btn sm red" data-ano type="button">반려</button></div>` : a.admin_note ? `<p class="note">메모: ${h(a.admin_note)}</p>` : ""}</div>`; }).join("");
 }
@@ -6067,7 +6123,7 @@ function bindApps() {
     const code = box.querySelector("[data-code]").value.trim().toUpperCase(); if (!code) return alertBox("사번(코드네임)을 적어 주세요.");
     if (S.staff.some(s => s.code === code)) return alertBox("이미 쓰고 있는 사번(코드네임)입니다: " + code);
     const p = a.payload || {};
-    act(b, async () => { const sid = await saveStaffRow({ code, dept: box.querySelector("[data-dept]").value, rank: box.querySelector("[data-rank]").value, sort: 0, photo_url: p.photo_url || "", stats: p.stats || {}, marks: [], dead: false }, { original: p.orig || {}, grade: box.querySelector("[data-grade]").value, risk: false, ink: 0 });
+    act(b, async () => { const sid = await saveStaffRow({ code, gen: +box.querySelector("[data-gen]").value === 1 ? 1 : 2, dept: box.querySelector("[data-dept]").value, rank: box.querySelector("[data-rank]").value, sort: S.staff.reduce((m, x) => Math.max(m, +x.sort || 0), 0) + 10, photo_url: p.photo_url || "", stats: p.stats || {}, marks: [], dead: false }, { original: p.orig || {}, grade: box.querySelector("[data-grade]").value, risk: false, ink: 0 });
       await api.finishApplication(id, sid, note); });
   });
 }
@@ -6078,14 +6134,15 @@ const eroNet = (up, an) => { up = Math.max(0, up | 0); return up - Math.min(ANCH
 function plan() {
   return S.staff.filter(s => !isOut(s)).map(s => { const x = secOf(s.id); const done = s.dead || (s.marks || []).includes("missing") || x.ink >= ERO_MAX; const up = done ? 0 : (ERO_BASE[x.grade] || 2); return { s, x, from: x.ink, up, an: 0, to: Math.min(ERO_MAX, x.ink + up) }; });
 }
+const staffSorted = () => [...S.staff].sort((a, b) => (+a.sort || 0) - (+b.sort || 0) || a.code.localeCompare(b.code));
 function admStaff(arg) {
   if (arg) return staffEditor(arg === "new" ? null : S.staff.find(s => s.id === arg));
   const undo = S.adm.undo && S.adm.undo.prev;
   return `<div class="row" style="margin-bottom:14px"><span class="pill y">현재 DAY ${S.day.day}</span><button class="btn sm" id="mPrev" type="button">아침 갱신 미리보기</button>${undo ? `<button class="btn sm ghost" id="mUndo" type="button">DAY ${S.adm.undo.day}로 되돌리기</button>` : ""}<a class="btn sm ghost" href="#/admin/staff/new">대원 추가</a></div>
   <div id="mBox"></div>
-  <div class="tbl"><table><thead><tr><th>사번</th><th>성명(원문)</th><th>부서</th><th>직급</th><th>등급</th><th>퍼블</th><th>침식치</th><th>단계</th><th>상태</th><th></th></tr></thead><tbody>
-  ${S.staff.map(s => { const x = secOf(s.id); const stt = [...(s.marks || []).map(k => (MARKS.find(m => m[0] === k) || [, k])[1]), s.dead ? "사망" : ""].filter(Boolean).join(", "); return `<tr><td class="mono">${h(s.code)}</td><td>${h(x.original.name)}</td><td>${h(DEPT[s.dept] || "")}</td><td>${h(s.rank)}</td><td>${h(x.grade)}</td><td>${h(x.original.pub || "")}</td><td class="mono">${x.ink}/${ERO_MAX}</td><td>${h(eroLabel(x.ink))}</td><td>${h(stt) || "—"}</td><td><a href="#/admin/staff/${h(s.id)}">편집</a></td></tr>`; }).join("") || '<tr><td colspan="10" class="note">등록된 대원이 없습니다.</td></tr>'}
-  </tbody></table></div><p class="note">침식치는 0~${ERO_MAX}입니다. 침식치 4마다 프로필 항목이 하나씩 번지고, ${ERO_CURE}는 완치선, ${ERO_MAX}에서는 실종 도장이 자동으로 찍힙니다. 아침 갱신에서 대원마다 그날의 증가(등급 A 1 · B 2 · C 3 · D 4 + 심도 + 사건)와 닻(최대 ${ANCHOR_MAX}, 그날 증가분까지만)을 넣으면 됩니다. 이 정보는 관리자에게만 보입니다.</p>`;
+  <form id="stTbl" class="tbl st-tbl" onsubmit="return false"><table><thead><tr><th>순서</th><th>사번</th><th>성명(원문)</th><th>기수</th><th>부서</th><th>직급</th><th>등급</th><th>퍼블</th><th>침식치</th><th>단계</th><th>상태</th><th></th></tr></thead><tbody>
+  ${staffSorted().map((s, i, arr) => { const x = secOf(s.id); const stt = [...(s.marks || []).map(k => (MARKS.find(m => m[0] === k) || [, k])[1]), s.dead ? "사망" : ""].filter(Boolean).join(", "); return `<tr data-row="${h(s.id)}"><td class="ord"><button type="button" class="ordb" data-mv="${h(s.id)}" data-dir="-1" ${i ? "" : "disabled"} aria-label="위로">▲</button><button type="button" class="ordb" data-mv="${h(s.id)}" data-dir="1" ${i < arr.length - 1 ? "" : "disabled"} aria-label="아래로">▼</button></td><td class="mono">${h(s.code)}</td><td>${h(x.original.name)}</td><td>${genOf(s)}기</td><td>${h(DEPT[s.dept] || "")}</td><td>${h(s.rank)}</td><td>${h(x.grade)}</td><td>${h(x.original.pub || "")}</td><td class="ero-cell"><button type="button" class="ordb" data-eb="${h(s.id)}" data-d="-1" aria-label="침식치 1 내리기">−</button><input class="i ero-in mono" type="number" min="0" max="${ERO_MAX}" value="${x.ink}" data-ero="${h(s.id)}" aria-label="${h(s.code)} 침식치"><button type="button" class="ordb" data-eb="${h(s.id)}" data-d="1" aria-label="침식치 1 올리기">+</button></td><td data-erol="${h(s.id)}">${h(eroLabel(x.ink))}</td><td>${h(stt) || "—"}</td><td><a href="#/admin/staff/${h(s.id)}">편집</a></td></tr>`; }).join("") || '<tr><td colspan="12" class="note">등록된 대원이 없습니다.</td></tr>'}
+  </tbody></table></form><p class="note">▲▼로 인사 기록부에 보이는 순서를 바꿉니다. 침식치는 칸에 숫자를 적거나 −/+를 누르면 바로 저장되고, 프로필 번짐도 함께 바뀝니다.</p><p class="note">침식치는 0~${ERO_MAX}입니다. 침식치 4마다 프로필 항목이 하나씩 번지고, ${ERO_CURE}는 완치선, ${ERO_MAX}에서는 실종 도장이 자동으로 찍힙니다. 아침 갱신에서 대원마다 그날의 증가(등급 A 1 · B 2 · C 3 · D 4 + 심도 + 사건)와 닻(최대 ${ANCHOR_MAX}, 그날 증가분까지만)을 넣으면 됩니다. 이 정보는 관리자에게만 보입니다.</p>`;
 }
 async function saveStaffRow(s, x) {
   x = Object.assign({}, x, { ink: Math.max(0, Math.min(ERO_MAX, x.ink | 0)) });
@@ -6093,10 +6150,23 @@ async function saveStaffRow(s, x) {
   const p = publicOf(x.original, x.ink, s.code);
   const row = { id: s.id, code: s.code, dept: s.dept, rank: s.rank, photo_url: okPhoto(s.photo_url) ? s.photo_url : null, sort: s.sort || 0, fields: p.fields, unreadable: p.unreadable, stats: s.stats || {}, marks, dead: !!s.dead };
   if ("board_ok" in s) row.board_ok = !!s.board_ok;
+  if ("gen" in s && GEN_ON()) row.gen = genOf(s);
   return api.saveStaff(row, { original: x.original, grade: x.grade, risk: x.risk, ink: x.ink });
 }
 function bindStaffAdm(arg) {
   if (arg) return bindStaffEditor(arg);
+  document.querySelectorAll("[data-mv]").forEach(b => b.onclick = () => {
+    const list = staffSorted(), i = list.findIndex(x => x.id === b.dataset.mv), j = i + +b.dataset.dir; if (i < 0 || j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    const ch = list.map((x, k) => [x.id, (k + 1) * 10]).filter(([id, so]) => (+(S.staff.find(y => y.id === id) || {}).sort || 0) !== so);
+    act(b, () => api.setSorts(ch));
+  });
+  const eroSave = (id, v, el) => { const s = S.staff.find(y => y.id === id); if (!s) return; const x = secOf(id); v = Math.max(0, Math.min(ERO_MAX, Math.round(+v) || 0)); if (v === x.ink) return;
+    const inp = document.querySelector(`[data-ero="${id}"]`); if (inp) inp.value = v; const lb = document.querySelector(`[data-erol="${id}"]`); if (lb) lb.textContent = eroLabel(v);
+    act(el, () => saveStaffRow(s, Object.assign({}, x, { ink: v, risk: false }))); };
+  document.querySelectorAll("[data-ero]").forEach(inp => { inp.oninput = () => { const l = document.querySelector(`[data-erol="${inp.dataset.ero}"]`); if (l) l.textContent = eroLabel(Math.max(0, Math.min(ERO_MAX, +inp.value || 0))); };
+    inp.onchange = () => eroSave(inp.dataset.ero, inp.value, inp); inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); inp.blur(); } }; });
+  document.querySelectorAll("[data-eb]").forEach(b => b.onclick = () => { const x = secOf(b.dataset.eb); eroSave(b.dataset.eb, x.ink + +b.dataset.d, b); });
   document.getElementById("mPrev").onclick = () => {
     const p = plan();
     const num = (k, i, v, mx) => `<input class="i ero-in" type="number" min="0" max="${mx}" value="${v}" data-${k}="${i}" aria-label="${k === "up" ? "증가" : "닻"}">`;
@@ -6125,7 +6195,7 @@ function staffEditor(s) {
   return `<section class="hf"><span class="hf-tag">${s.id ? "기록 수정 :: " + h(s.code) : "대원 추가"}</span>
   <form class="form" id="sf">
     <div class="grid2"><label class="f"><span>사번</span><input class="i" id="s_code" value="${h(s.code)}" required placeholder="F-07"></label><label class="f"><span>정렬 순서</span><input class="i" id="s_sort" type="number" value="${h(s.sort)}"></label></div>
-    ${hrForm("e_", x.original, "admin", { stats: s.stats || {}, photo: s.photo_url, dept: s.dept, rank: s.rank, self: s.code })}
+    ${hrForm("e_", x.original, "admin", { stats: s.stats || {}, photo: s.photo_url, dept: s.dept, rank: s.rank, self: s.code, gen: genOf(s) })}
     <div class="hr-sec"><div class="hr-sh"><span>06</span>상태 · 부상</div>
       <div class="mk-picks">${MARKS.map(([k, l]) => `<label class="ck mk-pick"><input type="checkbox" data-mark="${k}" ${(s.marks || []).includes(k) ? "checked" : ""}> ${l}</label>`).join("")}<label class="ck mk-pick dead"><input type="checkbox" id="s_dead" ${s.dead ? "checked" : ""}> 사망 도장</label></div>
       <p class="note">여러 개를 함께 고를 수 있습니다. 사망 도장을 찍으면 사진이 회색으로 바뀝니다. 아래 미리보기에 바로 반영됩니다.</p>
@@ -6152,7 +6222,7 @@ function bindStaffEditor(arg) {
     const r = readHr("e_", "admin"); const errs = r.err.filter(t => !/성격 키워드/.test(t)); if (errs.length) return alertHr("e_", errs[0]);
     const code = $("s_code").value.trim().toUpperCase(); if (!code) return alertHr("e_", "사번을 적어 주세요.");
     if (S.staff.some(t => t.code === code && (!s0 || t.id !== s0.id))) return alertHr("e_", "이미 쓰고 있는 사번입니다.");
-    const s = { id: s0 && s0.id, code, dept: r.dept, rank: r.rank, sort: +$("s_sort").value || 0, photo_url: r.photo_url || "", stats: r.stats, marks: [...document.querySelectorAll("[data-mark]:checked")].map(c => c.dataset.mark), dead: $("s_dead").checked };
+    const s = { id: s0 && s0.id, code, gen: r.gen || 2, dept: r.dept, rank: r.rank, sort: +$("s_sort").value || 0, photo_url: r.photo_url || "", stats: r.stats, marks: [...document.querySelectorAll("[data-mark]:checked")].map(c => c.dataset.mark), dead: $("s_dead").checked };
     { const bo = !!($("s_board") && $("s_board").checked); if (bo || (s0 && s0.board_ok)) s.board_ok = bo; }
     const x = { original: r.orig, grade: $("s_grade").value, risk: false, ink: Math.max(0, Math.min(ERO_MAX, +$("s_ink").value || 0)) };
     const pass = $("s_pass").value;
