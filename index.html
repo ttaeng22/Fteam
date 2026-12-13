@@ -1873,6 +1873,12 @@ main.wrap{overflow-x:clip}
 .app-pc{flex-wrap:wrap;margin:4px 0 10px}.app-pc .note{margin:0}
 .app-pc input.i{width:170px;padding:5px 8px;font-size:14px}
 .app-pc input.i.bad{border-color:#d33}
+/* 내 신청 번호 */
+.my-apps{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;padding:10px;border:1px dashed #444}
+.my-apps .note{margin:0;font-size:12px;flex-basis:100%}
+.my-ap{display:inline-flex;align-items:baseline;gap:6px;background:#111;border:1px solid #3a3a37;color:var(--line);padding:5px 10px;cursor:pointer}
+.my-ap:hover{border-color:var(--y);color:var(--y)}.my-ap small{color:#999;font-size:12px}
+.ap-guide{border-left:3px solid var(--y);padding-left:10px}
 
 </style>
 </head>
@@ -5780,10 +5786,13 @@ const statSum = st => STATS.reduce((a, [k]) => a + (+((st || {})[k]) || 0), 0);
 function applyTabs(out) { return `<div class="ap-tabs"><a href="#/apply" class="${out ? "" : "on"}">F팀 배속 신청</a><a href="#/apply/out" class="${out ? "on" : ""}">외부인 정보 작성</a></div>`; }
 const STATUS_ASIDE = `<aside class="op">
       <section class="hf"><span class="hf-tag">STATUS CHECK // 결과 조회</span>
-        <form class="form" id="stf"><label class="f"><span>신청 번호</span><input class="i" id="st_t" placeholder="AP-XXXXX" required></label><label class="f"><span>접속 코드</span><input class="i" id="st_p" type="password" required></label>
+        <div id="myApps"></div><form class="form" id="stf"><label class="f"><span>신청 번호</span><input class="i" id="st_t" placeholder="AP-XXXXX" required></label><label class="f"><span>접속 코드</span><input class="i" id="st_p" type="password" required></label>
           <button class="btn" type="submit">조회 <span class="chev" aria-hidden="true"><i></i><i></i><i></i></span></button><div id="st_res"></div></form></section>
       <section class="hf"><span class="hf-tag">PROCEDURE</span><ol class="proc"><li><b>01</b><span>양식과 접속 코드를 적어 제출합니다.</span></li><li><b>02</b><span>화면에 뜨는 <em>신청 번호</em>를 꼭 적어 둡니다.</span></li><li><b>03</b><span>심사가 끝나면 결과 조회에서 발급된 <em>사번 또는 코드네임</em>을 확인합니다.</span></li><li><b>04</b><span>그 사번(코드네임)과 직접 정한 접속 코드로 인증합니다.</span></li></ol></section>
     </aside>`;
+const MYAPPS = "silt_my_apps";
+const myApps = () => { try { const v = JSON.parse(localStorage.getItem(MYAPPS) || "[]"); return Array.isArray(v) ? v.filter(x => x && /^AP-[A-Z0-9]+$/.test(x.t)) : []; } catch (x) { return []; } };
+const addMyApp = (t, n) => { try { const l = myApps().filter(x => x.t !== t); l.unshift({ t, n: String(n || "").slice(0, 30), at: Date.now() }); localStorage.setItem(MYAPPS, JSON.stringify(l.slice(0, 5))); } catch (x) {} };
 const apEdit = out => { const E = S.apEdit; return E && OUT_DEPTS.includes(E.payload.dept) === !!out ? E : null; };
 const apExtra = E => E ? { stats: E.payload.stats || {}, photo: E.payload.photo_url, dept: E.payload.dept, rank: E.payload.rank, cname: E.payload.codename, gen: E.payload.gen } : {};
 const apEditSec = E => `<div class="hr-sec ap-editing"><div class="hr-sh"><span>06</span>신청서 수정 중</div>
@@ -5800,7 +5809,8 @@ function pageApplyOut() {
       ${hrForm("ap_", E ? E.payload.orig : {}, "apply", Object.assign({ out: true, codename: true }, apExtra(E)))}
       ${E ? apEditSec(E) : `<div class="hr-sec"><div class="hr-sh"><span>06</span>접속 코드 설정</div>
         ${hrRow("접속 코드 <b class='rq'>*</b>", `<input class="i" id="ap_p1" type="password" autocomplete="new-password" placeholder="4자 이상">`)}
-        ${hrRow("접속 코드 확인 <b class='rq'>*</b>", `<input class="i" id="ap_p2" type="password" autocomplete="new-password">`)}</div>`}
+        ${hrRow("접속 코드 확인 <b class='rq'>*</b>", `<input class="i" id="ap_p2" type="password" autocomplete="new-password">`)}
+        <p class="note jf-note ap-guide">제출하면 <b>신청 번호(AP-XXXXX)</b>가 나옵니다. 결과 조회에 이 신청 번호와 지금 정한 접속 코드를 함께 넣으면 심사 결과와 예정 사번을 확인할 수 있고, 심사가 끝나기 전까지는 낸 신청서를 열어 고칠 수도 있습니다. 이 기기에서 낸 신청 번호는 결과 조회 위에도 남아 있습니다.</p></div>`}
       <div class="msg" id="apmsg" hidden></div>
       <div class="jf-go"><button class="btn big" type="submit">${E ? "수정 내용 저장" : "기록 제출"} <span class="chev" aria-hidden="true"><i></i><i></i><i></i></span></button></div>
       <div class="xfer-ov" id="xov" hidden><span class="xo-t">DATA SCANNING AND FILE TRANSFER</span><div class="xo-bar"><i id="xbar"></i></div><span class="xo-p mono" id="xpct">0%</span></div>
@@ -5823,7 +5833,8 @@ function pageApply() {
       ${E ? apEditSec(E) : `<div class="hr-sec"><div class="hr-sh"><span>06</span>접속 코드 설정</div>
         ${hrRow("접속 코드 <b class='rq'>*</b>", `<input class="i" id="ap_p1" type="password" autocomplete="new-password" placeholder="4자 이상">`)}
         ${hrRow("접속 코드 확인 <b class='rq'>*</b>", `<input class="i" id="ap_p2" type="password" autocomplete="new-password">`)}
-        <p class="note jf-note">접속 코드는 나중에 바꿀 수 없으며 관리자도 볼 수 없습니다. 잊지 않을 것으로 정하세요.</p></div>`}
+        <p class="note jf-note">접속 코드는 승인 뒤 인증에도 그대로 쓰입니다. 잊지 않을 것으로 정하세요.</p>
+        <p class="note jf-note ap-guide">제출하면 <b>신청 번호(AP-XXXXX)</b>가 나옵니다. 결과 조회에 이 신청 번호와 지금 정한 접속 코드를 함께 넣으면 심사 결과와 예정 사번을 확인할 수 있고, 심사가 끝나기 전까지는 낸 신청서를 열어 고칠 수도 있습니다. 이 기기에서 낸 신청 번호는 결과 조회 위에도 남아 있습니다.</p></div>`}
       <div class="jf-oath"><p>위 기재 사항은 사실과 다름이 없으며, 공간 변칙 및 경계 위상 연구소(S.I.L.T.)의 현장 조사 규정과 보안 서약을 준수할 것을 서약합니다.</p>
         <div class="jf-sign"><span>${ds}</span><span>지원자 <span class="hand" id="ap_sign">　　　</span> (서명)</span></div>
         <div class="jf-stamp"><span>접수</span><small>인사과</small></div></div>
@@ -5840,6 +5851,9 @@ function bindApply() {
   bindHrForm("ap_", E ? E.payload.photo_url : "");
   if ($("ap_sign")) { const sg = () => { $("ap_sign").textContent = $("ap_name").value || "　　　"; }; $("ap_name").addEventListener("input", sg); sg(); }
   if ($("ap_cancel")) $("ap_cancel").onclick = () => { S.apEdit = null; render("silent"); };
+  const drawMine = () => { const box = $("myApps"); if (!box) return; const l = myApps(); box.innerHTML = l.length ? `<div class="my-apps"><span class="note">이 기기에서 낸 신청</span>${l.map(x => `<button type="button" class="my-ap" data-myap="${h(x.t)}"><b class="mono">${h(x.t)}</b>${x.n ? `<small>${h(x.n)}</small>` : ""}</button>`).join("")}<span class="note">누르면 신청 번호 칸에 들어갑니다.</span></div>` : "";
+    box.querySelectorAll("[data-myap]").forEach(b => b.onclick = () => { $("st_t").value = b.dataset.myap; $("st_p").focus(); }); };
+  drawMine();
   if ($("ofLogo")) { const lg = () => { $("ofLogo").hidden = $("ap_dept").value !== "argos"; }; $("ap_dept").addEventListener("change", lg); lg(); }
   $("stf").onsubmit = async e => { e.preventDefault(); const out = $("st_res");
     try { const a = await api.appStatus($("st_t").value, $("st_p").value);
@@ -5861,6 +5875,7 @@ function bindApply() {
     const btn = e.submitter; btn.disabled = true; const ov = $("xov"), bar = $("xbar"), pct = $("xpct"); ov.hidden = false;
     const anim = new Promise(res => { const t0 = performance.now(); const f2 = now => { const k = Math.min(1, (now - t0) / (RM ? 1 : 1400)); bar.style.width = Math.round(k * 100) + "%"; pct.textContent = Math.round(k * 100) + "%"; k < 1 ? requestAnimationFrame(f2) : setTimeout(res, 200); }; requestAnimationFrame(f2); });
     try { const [t] = await Promise.all([E ? api.appUpdate(E.ticket, E.pass, payload).then(() => E.ticket) : api.apply(payload, $("ap_p1").value), anim]); ov.hidden = true; $("apf").hidden = true; const was = !!E; S.apEdit = null;
+      addMyApp(t, (r.orig || {}).name); if ($("st_t")) $("st_t").value = t; drawMine();
       const tk = $("ticket"); tk.hidden = false; tk.innerHTML = `<span class="mono note">${was ? "UPDATED · 수정 저장됨" : "SUBMITTED · 신청 번호"}</span><b class="tk-no">${h(t)}</b><p>${was ? "고친 내용이 저장되었습니다. 심사가 끝나기 전까지는 결과 조회에서 다시 열어 고칠 수 있습니다." : "이 번호를 꼭 적어 두세요. 심사가 끝나면 <em>결과 조회</em>에서 발급된 사번(코드네임)을 확인할 수 있습니다. 심사 전까지는 같은 곳에서 신청서를 열어 고칠 수 있습니다."}</p>`; window.scrollTo({ top: 0, behavior: RM ? "auto" : "smooth" }); }
     catch (x) { ov.hidden = true; fail(errMsg(x)); btn.disabled = false; } };
 }
