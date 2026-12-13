@@ -1870,6 +1870,9 @@ main.wrap{overflow-x:clip}
 .pcode.ok::after{content:" 복사됨";font-size:11px}
 .pcode-none{font-size:12px}
 .pc-cur{display:flex;align-items:center;gap:8px}
+.app-pc{flex-wrap:wrap;margin:4px 0 10px}.app-pc .note{margin:0}
+.app-pc input.i{width:170px;padding:5px 8px;font-size:14px}
+.app-pc input.i.bad{border-color:#d33}
 
 </style>
 </head>
@@ -4758,6 +4761,11 @@ const api = {
     if (DEMO) { for (const [id, sort] of list) { const x = D.staff.find(y => y.id === id); if (x) x.sort = sort; } return; }
     await Promise.all(list.map(([id, sort]) => q(sb.from("staff").update({ sort }).eq("id", id))));
   },
+  async setAppPass(appId, pass) {
+    if (DEMO) { const a = D.apps.find(x => x.id === appId); if (!a || a.status !== "pending") throw new Error("NOT_PENDING"); a.pass = pass; a.pass_plain = pass; return; }
+    try { await q(sb.rpc("admin_set_app_pass", { p_app: appId, p_pass: pass })); }
+    catch (x) { if (x && (x.code === "PGRST202" || /admin_set_app_pass/.test(x.message || ""))) throw new Error("update_v20_app_pass.sql을 먼저 실행해 주세요."); throw x; }
+  },
   async finishApplication(appId, staffId, note) {
     if (DEMO) { const a = D.apps.find(x => x.id === appId); const sec = D.secrets.find(x => x.staff_id === staffId); sec.pass = a.pass; a.status = "approved"; a.staff_code = D.staff.find(x => x.id === staffId).code; a.admin_note = note; a.decided_at = new Date().toISOString(); return; }
     await q(sb.rpc("admin_finish_application", { p_app: appId, p_staff: staffId, p_note: note }));
@@ -6024,7 +6032,7 @@ function bindAdmin(tab, arg) {
     return;
   }
   if (Date.now() - admFetched > 4000) { admFetched = Date.now(); const sig = () => { try { return JSON.stringify([S.adm, S.staff, S.guides, S.routes, S.notices, S.day]); } catch { return ""; } }, before = sig();
-    refresh().then(() => { if (sig() === before) return; const a = document.activeElement; if (a && a.closest && a.closest("form") && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; render("silent"); }).catch(() => {}); }
+    refresh().then(() => { if (sig() === before) return; const a = document.activeElement; if (a && a.closest && a.closest("form, .req") && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; render("silent"); }).catch(() => {}); }
   document.getElementById("aout").onclick = async () => { await api.adminLogout(); S.admin = false; S.adm = null; await refresh(); setWho(); location.hash = "#/home"; };
   document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { location.hash = "#/admin/" + b.dataset.tab; });
   ({ requests: bindReq, apps: bindApps, staff: bindStaffAdm, guides: bindGuideAdm, routes: bindRoutes, notices: bindNotices, board: bindBoardAdm })[tab || "requests"](arg);
@@ -6121,7 +6129,7 @@ function admApps() {
   const base = +nextCode().slice(2); let i = 0;
   return sorted.map(a => { const p = a.payload || {}, o = p.orig || {}, out = OUT_DEPTS.includes(p.dept); const code = a.status !== "pending" ? a.staff_code : out ? (p.codename || "") : "F-" + String(base + i++).padStart(2, "0");
     return `<div class="req" style="margin-bottom:12px" data-app="${h(a.id)}"><div class="row"><b class="mono">${h(a.ticket)}</b><span class="pill">${h(DEPT[p.dept] || p.dept || "")}</span>${out ? '<span class="pill y">외부인</span>' : ""}<span class="pill d">${h(p.rank === ATEAM ? "A팀 전근 · 표시 연구원" : p.rank || (out ? "직책 없음" : "연구원"))}</span>${st(a.status)}<span class="note">${fmtDate(a.created_at)}</span>${a.staff_code ? `<span class="pill y">발급 ${h(a.staff_code)}</span>` : ""}<span class="pill ${+p.gen === 1 ? "y" : ""}">${+p.gen === 1 ? 1 : 2}기</span>${a.updated_at && a.status === "pending" ? `<span class="pill y" title="${h(fmtDate(a.updated_at))}">신청자 수정 ${h(fmtDate(a.updated_at))}</span>` : ""}</div>
-      <h3>${h(o.name || "(이름 없음)")}</h3><p class="note pc-cur pc-on">신청자가 정한 접속 코드 ${codeCell(codeOf(a))}</p>${hrTable(o, p.stats, p.photo_url, true)}
+      <h3>${h(o.name || "(이름 없음)")}</h3><div class="pc-cur pc-on app-pc"><span class="note">신청자가 정한 접속 코드</span>${codeCell(codeOf(a))}${a.status === "pending" ? `<input class="i" data-apppass="${h(a.id)}" placeholder="새 코드 (4자 이상)" autocomplete="off"><button type="button" class="btn sm ghost" data-apppass-go="${h(a.id)}">코드 변경</button>` : ""}</div>${hrTable(o, p.stats, p.photo_url, true)}
       ${a.status === "pending" ? `<div class="grid2"><label class="f"><span>${out ? "발급 코드네임" : "발급 사번"}</span><input class="i" data-code value="${h(code)}"></label><label class="f"><span>${out ? "소속" : "부서"}</span><select class="i" data-dept>${(out ? OUT_DEPTS : DEPT_PICK).map(k => `<option value="${k}" ${k === p.dept ? "selected" : ""}>${DEPT[k]}</option>`).join("")}</select></label>
         <label class="f"><span>${out ? "직책" : "직급"}</span><select class="i" data-rank>${(out ? ["", ...OUT_POS] : RANKS).map(r => `<option value="${h(r)}" ${r === p.rank ? "selected" : ""}>${h(rankOpt(r)) || "없음"}</option>`).join("")}</select></label>
         <label class="f"><span>현실 기록 등급 (비공개)</span><select class="i" data-grade>${["A", "B", "C", "D"].map(g => `<option ${g === "B" ? "selected" : ""}>${g}</option>`).join("")}</select></label>
@@ -6131,6 +6139,8 @@ function admApps() {
 }
 function bindApps() {
   bindPcodes();
+  document.querySelectorAll("[data-apppass-go]").forEach(b => b.onclick = () => { const id = b.dataset.apppassGo, inp = document.querySelector(`[data-apppass="${id}"]`), v = inp.value.trim();
+    if (v.length < 4) { inp.focus(); inp.classList.add("bad"); return; } act(b, () => api.setAppPass(id, v)); });
   document.querySelectorAll("[data-aok],[data-ano]").forEach(b => b.onclick = () => {
     const box = b.closest("[data-app]"), id = box.dataset.app, a = S.adm.apps.find(x => x.id === id), note = box.querySelector("[data-note]").value.trim();
     if (b.hasAttribute("data-ano")) { if (!note && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = "메모 없이 반려"; return; } return act(b, () => api.rejectApplication(id, note)); }
