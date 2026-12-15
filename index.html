@@ -1112,6 +1112,28 @@ h3,.notice h3,.log li b,.req h3,.catch,.jf-title,.gd-h,.gd-item h4,.cb-rib b,.op
 .ag-eyes circle,.ag-p{fill:currentColor}
 .ag-c{fill:#0b0b0a;stroke:currentColor;stroke-width:2}
 
+/* 부서 로고 (NOVA · FORS · ECHO · MES) */
+.dlogo{display:block;width:100%;height:100%;color:var(--dc)}
+.dl-stabil{--dc:#8d76dc}.dl-field{--dc:#e2ac3f}.dl-entity{--dc:#d4383f}.dl-medical{--dc:#66bdb1}
+.sheet .dl-stabil{--dc:#5a4692}.sheet .dl-field{--dc:#d99a2b}.sheet .dl-entity{--dc:#b42f34}.sheet .dl-medical{--dc:#3fa596}
+.i3-dlogo{position:absolute;right:-14px;top:-34px;width:58px;height:58px;border-radius:50%;background:#0b0b0a;box-shadow:0 0 0 2px var(--dc),0 4px 10px #000;padding:4px;z-index:7;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.hang:hover .i3-dlogo,.hang:focus-visible .i3-dlogo{transform:scale(1.1) rotate(-6deg)}
+.pol-dlogo{position:absolute;left:-16px;top:-20px;width:74px;height:74px;border-radius:50%;background:#0b0b0a;box-shadow:0 0 0 3px var(--dc),0 5px 12px #000;padding:5px;z-index:5}
+.pol-wrap{position:relative;width:100%}
+.dossier.m-rust .pol-dlogo,.dossier.m-torn .pol-dlogo{left:34px;top:44px}
+.snapcard .idc3{margin-top:24px!important}
+@media(max-width:760px){.pol-wrap{max-width:260px}.dossier.m-rust .pol-dlogo{left:auto;top:auto;right:34px;bottom:64px}}
+.sh-dept{display:flex;align-items:center;gap:10px;flex:1;justify-content:center;min-width:0}
+.sh-dlogo{flex:none;width:84px;height:62px}
+.sh-dept b{display:block;font:900 20px "Tektur","KERIS Baeum",sans-serif;letter-spacing:.14em;color:#111}
+.sh-dept small{display:block;font:600 9.5px/1.3 "Tektur",sans-serif;letter-spacing:.05em;color:#555;max-width:200px}
+.kv-dl{display:inline-block;vertical-align:middle;width:34px;height:26px;margin:-4px 8px -4px 0}
+.kv-dcode{font:800 13px "Tektur",sans-serif;letter-spacing:.1em}
+.sheet{isolation:isolate}
+.sh-wm{position:absolute;right:5%;bottom:11%;width:min(48%,280px);aspect-ratio:1;opacity:.09;z-index:-1;pointer-events:none}
+.sheet-head{flex-wrap:wrap}
+@media(max-width:640px){.sh-dept{order:3;flex-basis:100%;justify-content:flex-start}}
+
 /* 외부인 구분선 + 폴라로이드 */
 .out-div{display:flex;align-items:center;gap:14px;margin:44px 0 22px}
 .out-div span{font:700 11px "Tektur",sans-serif;letter-spacing:.24em;color:#6fa8ff}
@@ -5179,7 +5201,7 @@ function fxLayers(s, big) {
   return o;
 }
 const barcode = code => { let x = fnv(code), out = ""; for (let i = 0; i < 34; i++) { x = Math.imul(x ^ (x >>> 13), 1274126177) >>> 0; out += `<i style="width:${1 + (x % 3)}px"></i>`; } return `<span class="barcode" aria-hidden="true">${out}</span>`; };
-const DEPT_EN = { field: "FIELD", stabil: "STABIL", entity: "ENTITY", medical: "MEDICAL", command: "COMMAND", argos: "EYES OF ARGOS", wanderer: "WANDERER" };
+const DEPT_EN = { field: "FORS", stabil: "NOVA", entity: "ECHO", medical: "MES", command: "COMMAND", argos: "EYES OF ARGOS", wanderer: "WANDERER" };
 function bloodSvg(seed) {
   let x = fnv("b" + seed); const r = () => (x = Math.imul(x ^ (x >>> 15), 2246822507) >>> 0) / 4294967296;
   const cx = 30 + r() * 140, cy = 40 + r() * 200; let d = "";
@@ -5201,6 +5223,23 @@ function marksHtml(s) {
   return out;
 }
 const markCls = s => (s.marks || []).map(k => "m-" + k).join(" ") + (s.dead ? " is-dead" : "");
+/* ---------- 부서 로고 (NOVA · FORS · ECHO · MES) ---------- */
+const DEPT_LOGO = { stabil: "NOVA", field: "FORS", entity: "ECHO", medical: "MES" };
+const DEPT_FULL = { stabil: "Network of Observation & Variance Analysis", field: "Field Operations & Resource Supply", entity: "Entity Containment & Hazard Operations", medical: "Medical Emergency Department" };
+const DEPT_MARK = {
+  stabil: { round: "214.4 -54.6 550.3 550.3", box: "243.5 49 493.5 309", d: "M375,124.5L542.5,256V152L583.5,160V234Q541,261 498.5,281L417,217V295L375,318ZM632,89C660,87.5 712,88 702.5,126.3C694.9,161.4 631.2,214 592,239.1C530.8,278.2 467,306.4 398.6,327C366.9,336.6 277.4,354.9 276.4,312.1C275.6,279.7 323.3,240.4 359.5,212V206C324.2,232.9 244.2,288.9 243.5,329.5C243,355.7 275.6,359.4 300.7,358C368.5,354.4 448.1,322 512,292L583.5,348V255C628.3,232.9 685.8,193.5 715.8,155.7C751.9,110 743.6,73 662.8,84.2ZM585,99.5C531.3,110.9 490.5,125.2 444,152L449.5,155C491.8,130.9 539,115.4 585,100.5ZM611.5,49L619.5,108.5L657,121L619.5,131L612,181L604,131L569,121L602,109Z" },
+  field: { round: "910.2 56 388.7 388.7", box: "936 58 338.5 307", d: "M1104,58L1274.5,342.5L1250,333L1123,249L1123,308L1057,308L1100.5,200.5L1173.5,247.5L1104,147L1003.5,305.5L936,342ZM1051,95C1019.9,103.2 988.8,123.8 971.9,145C933.3,193.5 937.1,235.5 943,266L954.5,263C945.9,231.4 946.9,196.4 979,155.8C993.2,137.8 1014.1,118.7 1044,107ZM1157,95C1188.1,103.2 1219.2,123.8 1236.1,145C1274.7,193.5 1270.9,235.5 1265,266L1253.5,263C1262.1,231.4 1261.1,196.4 1229,155.8C1214.8,137.8 1193.9,118.7 1164,107ZM1001,333C1027,353 1058,363 1090,365V356C1062,354 1034,344 1010,328ZM1207,333C1181,353 1150,363 1118,365V356C1146,354 1174,344 1198,328Z" },
+  entity: { round: "271 464.5 419 419", box: "273.5 518 415 339", d: "M482,518L495,657L520,678L495,699.5L489.5,815L482,857L474.5,815L469,699.5L444,678L469,657ZM273.5,674L426,674L447,693.5L321,693.5ZM688.5,674L541,674L518,693.5L639.5,693.5ZM457.5,568.7A126.5,126.5 0 0 0 360.1,656.5H377.5A110,110 0 0 1 457.5,585.6ZM505,568.7A126.5,126.5 0 0 1 602.4,656.5H585A110,110 0 0 0 505,585.6ZM505,817.3A126.5,126.5 0 0 0 606.6,710H589.9A110,110 0 0 1 505,800.4ZM457.5,817.3A126.5,126.5 0 0 1 355.9,710H372.6A110,110 0 0 0 457.5,800.4Z" },
+  medical: { round: "919 519.5 369 369", box: "918 545 372 314", d: "M1003,674L1070,674L1070,611L1139,611L1139,674L1205.5,674L1205.5,709.5L1148,709.5L1142,715L1132,690.5L1115,741L1101,647.5L1081,716L1070,700L1065,709.5L1003,709.5ZM1003,717.5L1067,717.5L1070,714L1082,733L1098,683L1113,771L1132,711.5L1140,728.5L1149,717.5L1205.5,717.5L1205.5,745L1139,745L1139,807.5L1070,807.5L1070,745L1003,745ZM918,704.5L1002,700.5L1002,709ZM1290,704.5L1207,700.5L1207,709ZM1069,551.6A154.5,154.5 0 0 0 950.1,691H965.7A139,139 0 0 1 1069,567.5ZM1139.5,551.6A154.5,154.5 0 0 1 1258.4,691H1242.8A139,139 0 0 0 1139.5,567.5ZM1139.5,852.4A154.5,154.5 0 0 0 1257.9,718H1242.3A139,139 0 0 1 1139.5,836.5ZM1069,852.4A154.5,154.5 0 0 1 950.6,718H966.2A139,139 0 0 0 1069,836.5Z" }
+};
+/* box=false: 원형 배지용(마크를 감싸는 원 기준) · box=true: 마크 크기에 딱 맞춤 */
+function deptLogoSvg(dept, box) {
+  const m = DEPT_MARK[dept]; if (!m) return "";
+  return `<svg class="dlogo" viewBox="${box ? m.box : m.round}" fill="currentColor" role="img" aria-label="${DEPT_LOGO[dept]}"><path d="${m.d}"/></svg>`;
+}
+const dlBadge = (s, cls) => DEPT_LOGO[s.dept] ? `<span class="${cls} dl-${s.dept}" title="${DEPT_LOGO[s.dept]} · ${h(DEPT[s.dept])}" aria-hidden="true">${deptLogoSvg(s.dept)}</span>` : "";
+const deptEmblem = s => DEPT_LOGO[s.dept] ? `<div class="sh-dept dl-${s.dept}"><span class="sh-dlogo">${deptLogoSvg(s.dept, true)}</span><div><b>${DEPT_LOGO[s.dept]}</b><small>${DEPT_FULL[s.dept]}</small></div></div>` : "";
+const deptCell = s => (DEPT_LOGO[s.dept] ? `<span class="kv-dl dl-${s.dept}">${deptLogoSvg(s.dept, true)}</span><b class="kv-dcode">${DEPT_LOGO[s.dept]}</b> · ` : "") + h(DEPT[s.dept] || "");
 function idCard(s) {
   const nm = s.fields && s.fields.name;
   return `<div class="idc3 ${markCls(s)}">${(s.marks || []).includes("fanfare") ? `<canvas class="ffx" aria-hidden="true"></canvas>` : ""}
@@ -5224,7 +5263,7 @@ function idCard(s) {
       <div class="i3-acc"><b>${h(s.code.replace(/^F-/, ""))}</b><small>${s.dead ? "DECEASED." : s.unreadable ? `판독 불가<br>${s.unreadable}항목` : "ASSIGNED.<br>F-TEAM."}</small><i></i></div>
       ${marksHtml(s)}
     </div>
-  </div>`;
+  ${dlBadge(s, "i3-dlogo")}</div>`;
 }
 const ARGOS_SVG = (() => { let e = ""; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, x = 50 + Math.cos(a) * 34, y = 50 + Math.sin(a) * 34; e += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><path d="M-7 0Q0 -6 7 0Q0 6 -7 0Z"/><circle r="2"/></g>`; }
   let l = ""; for (let i = 0; i < 8; i++) for (const d of [1, 3]) { const a = i * Math.PI / 4, b = ((i + d) % 8) * Math.PI / 4; l += `<line x1="${(50 + Math.cos(a) * 34).toFixed(1)}" y1="${(50 + Math.sin(a) * 34).toFixed(1)}" x2="${(50 + Math.cos(b) * 34).toFixed(1)}" y2="${(50 + Math.sin(b) * 34).toFixed(1)}"/>`; }
@@ -5333,14 +5372,14 @@ function pageStaffDetail(code, over) {
   return `<p class="dl-row"><a href="#/staff" class="back">← 인사 기록부</a>${myReqBtn(s)}${dlBar(s)}</p>
   <div class="dossier ${markCls(s)}"><div class="dfx" aria-hidden="true">${fxLayers(s, true)}</div>
     <div class="pol-col">
-      <div class="polaroid"><svg class="pclip" viewBox="0 0 30 80" aria-hidden="true"><path d="M10 78V12a8 8 0 0 1 16 0v52a6 6 0 0 1-12 0V20" fill="none" stroke="#bdbdb6" stroke-width="3"/></svg><div class="pol-ph">${photo(s)}${marksHtml(s)}</div><div class="pol-cap"><span class="mono">${h(s.code)}</span><span>${ink(f.name)}</span></div></div>
+      <div class="pol-wrap"><div class="polaroid"><svg class="pclip" viewBox="0 0 30 80" aria-hidden="true"><path d="M10 78V12a8 8 0 0 1 16 0v52a6 6 0 0 1-12 0V20" fill="none" stroke="#bdbdb6" stroke-width="3"/></svg><div class="pol-ph">${photo(s)}${marksHtml(s)}</div><div class="pol-cap"><span class="mono">${h(s.code)}</span><span>${ink(f.name)}</span></div></div>${dlBadge(s, "pol-dlogo")}</div>
       ${f.catch && f.catch.t ? `<p class="catch">${ink(f.catch)}</p>` : ""}
       ${f.quote && f.quote.t ? `<blockquote class="quote">${ink(f.quote)}</blockquote>` : ""}
     </div>
-    <article class="sheet">
-      <header class="sheet-head"><div class="sh-logo">${warnSvg}<div><b>인사 기록</b><small>FILE OF PERSONNEL</small></div></div><span class="sh-cls">기밀 문서<br><small class="mono">SILT-HR-${h(s.code)}</small></span></header>
+    <article class="sheet">${DEPT_LOGO[s.dept] ? `<span class="sh-wm dl-${s.dept}" aria-hidden="true">${deptLogoSvg(s.dept, true)}</span>` : ""}
+      <header class="sheet-head"><div class="sh-logo">${warnSvg}<div><b>인사 기록</b><small>FILE OF PERSONNEL</small></div></div>${deptEmblem(s)}<span class="sh-cls">기밀 문서<br><small class="mono">SILT-HR-${h(s.code)}</small></span></header>
       <div class="info-bar">INFORMATION :: 기본 정보</div>
-      <table class="kv"><tbody>${tr("name")}${tr("gender")}${tr("birth")}${tr("age")}<tr><th>사번</th><td class="mono">${h(s.code)}</td></tr><tr><th>부서</th><td>${h(DEPT[s.dept] || "")}</td></tr><tr><th>직급</th><td>${h(s.rank)}</td></tr><tr><th>기수</th><td>${genOf(s)}기</td></tr></tbody></table>
+      <table class="kv"><tbody>${tr("name")}${tr("gender")}${tr("birth")}${tr("age")}<tr><th>사번</th><td class="mono">${h(s.code)}</td></tr><tr><th>부서</th><td>${deptCell(s)}</td></tr><tr><th>직급</th><td>${h(s.rank)}</td></tr><tr><th>기수</th><td>${genOf(s)}기</td></tr></tbody></table>
       <div class="info-bar">INFORMATION :: 신체 · 성격</div>
       <table class="kv"><tbody>${tr("look")}${tr("hw")}${tr("persona")}${f.persona_note && f.persona_note.t ? tr("persona_note") : ""}${tr("traits")}${tr("items")}</tbody></table>
       <div class="info-bar">INFORMATION :: 능력치 <span class="ib-r mono">TOTAL ${tot}${tot > statCap(s.rank) ? "" : " / " + statCap(s.rank)}</span></div>
