@@ -4518,8 +4518,8 @@ const app = document.getElementById("app");
 const h = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 const DEPT = { field: "현장 자료 및 물자 수집", stabil: "레벨 안정화 및 변칙성 분석", entity: "엔티티 대응", medical: "의료 서비스", command: "지휘" };
-DEPT.argos = "아르고스의 눈"; DEPT.wanderer = "방랑자";
-const RIGHTS = { field: ["level"], stabil: ["level"], entity: ["entity"], command: ["level", "entity"], medical: [], argos: [], wanderer: [] };
+DEPT.none = "NONE"; DEPT.argos = "아르고스의 눈"; DEPT.wanderer = "방랑자";
+const RIGHTS = { field: ["level"], stabil: ["level"], entity: ["entity"], command: ["level", "entity"], medical: [], none: [], argos: [], wanderer: [] };
 const KIND = { level: "레벨 지침서", entity: "엔티티 대응서", profile: "인사 기록" };
 const FIELDS = [["catch", "캐치프레이즈"], ["quote", "한 마디"], ["name", "성명"], ["gender", "성별"], ["birth", "생년월일"], ["age", "나이"], ["look", "외관"], ["hw", "키 · 몸무게"], ["persona", "성격"], ["persona_note", "성격 부가 설명"], ["traits", "특징"], ["items", "소지품"], ["rel", "주변 관계"]];
 const SMUDGE = ["rel", "items", "traits", "persona_note", "hw", "look", "age", "birth", "gender", "persona", "quote", "catch", "name"];
@@ -4537,7 +4537,9 @@ const statCap = rank => rank === HUNTER ? STAT_HUNTER : STAT_TOTAL + (rank === "
 const RANKS = ["연구원", "팀장", ATEAM];
 const rankOpt = r => r === ATEAM ? "A팀 전근 (공개 표시는 연구원)" : r;
 const pickKeep = (list, cur) => cur != null && cur !== "" && !list.includes(cur) ? [cur, ...list] : list;
-const DEPT_PICK = ["field", "stabil", "entity", "medical"];
+const DEPT_PICK = ["field", "stabil", "entity", "medical", "none"];
+/* NONE = 부서 없음: 사원증·프로필에는 직급만 보이고 로고가 붙지 않는다 */
+const deptRank = (d, rank) => d === "none" ? String(rank || "연구원") : `${DEPT[d]} · ${rank}`;
 const REL_TYPES = ["가족", "친구", "연인"];
 const MARKS = [["blood", "혈흔"], ["torn", "찢김"], ["damage", "훼손"], ["crack", "깨짐"], ["hole", "구멍"], ["goo", "오염"], ["rust", "부식"], ["melt", "녹아내림"], ["warp", "울렁임"], ["noise", "노이즈"], ["glitch", "글리치"], ["holo", "몽환"], ["fanfare", "팡파레"], ["curtain", "커튼"], ["missing", "실종 도장"]];
 const OUT_DEPTS = ["argos", "wanderer"], OUT_POS = ["감시의 파수꾼", "죄악 사냥꾼"];
@@ -4549,7 +4551,7 @@ const TPL = {
   level: [["code", "문서 번호"], ["doctitle", "규정명"], ["summary", "개요", "text", 1], ["environment", "환경"], ["hazards", "위험 요소"], ["protocol", "생존 지침", "list"], ["entities", "출현 엔티티"], ["resources", "자원"], ["entrances", "진입 경로"], ["exits", "이탈 경로"], ["remarks", "비고", "text", 1], ["tags", "난이도 키워드 (쉼표로 구분)"], ["image", "사진 주소 (https://…)"], ["image_cap", "사진 설명"]],
   entity: [["code", "문서 번호"], ["doctitle", "규정명"], ["habitat", "출현 레벨"], ["appearance", "외형"], ["behavior", "행동"], ["protocol", "대응 지침", "list"], ["weakness", "유효 수단"], ["remarks", "비고", "text", 1], ["tags", "위험도 키워드 (쉼표로 구분)"], ["image", "사진 주소 (https://…)"], ["image_cap", "사진 설명"]]
 };
-const ERR = { BAD_HOOK: "디스코드 웹후크 주소가 아닙니다.", GONE: "사망 · 실종 처리된 대원은 게시판을 이용할 수 없습니다.", TOO_FAST: "조금 뒤에 다시 올려 주세요. (글 30초, 댓글 5초 간격)", EMPTY: "내용을 적어 주세요.", NOT_MINE: "본인이 쓴 것만 지울 수 있습니다.", NOT_FOUND: "글을 찾을 수 없습니다. 지워졌거나 숨겨진 글입니다.", AUTH: "사번 또는 접속 코드가 맞지 않습니다.", LOCKED: "실패가 반복되어 5분간 접속이 잠겼습니다.", NO_RIGHT: "이 종류의 지침서를 요청할 권한이 없습니다.", NO_GUIDE: "대상 문서를 찾을 수 없습니다.", TOO_MANY: "심사 대기 중인 요청이 너무 많습니다. 결과를 기다려 주세요.", TOO_LONG: "내용이 너무 깁니다.", NOT_PENDING: "이미 처리된 요청입니다.", APP_DONE: "이미 심사가 끝난 신청서라 고칠 수 없습니다.", NOT_ADMIN: "관리자 권한이 없습니다.", SHORT_PASS: "접속 코드는 4자 이상이어야 합니다.", NO_NAME: "성명은 반드시 적어야 합니다." };
+const ERR = { staff_dept_check: "서버에 update_v22_dept_none.sql을 먼저 실행해야 부서를 NONE으로 저장할 수 있습니다.", BAD_HOOK: "디스코드 웹후크 주소가 아닙니다.", GONE: "사망 · 실종 처리된 대원은 게시판을 이용할 수 없습니다.", TOO_FAST: "조금 뒤에 다시 올려 주세요. (글 30초, 댓글 5초 간격)", EMPTY: "내용을 적어 주세요.", NOT_MINE: "본인이 쓴 것만 지울 수 있습니다.", NOT_FOUND: "글을 찾을 수 없습니다. 지워졌거나 숨겨진 글입니다.", AUTH: "사번 또는 접속 코드가 맞지 않습니다.", LOCKED: "실패가 반복되어 5분간 접속이 잠겼습니다.", NO_RIGHT: "이 종류의 지침서를 요청할 권한이 없습니다.", NO_GUIDE: "대상 문서를 찾을 수 없습니다.", TOO_MANY: "심사 대기 중인 요청이 너무 많습니다. 결과를 기다려 주세요.", TOO_LONG: "내용이 너무 깁니다.", NOT_PENDING: "이미 처리된 요청입니다.", APP_DONE: "이미 심사가 끝난 신청서라 고칠 수 없습니다.", NOT_ADMIN: "관리자 권한이 없습니다.", SHORT_PASS: "접속 코드는 4자 이상이어야 합니다.", NO_NAME: "성명은 반드시 적어야 합니다." };
 const errMsg = e => { const m = String(e && e.message || e); for (const k in ERR) if (m.includes(k)) return ERR[k]; return "처리하지 못했습니다: " + m; };
 
 /* ---------- 번짐 ---------- */
@@ -5201,7 +5203,7 @@ function fxLayers(s, big) {
   return o;
 }
 const barcode = code => { let x = fnv(code), out = ""; for (let i = 0; i < 34; i++) { x = Math.imul(x ^ (x >>> 13), 1274126177) >>> 0; out += `<i style="width:${1 + (x % 3)}px"></i>`; } return `<span class="barcode" aria-hidden="true">${out}</span>`; };
-const DEPT_EN = { field: "FORS", stabil: "NOVA", entity: "ECHO", medical: "MES", command: "COMMAND", argos: "EYES OF ARGOS", wanderer: "WANDERER" };
+const DEPT_EN = { field: "FORS", stabil: "NOVA", entity: "ECHO", medical: "MES", command: "COMMAND", none: "NONE", argos: "EYES OF ARGOS", wanderer: "WANDERER" };
 function bloodSvg(seed) {
   let x = fnv("b" + seed); const r = () => (x = Math.imul(x ^ (x >>> 15), 2246822507) >>> 0) / 4294967296;
   const cx = 30 + r() * 140, cy = 40 + r() * 200; let d = "";
@@ -5228,8 +5230,8 @@ const DEPT_LOGO = { stabil: "NOVA", field: "FORS", entity: "ECHO", medical: "MES
 const DEPT_FULL = { stabil: "Network of Observation & Variance Analysis", field: "Field Operations & Resource Supply", entity: "Entity Containment & Hazard Operations", medical: "Medical Emergency Department" };
 const DEPT_MARK = {
   stabil: { round: "214.4 -54.6 550.3 550.3", box: "243.5 49 493.5 309", d: "M375,124.5L542.5,256V152L583.5,160V234Q541,261 498.5,281L417,217V295L375,318ZM632,89C660,87.5 712,88 702.5,126.3C694.9,161.4 631.2,214 592,239.1C530.8,278.2 467,306.4 398.6,327C366.9,336.6 277.4,354.9 276.4,312.1C275.6,279.7 323.3,240.4 359.5,212V206C324.2,232.9 244.2,288.9 243.5,329.5C243,355.7 275.6,359.4 300.7,358C368.5,354.4 448.1,322 512,292L583.5,348V255C628.3,232.9 685.8,193.5 715.8,155.7C751.9,110 743.6,73 662.8,84.2ZM585,99.5C531.3,110.9 490.5,125.2 444,152L449.5,155C491.8,130.9 539,115.4 585,100.5ZM611.5,49L619.5,108.5L657,121L619.5,131L612,181L604,131L569,121L602,109Z" },
-  field: { round: "910.2 56 388.7 388.7", box: "936 58 338.5 307", d: "M1104,58L1274.5,342.5L1250,333L1123,249L1123,308L1057,308L1100.5,200.5L1173.5,247.5L1104,147L1003.5,305.5L936,342ZM1051,95C1019.9,103.2 988.8,123.8 971.9,145C933.3,193.5 937.1,235.5 943,266L954.5,263C945.9,231.4 946.9,196.4 979,155.8C993.2,137.8 1014.1,118.7 1044,107ZM1157,95C1188.1,103.2 1219.2,123.8 1236.1,145C1274.7,193.5 1270.9,235.5 1265,266L1253.5,263C1262.1,231.4 1261.1,196.4 1229,155.8C1214.8,137.8 1193.9,118.7 1164,107ZM1001,333C1027,353 1058,363 1090,365V356C1062,354 1034,344 1010,328ZM1207,333C1181,353 1150,363 1118,365V356C1146,354 1174,344 1198,328Z" },
-  entity: { round: "271 464.5 419 419", box: "273.5 518 415 339", d: "M482,518L495,657L520,678L495,699.5L489.5,815L482,857L474.5,815L469,699.5L444,678L469,657ZM273.5,674L426,674L447,693.5L321,693.5ZM688.5,674L541,674L518,693.5L639.5,693.5ZM457.5,568.7A126.5,126.5 0 0 0 360.1,656.5H377.5A110,110 0 0 1 457.5,585.6ZM505,568.7A126.5,126.5 0 0 1 602.4,656.5H585A110,110 0 0 0 505,585.6ZM505,817.3A126.5,126.5 0 0 0 606.6,710H589.9A110,110 0 0 1 505,800.4ZM457.5,817.3A126.5,126.5 0 0 1 355.9,710H372.6A110,110 0 0 0 457.5,800.4Z" },
+  field: { round: "898.5 22.5 411 411", box: "936 58 338.5 307", d: "M1104,58L1274.5,342.5L1250,333L1123,249L1123,308L1057,308L1100.5,200.5L1173.5,247.5L1104,147L1003.5,305.5L936,342ZM1051,95C1019.9,103.2 988.8,123.8 971.9,145C933.3,193.5 937.1,235.5 943,266L954.5,263C945.9,231.4 946.9,196.4 979,155.8C993.2,137.8 1014.1,118.7 1044,107ZM1157,95C1188.1,103.2 1219.2,123.8 1236.1,145C1274.7,193.5 1270.9,235.5 1265,266L1253.5,263C1262.1,231.4 1261.1,196.4 1229,155.8C1214.8,137.8 1193.9,118.7 1164,107ZM1001,333C1027,353 1058,363 1090,365V356C1062,354 1034,344 1010,328ZM1207,333C1181,353 1150,363 1118,365V356C1146,354 1174,344 1198,328Z" },
+  entity: { round: "269.5 476.5 423 423", box: "273.5 518 415 339", d: "M482,518L495,657L520,678L495,699.5L489.5,815L482,857L474.5,815L469,699.5L444,678L469,657ZM273.5,674L426,674L447,693.5L321,693.5ZM688.5,674L541,674L518,693.5L639.5,693.5ZM457.5,568.7A126.5,126.5 0 0 0 360.1,656.5H377.5A110,110 0 0 1 457.5,585.6ZM505,568.7A126.5,126.5 0 0 1 602.4,656.5H585A110,110 0 0 0 505,585.6ZM505,817.3A126.5,126.5 0 0 0 606.6,710H589.9A110,110 0 0 1 505,800.4ZM457.5,817.3A126.5,126.5 0 0 1 355.9,710H372.6A110,110 0 0 0 457.5,800.4Z" },
   medical: { round: "919 519.5 369 369", box: "918 545 372 314", d: "M1003,674L1070,674L1070,611L1139,611L1139,674L1205.5,674L1205.5,709.5L1148,709.5L1142,715L1132,690.5L1115,741L1101,647.5L1081,716L1070,700L1065,709.5L1003,709.5ZM1003,717.5L1067,717.5L1070,714L1082,733L1098,683L1113,771L1132,711.5L1140,728.5L1149,717.5L1205.5,717.5L1205.5,745L1139,745L1139,807.5L1070,807.5L1070,745L1003,745ZM918,704.5L1002,700.5L1002,709ZM1290,704.5L1207,700.5L1207,709ZM1069,551.6A154.5,154.5 0 0 0 950.1,691H965.7A139,139 0 0 1 1069,567.5ZM1139.5,551.6A154.5,154.5 0 0 1 1258.4,691H1242.8A139,139 0 0 0 1139.5,567.5ZM1139.5,852.4A154.5,154.5 0 0 0 1257.9,718H1242.3A139,139 0 0 1 1139.5,836.5ZM1069,852.4A154.5,154.5 0 0 1 950.6,718H966.2A139,139 0 0 0 1069,836.5Z" }
 };
 /* box=false: 원형 배지용(마크를 감싸는 원 기준) · box=true: 마크 크기에 딱 맞춤 */
@@ -5239,7 +5241,7 @@ function deptLogoSvg(dept, box) {
 }
 const dlBadge = (s, cls) => DEPT_LOGO[s.dept] ? `<span class="${cls} dl-${s.dept}" title="${DEPT_LOGO[s.dept]} · ${h(DEPT[s.dept])}" aria-hidden="true">${deptLogoSvg(s.dept)}</span>` : "";
 const deptEmblem = s => DEPT_LOGO[s.dept] ? `<div class="sh-dept dl-${s.dept}"><span class="sh-dlogo">${deptLogoSvg(s.dept, true)}</span><div><b>${DEPT_LOGO[s.dept]}</b><small>${DEPT_FULL[s.dept]}</small></div></div>` : "";
-const deptCell = s => (DEPT_LOGO[s.dept] ? `<span class="kv-dl dl-${s.dept}">${deptLogoSvg(s.dept, true)}</span><b class="kv-dcode">${DEPT_LOGO[s.dept]}</b> · ` : "") + h(DEPT[s.dept] || "");
+const deptCell = s => s.dept === "none" ? "<span class='dimtx'>─</span>" : (DEPT_LOGO[s.dept] ? `<span class="kv-dl dl-${s.dept}">${deptLogoSvg(s.dept, true)}</span><b class="kv-dcode">${DEPT_LOGO[s.dept]}</b> · ` : "") + h(DEPT[s.dept] || "");
 function idCard(s) {
   const nm = s.fields && s.fields.name;
   return `<div class="idc3 ${markCls(s)}">${(s.marks || []).includes("fanfare") ? `<canvas class="ffx" aria-hidden="true"></canvas>` : ""}
@@ -5255,9 +5257,9 @@ function idCard(s) {
         <span class="i3-side">STAFF</span>
       </div>
       <div class="i3-bot">
-        <div class="i3-pills"><span class="pill-k">${h(s.code)}</span><span>${DEPT_EN[s.dept] || ""}</span><span>/</span><span>${h(s.rank)}</span></div>
+        <div class="i3-pills"><span class="pill-k">${h(s.code)}</span>${s.dept === "none" ? "" : `<span>${DEPT_EN[s.dept] || ""}</span><span>/</span>`}<span>${h(s.rank)}</span></div>
         <div class="i3-name">${ink(nm)}</div>
-        <div class="i3-dept">${h(DEPT[s.dept] || "")}</div>
+        <div class="i3-dept">${s.dept === "none" ? "" : h(DEPT[s.dept] || "")}</div>
         <div class="i3-meta"><span>ID CARD</span><span class="mono">${h(s.code)} / ${s.unreadable ? "▒▒▒" : "OK"}</span></div>
       </div>
       <div class="i3-acc"><b>${h(s.code.replace(/^F-/, ""))}</b><small>${s.dead ? "DECEASED." : s.unreadable ? `판독 불가<br>${s.unreadable}항목` : "ASSIGNED.<br>F-TEAM."}</small><i></i></div>
@@ -5957,7 +5959,7 @@ function pageRequest(target) {
   <div class="req-grid">
     <aside class="op">
       <section class="hf"><span class="hf-tag">OPERATOR</span>
-        <div class="op-code">${h(r.code)}</div><div class="op-name">${h(r.name || "")}</div><div class="note">${h(DEPT[r.dept])} · ${h(r.rank)}</div>
+        <div class="op-code">${h(r.code)}</div><div class="op-name">${h(r.name || "")}</div><div class="note">${h(deptRank(r.dept, r.rank))}</div>
         <div class="ptiles">${priv.map(([c, n, on]) => `<div class="pt ${on ? "on" : ""}"><small>MODE</small><b>${c}</b><span>${n}</span></div>`).join("")}</div></section>
       <section class="hf"><span class="hf-tag">TRANSFER STATS</span>
         <div class="stats"><div><small>PENDING</small><b id="stP">0</b></div><div><small>APPROVED</small><b id="stA">0</b></div><div><small>REJECTED</small><b id="stR">0</b></div></div>
@@ -6000,7 +6002,7 @@ function bindRequest(target) {
           { text: "  Querying personnel ledger ......... FOUND" }, { text: "  Verifying access code ............. OK" },
           { text: `  Department ........................ ${DEPT_EN[S.runner.dept]}` },
           { text: `  Privilege ......................... ${S.runner.rights.length ? S.runner.rights.map(k => k.toUpperCase()).join(" + ") : "READ ONLY"}` },
-          { text: "  Ledger integrity .................. 0.9▒▒ (unstable)", cls: "warn" }, "", { bar: "  Mounting session" }], { sub: `${S.runner.code} · ${DEPT[S.runner.dept]}` });
+          { text: "  Ledger integrity .................. 0.9▒▒ (unstable)", cls: "warn" }, "", { bar: "  Mounting session" }], { sub: `${S.runner.code} · ${S.runner.dept === "none" ? S.runner.rank : DEPT[S.runner.dept]}` });
         render(); }
       catch (x) { err.textContent = errMsg(x); err.hidden = false; lf.classList.remove("shake"); void lf.offsetWidth; lf.classList.add("shake"); } };
     return;
