@@ -4501,9 +4501,11 @@ const eroLabel = e => { const st = eroStage(e); return st ? st + "단계" + (st 
 const STATS = [["str", "근력"], ["con", "건강"], ["siz", "크기"], ["dex", "민첩"], ["int", "지능"], ["pow", "정신력"], ["luck", "행운"], ["spot", "관찰력"], ["listen", "듣기"], ["intu", "직감"], ["stealth", "은밀행동"], ["research", "자료조사"]];
 const STAT_TOTAL = 730, STAT_MAX = 100, STAT_MIN = 10, STAT_SOFT = 90;
 const ATEAM = "A팀 전근";
-const statCap = rank => STAT_TOTAL + (rank === "팀장" || rank === ATEAM ? 20 : 0);
+const HUNTER = "죄악 사냥꾼", STAT_HUNTER = 750;
+const statCap = rank => rank === HUNTER ? STAT_HUNTER : STAT_TOTAL + (rank === "팀장" || rank === ATEAM ? 20 : 0);
 const RANKS = ["연구원", "팀장", ATEAM];
 const rankOpt = r => r === ATEAM ? "A팀 전근 (공개 표시는 연구원)" : r;
+const pickKeep = (list, cur) => cur != null && cur !== "" && !list.includes(cur) ? [cur, ...list] : list;
 const DEPT_PICK = ["field", "stabil", "entity", "medical"];
 const REL_TYPES = ["가족", "친구", "연인"];
 const MARKS = [["blood", "혈흔"], ["torn", "찢김"], ["damage", "훼손"], ["crack", "깨짐"], ["hole", "구멍"], ["goo", "오염"], ["rust", "부식"], ["melt", "녹아내림"], ["warp", "울렁임"], ["noise", "노이즈"], ["glitch", "글리치"], ["holo", "몽환"], ["fanfare", "팡파레"], ["curtain", "커튼"], ["missing", "실종 도장"]];
@@ -5701,8 +5703,8 @@ function hrForm(P, v = {}, mode = "apply", extra = {}) {
         ${hrRow("생년월일", `<div class="hr-inline"><input class="i" id="${P}birth" value="${unkB ? "" : val("birth")}" placeholder="${ph || "0000-00-00"}" inputmode="numeric" ${unkB ? "disabled" : ""}><label class="ck"><input type="checkbox" id="${P}bunk" ${unkB ? "checked" : ""}> 불명</label><span class="hr-age mono" id="${P}agev"></span></div>`)}
         ${hrRow("나이", `<div class="hr-inline"><input class="i" id="${P}age" value="${v.age && v.age !== "불명" ? val("age") : ""}" placeholder="숫자" inputmode="numeric" ${v.age === "불명" ? "disabled" : ""}><label class="ck"><input type="checkbox" id="${P}aunk" ${v.age === "불명" ? "checked" : ""}> 불명</label></div>`, `hr-agerow" id="${P}agerow" ${unkB ? "" : "hidden"} data-x="`)}
         ${extra.codename ? hrRow("코드네임" + req, `<input class="i" id="${P}codename" value="${h(extra.cname || "")}" placeholder="영문·숫자·한글 (예: V)" maxlength="16">`) : ""}
-        ${edit ? "" : hrRow((extra.out ? "소속" : "부서") + req, `<select class="i" id="${P}dept">${(extra.out ? OUT_DEPTS : mode === "admin" ? [...DEPT_PICK, ...OUT_DEPTS] : DEPT_PICK).map(k => `<option value="${k}" ${k === (extra.dept || (extra.out ? "argos" : "field")) ? "selected" : ""}>${DEPT[k]}</option>`).join("")}</select>`)}
-        ${edit ? "" : hrRow(extra.out ? "직책" : "직급" + req, `<select class="i" id="${P}rank">${(extra.out ? ["", ...OUT_POS] : mode === "admin" ? [...RANKS, ...OUT_POS, ""] : RANKS).map(r => `<option value="${h(r)}" ${r === (extra.rank ?? (extra.out ? OUT_POS[0] : "연구원")) ? "selected" : ""}>${h(rankOpt(r)) || "없음"}</option>`).join("")}</select>`, `" id="${P}rankrow" data-x="`)}
+        ${hrRow((extra.out ? "소속" : "부서") + req, `<select class="i" id="${P}dept">${pickKeep(extra.out ? OUT_DEPTS : mode === "admin" ? [...DEPT_PICK, ...OUT_DEPTS] : DEPT_PICK, edit ? extra.dept : null).map(k => `<option value="${k}" ${k === (extra.dept || (extra.out ? "argos" : "field")) ? "selected" : ""}>${DEPT[k]}</option>`).join("")}</select>`)}
+        ${hrRow(extra.out ? "직책" : "직급" + req, `<select class="i" id="${P}rank">${pickKeep(extra.out ? ["", ...OUT_POS] : mode === "admin" ? [...RANKS, ...OUT_POS, ""] : RANKS, edit ? extra.rank : null).map(r => `<option value="${h(r)}" ${r === (extra.rank ?? (extra.out ? OUT_POS[0] : "연구원")) ? "selected" : ""}>${h(rankOpt(r)) || "없음"}</option>`).join("")}</select>`, `" id="${P}rankrow" data-x="`)}
         ${edit ? "" : hrRow("기수", `<select class="i" id="${P}gen">${GEN_OPTS.map(([k, l]) => `<option value="${k}" ${k === (+extra.gen === 1 ? 1 : 2) ? "selected" : ""}>${l}</option>`).join("")}</select>`)}
       </div>
     </div>
@@ -5718,7 +5720,7 @@ function hrForm(P, v = {}, mode = "apply", extra = {}) {
   </div>
   <div class="hr-sec" data-rank="${h(extra.rank || "연구원")}" id="${P}stsec"><div class="hr-sh"><span>03</span>능력치 <em class="mono" id="${P}stot">0 / ${statCap(extra.rank)}</em></div>
     <div class="st-grid">${STATS.map(([k, l]) => `<label class="st-in"><span>${l}</span><input class="i mono" type="number" min="${STAT_MIN}" max="${STAT_MAX}" id="${P}st_${k}" value="${stats[k] ?? ""}" placeholder="${edit ? "-" : STAT_MIN}"></label>`).join("")}</div>
-    <div class="st-bar"><i id="${P}sbar"></i></div><p class="note" style="margin:6px 0 0">항목당 ${STAT_MIN}~${STAT_SOFT} 권장 (${STAT_SOFT} 초과도 ${STAT_MAX}까지 가능), 총합 ${STAT_TOTAL} 이하 · 팀장은 ${STAT_TOTAL + 20}${edit ? ". 바꿀 항목만 적으세요." : ""}</p>
+    <div class="st-bar"><i id="${P}sbar"></i></div><p class="note" style="margin:6px 0 0">항목당 ${STAT_MIN}~${STAT_SOFT} 권장 (${STAT_SOFT} 초과도 ${STAT_MAX}까지 가능), 총합 ${STAT_TOTAL} 이하 · 팀장은 ${STAT_TOTAL + 20} · 죄악 사냥꾼은 ${STAT_HUNTER}${edit ? ". 바꿀 항목만 적으세요." : ""}</p>
   </div>
   <div class="hr-sec"><div class="hr-sh"><span>04</span>주변 관계 <small>(선택)</small></div>
     <div id="${P}rels">${rels}</div><button type="button" class="btn sm ghost" id="${P}reladd">+ 관계 추가</button>
@@ -5966,7 +5968,7 @@ function bindRequest(target) {
     const kind = $("rkind").value, act = $("ract").value;
     const prof = kind === "profile";
     $("ractWrap").hidden = prof; $("fsHead").hidden = prof;
-    if (prof) { $("rtgWrap").hidden = true; $("rbody").innerHTML = hrForm("p_", {}, "edit", { self: S.runner.code, rank: (S.staff.find(x => x.code === S.runner.code) || {}).rank }); bindHrForm("p_", ""); return; }
+    if (prof) { $("rtgWrap").hidden = true; const me0 = S.staff.find(x => x.code === S.runner.code) || {}; $("rbody").innerHTML = hrForm("p_", {}, "edit", { self: S.runner.code, out: isOut(me0), dept: me0.dept, rank: me0.rank }); bindHrForm("p_", ""); return; }
     $("rtgWrap").hidden = act !== "update";
     const list = pub(kind);
     if (!keep) $("rtg").innerHTML = list.map(g => `<option value="${h(g.id)}">${h(g.num + " " + g.title)}</option>`).join("");
@@ -5988,9 +5990,12 @@ function bindRequest(target) {
     if (kind === "profile") {
       const failP = t => { m.textContent = t; m.className = "msg err"; m.hidden = false; };
       const pr = readHr("p_", "edit"); if (pr.err.length) return failP(pr.err[0]);
+      const me = S.staff.find(x => x.code === S.runner.code) || {};
       const pf = { orig: pr.orig }; if (pr.stats) pf.stats = pr.stats; if (pr.photo_url) pf.photo_url = pr.photo_url;
-      if (!Object.keys(pr.orig).length && !pr.stats && !pr.photo_url) return failP("바꿀 항목을 하나 이상 적어 주세요.");
-      if (pr.stats) { const me = S.staff.find(x => x.code === S.runner.code); const capR = statCap(me && me.rank) + (me && me.rank === "연구원" ? 20 : 0); if (statSum(Object.assign({}, me && me.stats || {}, pr.stats)) > capR) return failP(`바꾼 뒤 능력치 총합이 ${capR}을 넘습니다.`); }
+      if (pr.dept != null && pr.dept !== me.dept) pf.dept = pr.dept;
+      if (pr.rank != null && pr.rank !== (me.rank || "")) pf.rank = pr.rank;
+      if (!Object.keys(pr.orig).length && !pr.stats && !pr.photo_url && !("dept" in pf) && !("rank" in pf)) return failP("바꿀 항목을 하나 이상 적어 주세요.");
+      if (pr.stats || "rank" in pf) { const nr = "rank" in pf ? pf.rank : me.rank, capR = statCap(nr) + (nr === "연구원" ? 20 : 0); if (statSum(Object.assign({}, me.stats || {}, pr.stats || {})) > capR) return failP(`바꾼 뒤 능력치 총합이 ${capR}을 넘습니다.`); }
       const reasonP = $("rreason").value.trim(); if (!reasonP) return;
       const btnP = f.querySelector("button[type=submit]"); btnP.disabled = true;
       try { await Promise.all([api.submit(S.cred, "profile", "update", null, pf, reasonP), transfer()]); $("xov").hidden = true; m.textContent = "전송 완료. 관리자 심사 후 인사 기록에 반영됩니다."; m.className = "msg"; m.hidden = false; f.reset(); sync(false); step(0); loadMine(); }
@@ -6093,7 +6098,10 @@ function diffRows(r) {
     for (const [k, lab] of FIELDS) if (a[k] !== b[k]) rows.push([k, lab, a[k], b[k], "ro"]);
     const po = p.orig || {}; for (const [k, lab] of [["pub", "퍼블"], ["realname", "실명"], ["secret", "비밀 설정"]]) if (k in po && po[k] !== (o[k] || "")) rows.push([k, lab + " (비공개)", o[k] || "", po[k], "ro"]);
     if (p.stats) for (const [k, lab] of STATS) if (k in p.stats && +p.stats[k] !== +((st0.stats || {})[k] || 0)) rows.push([k, "능력치 · " + lab, String((st0.stats || {})[k] ?? 0), String(p.stats[k]), "ro"]);
-    if (p.stats) { const t0 = statSum(st0.stats || {}), t1 = statSum(Object.assign({}, st0.stats || {}, p.stats)), cp = statCap(realRank(st0)); rows.push(["_tot", "능력치 총합", `${t0} / ${cp}`, `${t1} / ${cp}${t1 > cp ? " · 한도 초과" : ""}`, "ro"]); }
+    if (p.stats || "rank" in p) { const t0 = statSum(st0.stats || {}), t1 = statSum(Object.assign({}, st0.stats || {}, p.stats || {})), cp0 = statCap(realRank(st0)), cp = statCap("rank" in p ? p.rank : realRank(st0)); rows.push(["_tot", "능력치 총합", `${t0} / ${cp0}`, `${t1} / ${cp}${t1 > cp ? " · 한도 초과" : ""}`, "ro"]); }
+    { const out0 = isOut(st0), rk0 = realRank(st0);
+      if ("dept" in p && p.dept !== st0.dept) rows.push(["dept", out0 ? "소속" : "부서", DEPT[st0.dept] || st0.dept || "", DEPT[p.dept] || p.dept || "", "ro"]);
+      if ("rank" in p && p.rank !== rk0) rows.push(["rank", out0 ? "직책" : "직급", rankOpt(rk0 || "") || "없음", rankOpt(p.rank || "") || "없음", "ro"]); }
     if (p.photo_url) rows.push(["photo_url", "증명사진", st0.photo_url || "", p.photo_url, "photo"]);
     return rows; }
   const labels = { num: "번호", title: "국문 명칭", subtitle: "원제", class: "등급" };
@@ -6127,6 +6135,10 @@ function bindReq() {
       const st0 = S.staff.find(x => x.id === r.staff_id); if (!st0) return alertBox("대원 기록을 찾을 수 없습니다.");
       const sec = secOf(st0.id), orig = Object.assign({}, sec.original, r.payload.orig || {}), s2 = Object.assign({}, st0);
       if (r.payload.stats) s2.stats = Object.assign({}, st0.stats || {}, r.payload.stats); if (okPhoto(r.payload.photo_url)) s2.photo_url = r.payload.photo_url;
+      { const pd = r.payload.dept, pk = r.payload.rank, out1 = isOut(st0);
+        if (pd != null && (out1 ? OUT_DEPTS : DEPT_PICK).includes(pd)) s2.dept = pd;
+        if (pk != null && (out1 ? ["", ...OUT_POS] : RANKS).includes(pk)) { s2.rank = pk; s2._explicit = true; }
+        if (s2.dept === "wanderer") s2.rank = ""; }
       return act(b, async () => { await saveStaffRow(s2, Object.assign({}, sec, { original: orig })); await api.decide(id, true, note, null); });
     }
     act(b, () => api.decide(id, ok, note, override));
