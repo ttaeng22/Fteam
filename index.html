@@ -1992,6 +1992,16 @@ main.wrap{overflow-x:clip}
 .cv-msg.err{border-color:#d33;color:#ff8a80}
 .cv-foot{margin:10px 0 0;font-size:13px}
 @media(max-width:640px){.cv-grp{border-right:0;padding-right:0}.cv-t span{display:none}.cv-t{padding:0 10px}}
+.cv-tabs{display:flex;gap:0;margin:0 0 8px;position:relative;z-index:1}
+.cv-tab{display:inline-flex;align-items:baseline;gap:8px;padding:10px 18px;border:1px solid #3a3a37;background:#0e0e0d;color:#9a9a94;font-weight:700;text-decoration:none}
+.cv-tab+.cv-tab{margin-left:-1px}
+.cv-tab small{font-size:11px;font-weight:600;color:#111;background:var(--line);padding:1px 6px}
+.cv-tab.on{background:#161614;color:var(--y);border-color:var(--y)}
+.cv-tab.on small{background:var(--y)}
+.cv-tab-argos.on{color:#7fa2ff;border-color:#2f5fd0}.cv-tab-argos.on small{background:#2f5fd0;color:#fff}
+.cv-view{margin:0 0 12px;padding:8px 12px;border-left:3px solid var(--y);background:rgba(255,255,255,.03)}
+.cv-view a{color:var(--y)}
+.cv-wrap[data-board="argos"] .cv-stage{background:#e6e9f1}
 
 </style>
 </head>
@@ -6779,24 +6789,28 @@ if (!RM) (function loop() {
 /* ---------- 공유 캔버스 ---------- */
 const CV_W = 1600, CV_H = 1000, CV_SIZES = [[3, "가늘게"], [8, "보통"], [18, "굵게"]], CV_ERASE = 16, CV_MAXPTS = 1600;
 const CV_COLORS = ["#111111", "#ffffff", "#d93a2b", "#f3d000", "#2f5fd0", "#2f9e57", "#8a8a84", "#7a4a26"];
-const CVS = { strokes: new Map(), mine: new Set(), last: "", loaded: false, busy: false, undo: [], redo: [], color: "#111111", size: 8, tool: "pen", tmp: -1 };
+const CVS = { busy: false, color: "#111111", size: 8, tool: "pen", tmp: -1 }, CVX = {};
+const CV_BOARDS = { f: "F팀", argos: "아르고스의 눈" };
+const cvb = b => CVX[b] || (CVX[b] = { strokes: new Map(), mine: new Set(), last: "", loaded: false, undo: [], redo: [], who: null });
+/* 진영: 아르고스의 눈 = argos, 방랑자 = 없음(보기만), 나머지 F팀 = f */
+const cvSide = s => !s ? null : s.dept === "argos" ? "argos" : s.dept === "wanderer" ? null : "f";
 const cvApi = {
-  async load() {
-    if (DEMO) { D.canvas = D.canvas || []; return clone(D.canvas.filter(x => !x.deleted)); }
-    const out = []; for (let from = 0; ; from += 1000) { const r = await q(sb.from("canvas_strokes").select("id,color,size,pts,deleted,updated_at").eq("deleted", false).order("id").range(from, from + 999)); out.push(...r); if (r.length < 1000) break; }
+  async load(bd) {
+    if (DEMO) { D.canvas = D.canvas || []; return clone(D.canvas.filter(x => !x.deleted && x.board === bd)); }
+    const out = []; for (let from = 0; ; from += 1000) { const r = await q(sb.from("canvas_strokes").select("id,color,size,pts,deleted,updated_at").eq("board", bd).eq("deleted", false).order("id").range(from, from + 999)); out.push(...r); if (r.length < 1000) break; }
     return out;
   },
-  async since(ts) {
-    if (DEMO) return clone((D.canvas || []).filter(x => x.updated_at >= ts));
-    return q(sb.from("canvas_strokes").select("id,color,size,pts,deleted,updated_at").gte("updated_at", ts).order("updated_at").limit(2000));
+  async since(bd, ts) {
+    if (DEMO) return clone((D.canvas || []).filter(x => x.board === bd && x.updated_at >= ts));
+    return q(sb.from("canvas_strokes").select("id,color,size,pts,deleted,updated_at").eq("board", bd).gte("updated_at", ts).order("updated_at").limit(2000));
   },
   async mine() {
     if (DEMO) { const me = D.staff.find(x => x.code === S.cred.code); return (D.canvas || []).filter(x => x.staff_id === me.id && !x.deleted).map(x => x.id); }
     const d = await q(sb.rpc("canvas_mine", { p_code: S.cred.code, p_pass: S.cred.pass })); if (d && d.error) throw new Error(d.error); return d.ids || [];
   },
-  async add(st) {
-    if (DEMO) { const me = D.staff.find(x => x.code === S.cred.code); D.canvas = D.canvas || []; const r = Object.assign({ id: D.canvas.length + 1, staff_id: me.id, deleted: false, updated_at: new Date().toISOString() }, clone(st)); D.canvas.push(r); return { id: r.id, updated_at: r.updated_at }; }
-    const d = await q(sb.rpc("canvas_add", { p_code: S.cred.code, p_pass: S.cred.pass, p_color: st.color, p_size: st.size, p_pts: st.pts })); if (d && d.error) throw new Error(d.error === "TOO_FAST" ? "1분에 120획까지 그릴 수 있습니다. 잠시 뒤에 다시 그려 주세요." : d.error === "BAD" ? "선 정보가 올바르지 않아 올리지 못했습니다." : d.error); return d;
+  async add(st, bd) {
+    if (DEMO) { const me = D.staff.find(x => x.code === S.cred.code); if (cvSide(me) !== bd) throw new Error("다른 진영의 캔버스에는 그릴 수 없습니다."); D.canvas = D.canvas || []; const r = Object.assign({ id: D.canvas.length + 1, staff_id: me.id, board: bd, deleted: false, updated_at: new Date().toISOString() }, clone(st)); D.canvas.push(r); return { id: r.id, updated_at: r.updated_at }; }
+    const d = await q(sb.rpc("canvas_add", { p_board: bd, p_code: S.cred.code, p_pass: S.cred.pass, p_color: st.color, p_size: st.size, p_pts: st.pts })); if (d && d.error) throw new Error(d.error === "TOO_FAST" ? "1분에 120획까지 그릴 수 있습니다. 잠시 뒤에 다시 그려 주세요." : d.error === "BAD" ? "선 정보가 올바르지 않아 올리지 못했습니다." : d.error === "SIDE" ? "다른 진영의 캔버스에는 그릴 수 없습니다." : d.error); return d;
   },
   async set(ids, del) {
     if (!ids.length) return;
@@ -6805,25 +6819,28 @@ const cvApi = {
     if (d && d.error) throw new Error(d.error);
   },
   async adminSet(ids, del) { if (DEMO) return cvApi.set(ids, del); await q(sb.rpc("canvas_admin_set", { p_ids: ids, p_deleted: del })); },
-  async clearAll() { if (DEMO) { (D.canvas || []).forEach(x => { x.deleted = true; x.updated_at = new Date().toISOString(); }); return; } await q(sb.rpc("canvas_admin_clear")); }
+  async clearAll(bd) { if (DEMO) { (D.canvas || []).filter(x => x.board === bd).forEach(x => { x.deleted = true; x.updated_at = new Date().toISOString(); }); return; } await q(sb.rpc("canvas_admin_clear", { p_board: bd })); }
 };
-const cvCanDraw = () => boardMe().state === "in";
-const cvAdminErase = () => S.admin && !cvCanDraw();
-function pageCanvas() {
-  const me = boardMe();
+const cvBoardOf = a => a === "argos" ? "argos" : a === "f" ? "f" : (cvSide(boardMe().s) || "f");
+const cvCanDraw = bd => boardMe().state === "in" && cvSide(boardMe().s) === bd;
+const cvAdminErase = () => S.admin && boardMe().state !== "in";
+function pageCanvas(arg) {
+  const bd = cvBoardOf(arg), me0 = boardMe(), side = me0.state === "in" ? cvSide(me0.s) : null, me = { state: me0.state === "in" && side !== bd ? "view" : me0.state };
   const auth = boardAuth().replace("글을 쓰려면 대원 인증이 필요합니다.", "그림을 그리려면 대원 인증이 필요합니다.").replace("글과 댓글은 <b>익명</b>으로 올라갑니다.", "그린 선은 이름 없이 올라가고, <b>내 선만</b> 지울 수 있습니다.").replace("글, 댓글, 좋아요를 쓸 수 없습니다. 읽기만 가능합니다.", "그림을 그릴 수 없습니다. 보기만 가능합니다.");
-  const tools = me.state === "in" || S.admin ? `<div class="cv-bar" role="toolbar" aria-label="캔버스 도구">
+  const tabs = `<div class="cv-tabs" role="tablist">${Object.entries(CV_BOARDS).map(([k, l]) => `<a role="tab" class="cv-tab cv-tab-${k} ${k === bd ? "on" : ""}" aria-selected="${k === bd}" href="#/canvas/${k}">${l}${side === k ? `<small>내 진영</small>` : ""}</a>`).join("")}</div>`;
+  const viewNote = me.state === "view" ? `<p class="note cv-view">${side ? `${CV_BOARDS[side]} 대원은 이 캔버스를 볼 수만 있습니다. 그리려면 <a href="#/canvas/${side}">${CV_BOARDS[side]} 캔버스</a>로 가 주세요.` : "방랑자는 캔버스를 볼 수만 있습니다."}</p>` : "";
+  const tools = me.state === "in" || (S.admin && me0.state !== "in") ? `<div class="cv-bar" role="toolbar" aria-label="캔버스 도구">
       <div class="cv-grp">${me.state === "in" ? `<button type="button" class="cv-t on" data-cvtool="pen" aria-pressed="true" title="펜 (P)">${IC_PEN}<span>펜</span></button>` : ""}<button type="button" class="cv-t ${me.state === "in" ? "" : "on"}" data-cvtool="erase" aria-pressed="${me.state === "in" ? "false" : "true"}" title="지우개 (E)">${IC_ERASER}<span>지우개</span></button></div>
       ${me.state === "in" ? `<div class="cv-grp cv-colors">${CV_COLORS.map(c => `<button type="button" class="cv-c" data-cvc="${c}" style="--c:${c}" aria-label="색 ${c}"></button>`).join("")}<label class="cv-c cv-pick" title="다른 색 고르기"><input type="color" id="cvPick" value="#111111" aria-label="다른 색 고르기"><span>+</span></label></div>
       <div class="cv-grp">${CV_SIZES.map(([n, l]) => `<button type="button" class="cv-s" data-cvs="${n}" aria-label="${l}" title="${l}"><i style="--d:${Math.max(4, n * .9)}px"></i></button>`).join("")}</div>` : ""}
       <div class="cv-grp"><button type="button" class="cv-t" id="cvUndo" title="뒤로 가기 (Ctrl+Z)" disabled>${IC_UNDO}<span>뒤로</span></button><button type="button" class="cv-t" id="cvRedo" title="되돌리기 (Ctrl+Shift+Z)" disabled>${IC_REDO}<span>되돌리기</span></button></div>
       ${S.admin ? `<div class="cv-grp cv-adm"><button type="button" class="btn sm ghost" id="cvClear">전체 비우기</button></div>` : ""}
     </div>` : "";
-  return `<div class="sec-head"><div><span class="kick">SHARED BOARD // 공유 캔버스</span><h2>공유 캔버스</h2><p>인증한 대원이 함께 그리는 한 장의 벽입니다. 누구나 볼 수 있고, 지우개는 내가 그린 선만 지웁니다.${S.admin ? " 관리자는 인증하지 않은 상태에서 지우개로 모든 선을 지울 수 있습니다." : ""}</p></div><span class="pill mono" id="cvCount">—</span></div>
+  return `<div class="sec-head"><div><span class="kick">SHARED BOARD // 공유 캔버스</span><h2>공유 캔버스</h2><p>F팀과 아르고스의 눈이 각자 한 장씩 그리는 벽입니다. 서로의 캔버스를 볼 수는 있지만, 그릴 수 있는 것은 자기 진영의 캔버스뿐입니다. 지우개는 내가 그린 선만 지웁니다.${S.admin ? " 관리자는 대원 인증을 해제한 상태에서 지우개로 모든 선을 지울 수 있습니다." : ""}</p></div><span class="pill mono" id="cvCount">—</span></div>
   ${auth}
-  <section class="hf cv-wrap"><span class="hf-tag">CANVAS // ${CV_W}×${CV_H}</span>${tools}
-    <div class="cv-stage ${me.state === "in" || S.admin ? "can" : ""}" id="cvStage"><canvas id="cvBase"></canvas><canvas id="cvLive"></canvas><div class="cv-msg" id="cvMsg">불러오는 중…</div></div>
-    <p class="note cv-foot">새 선은 몇 초마다 저절로 들어옵니다. 지우개는 문지른 곳에 닿은 내 선을 통째로 지웁니다.</p></section>`;
+  ${tabs}
+  <section class="hf cv-wrap" data-board="${bd}"><span class="hf-tag">CANVAS // ${bd === "argos" ? "EYES OF ARGOS" : "F-TEAM"} // ${CV_W}×${CV_H}</span>${viewNote}${tools}
+    <div class="cv-stage ${me.state === "in" || (S.admin && me0.state !== "in") ? "can" : ""}" id="cvStage"><canvas id="cvBase"></canvas><canvas id="cvLive"></canvas><div class="cv-msg" id="cvMsg">불러오는 중…</div></div></section>`;
 }
 function cvDrawStroke(ctx, st, k) {
   const p = st.pts; if (!p || p.length < 2) return;
@@ -6840,20 +6857,21 @@ function cvHit(st, x, y, r) {
     let t = L ? ((x - ax) * vx + (y - ay) * vy) / L : 0; t = t < 0 ? 0 : t > 1 ? 1 : t; const dx = ax + t * vx - x, dy = ay + t * vy - y; if (dx * dx + dy * dy <= r2) return true; }
   return false;
 }
-function bindCanvas() {
+function bindCanvas(arg) {
   bindBoardAuth();
+  const bd = cvBoardOf(arg), C = cvb(bd);
   const stage = document.getElementById("cvStage"); if (!stage) return;
   const base = document.getElementById("cvBase"), live = document.getElementById("cvLive"), msg = document.getElementById("cvMsg"), cnt = document.getElementById("cvCount");
   const bctx = base.getContext("2d"), lctx = live.getContext("2d"); let k = 1, hidden = new Set(), drawing = null, erasing = null;
-  const can = cvCanDraw(), adm = cvAdminErase();
+  const can = cvCanDraw(bd), adm = cvAdminErase();
   if (!can && !adm) CVS.tool = "pen"; else if (adm) CVS.tool = "erase";
   const fit = () => { const w = stage.clientWidth, dpr = Math.min(2, window.devicePixelRatio || 1); k = w / CV_W * dpr;
     for (const c of [base, live]) { c.width = Math.round(w * dpr); c.height = Math.round(w * CV_H / CV_W * dpr); } redraw(); };
   const redraw = () => { bctx.clearRect(0, 0, base.width, base.height);
-    const L = [...CVS.strokes.values()].filter(s => !s.deleted && !hidden.has(s.id)).sort((a, b) => a.id - b.id); for (const s of L) cvDrawStroke(bctx, s, k);
+    const L = [...C.strokes.values()].filter(s => !s.deleted && !hidden.has(s.id)).sort((a, b) => a.id - b.id); for (const s of L) cvDrawStroke(bctx, s, k);
     if (cnt) cnt.textContent = `선 ${L.length}`; };
-  const merge = rows => { let ch = false; for (const r of rows) { const o = CVS.strokes.get(r.id); if (!o || o.updated_at !== r.updated_at || o.deleted !== r.deleted) { CVS.strokes.set(r.id, r); ch = true; } if (r.updated_at > CVS.last) CVS.last = r.updated_at; } return ch; };
-  const btns = () => { const u = document.getElementById("cvUndo"), r = document.getElementById("cvRedo"); if (u) u.disabled = !CVS.undo.length || CVS.busy; if (r) r.disabled = !CVS.redo.length || CVS.busy;
+  const merge = rows => { let ch = false; for (const r of rows) { const o = C.strokes.get(r.id); if (!o || o.updated_at !== r.updated_at || o.deleted !== r.deleted) { C.strokes.set(r.id, r); ch = true; } if (r.updated_at > C.last) C.last = r.updated_at; } return ch; };
+  const btns = () => { const u = document.getElementById("cvUndo"), r = document.getElementById("cvRedo"); if (u) u.disabled = !C.undo.length || CVS.busy; if (r) r.disabled = !C.redo.length || CVS.busy;
     document.querySelectorAll("[data-cvtool]").forEach(b => { const on = b.dataset.cvtool === CVS.tool; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
     document.querySelectorAll("[data-cvc]").forEach(b => b.classList.toggle("on", b.dataset.cvc === CVS.color && CVS.tool === "pen"));
     const pk = document.querySelector(".cv-pick"); if (pk) pk.classList.toggle("on", !CV_COLORS.includes(CVS.color) && CVS.tool === "pen");
@@ -6861,17 +6879,17 @@ function bindCanvas() {
     stage.classList.toggle("erase", CVS.tool === "erase"); };
   const fail = x => { const mm = String(x && x.message || x); msg.textContent = /[가-힣]/.test(mm) ? mm : errMsg(x); msg.classList.add("err"); msg.hidden = false; setTimeout(() => { msg.hidden = true; msg.classList.remove("err"); }, 3500); };
   const P = e => { const r = live.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * CV_W), Math.round((e.clientY - r.top) / r.height * CV_H)]; };
-  const owned = id => adm || CVS.mine.has(id);
-  const doSet = async (ids, del) => { ids.forEach(id => { const s = CVS.strokes.get(id); if (s) s.deleted = del; }); redraw(); await (adm ? cvApi.adminSet(ids, del) : cvApi.set(ids, del)); };
+  const owned = id => adm || C.mine.has(id);
+  const doSet = async (ids, del) => { ids.forEach(id => { const s = C.strokes.get(id); if (s) s.deleted = del; }); redraw(); await (adm ? cvApi.adminSet(ids, del) : cvApi.set(ids, del)); };
   const act = async (a, inverse) => { CVS.busy = true; btns(); try {
       if (a.t === "add") await doSet(a.ids, !!inverse); else await doSet(a.ids, !inverse);
     } catch (x) { fail(x); } finally { CVS.busy = false; btns(); } };
-  const undo = async () => { if (CVS.busy || !CVS.undo.length) return; const a = CVS.undo.pop(); await act(a, true); CVS.redo.push(a); btns(); };
-  const redo = async () => { if (CVS.busy || !CVS.redo.length) return; const a = CVS.redo.pop(); await act(a, false); CVS.undo.push(a); btns(); };
-  const commit = async st => { const tid = CVS.tmp--; const loc = Object.assign({ id: tid, deleted: false, updated_at: "" }, st); CVS.strokes.set(tid, loc); redraw();
-    try { const r = await cvApi.add(st); CVS.strokes.delete(tid); CVS.strokes.set(r.id, Object.assign({}, st, { id: r.id, deleted: false, updated_at: r.updated_at })); CVS.mine.add(r.id);
-      CVS.undo.push({ t: "add", ids: [r.id] }); if (CVS.undo.length > 60) CVS.undo.shift(); CVS.redo = []; redraw(); btns(); }
-    catch (x) { CVS.strokes.delete(tid); redraw(); fail(x); } };
+  const undo = async () => { if (CVS.busy || !C.undo.length) return; const a = C.undo.pop(); await act(a, true); C.redo.push(a); btns(); };
+  const redo = async () => { if (CVS.busy || !C.redo.length) return; const a = C.redo.pop(); await act(a, false); C.undo.push(a); btns(); };
+  const commit = async st => { const tid = CVS.tmp--; const loc = Object.assign({ id: tid, deleted: false, updated_at: "" }, st); C.strokes.set(tid, loc); redraw();
+    try { const r = await cvApi.add(st, bd); C.strokes.delete(tid); C.strokes.set(r.id, Object.assign({}, st, { id: r.id, deleted: false, updated_at: r.updated_at })); C.mine.add(r.id);
+      C.undo.push({ t: "add", ids: [r.id] }); if (C.undo.length > 60) C.undo.shift(); C.redo = []; redraw(); btns(); }
+    catch (x) { C.strokes.delete(tid); redraw(); fail(x); } };
   if (can || adm) {
     live.addEventListener("pointerdown", e => { if (e.button > 0) return; e.preventDefault(); live.setPointerCapture(e.pointerId); const [x, y] = P(e);
       if (CVS.tool === "pen" && can) { drawing = { color: CVS.color, size: CVS.size, pts: [x, y] }; lctx.clearRect(0, 0, live.width, live.height); cvDrawStroke(lctx, drawing, k); }
@@ -6883,10 +6901,10 @@ function bindCanvas() {
       else if (CVS.tool === "erase") { lctx.clearRect(0, 0, live.width, live.height); lctx.strokeStyle = "rgba(0,0,0,.55)"; lctx.lineWidth = 1.5; lctx.beginPath(); lctx.arc(x * k, y * k, CV_ERASE * k, 0, 7); lctx.stroke(); } });
     const end = () => { if (drawing) { const d = drawing; drawing = null; lctx.clearRect(0, 0, live.width, live.height); if (d.pts.length >= 2) commit(d); }
       if (erasing) { const ids = [...erasing]; erasing = null; lctx.clearRect(0, 0, live.width, live.height); if (ids.length) { ids.forEach(id => hidden.delete(id));
-        CVS.busy = true; btns(); doSet(ids, true).then(() => { CVS.undo.push({ t: "erase", ids }); CVS.redo = []; }).catch(x => { ids.forEach(id => { const s = CVS.strokes.get(id); if (s) s.deleted = false; }); redraw(); fail(x); }).finally(() => { CVS.busy = false; btns(); }); } } };
+        CVS.busy = true; btns(); doSet(ids, true).then(() => { C.undo.push({ t: "erase", ids }); C.redo = []; }).catch(x => { ids.forEach(id => { const s = C.strokes.get(id); if (s) s.deleted = false; }); redraw(); fail(x); }).finally(() => { CVS.busy = false; btns(); }); } } };
     live.addEventListener("pointerup", end); live.addEventListener("pointercancel", end); live.addEventListener("pointerleave", () => { if (!drawing && !erasing) lctx.clearRect(0, 0, live.width, live.height); });
   }
-  function eraseAt(x, y) { let ch = false; for (const s of CVS.strokes.values()) if (!s.deleted && s.id > 0 && !hidden.has(s.id) && owned(s.id) && cvHit(s, x, y, CV_ERASE)) { hidden.add(s.id); erasing.add(s.id); ch = true; }
+  function eraseAt(x, y) { let ch = false; for (const s of C.strokes.values()) if (!s.deleted && s.id > 0 && !hidden.has(s.id) && owned(s.id) && cvHit(s, x, y, CV_ERASE)) { hidden.add(s.id); erasing.add(s.id); ch = true; }
     lctx.clearRect(0, 0, live.width, live.height); lctx.strokeStyle = "rgba(0,0,0,.55)"; lctx.lineWidth = 1.5; lctx.beginPath(); lctx.arc(x * k, y * k, CV_ERASE * k, 0, 7); lctx.stroke(); if (ch) redraw(); }
   document.querySelectorAll("[data-cvtool]").forEach(b => b.onclick = () => { CVS.tool = b.dataset.cvtool; btns(); });
   document.querySelectorAll("[data-cvc]").forEach(b => b.onclick = () => { CVS.color = b.dataset.cvc; CVS.tool = "pen"; btns(); });
@@ -6894,7 +6912,7 @@ function bindCanvas() {
   document.querySelectorAll("[data-cvs]").forEach(b => b.onclick = () => { CVS.size = +b.dataset.cvs; CVS.tool = "pen"; btns(); });
   const u = document.getElementById("cvUndo"), r = document.getElementById("cvRedo"); if (u) u.onclick = undo; if (r) r.onclick = redo;
   const clr = document.getElementById("cvClear"); if (clr) clr.onclick = async () => { if (!clr.dataset.sure) { clr.dataset.sure = "1"; clr.textContent = "정말 전부 지우기"; setTimeout(() => { if (clr.isConnected) { delete clr.dataset.sure; clr.textContent = "전체 비우기"; } }, 4000); return; }
-    clr.disabled = true; try { await cvApi.clearAll(); CVS.strokes.forEach(s => { s.deleted = true; }); CVS.undo = []; CVS.redo = []; redraw(); btns(); } catch (x) { fail(x); } clr.disabled = false; delete clr.dataset.sure; clr.textContent = "전체 비우기"; };
+    clr.disabled = true; try { await cvApi.clearAll(bd); C.strokes.forEach(s => { s.deleted = true; }); C.undo = []; C.redo = []; redraw(); btns(); } catch (x) { fail(x); } clr.disabled = false; delete clr.dataset.sure; clr.textContent = "전체 비우기"; };
   window.onkeydown = e => { if (!(can || adm) || /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName)) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); }
@@ -6903,12 +6921,12 @@ function bindCanvas() {
   const ro = new ResizeObserver(fit); ro.observe(stage);
   btns();
   (async () => {
-    try { if (!CVS.loaded) { CVS.strokes.clear(); merge(await cvApi.load()); CVS.loaded = true; }
-      if (can) { const key = S.cred.code; if (CVS.who !== key) { CVS.mine = new Set(await cvApi.mine()); CVS.who = key; CVS.undo = []; CVS.redo = []; } }
+    try { if (!C.loaded) { C.strokes.clear(); merge(await cvApi.load(bd)); C.loaded = true; }
+      if (can) { const key = S.cred.code; if (C.who !== key) { C.mine = new Set(await cvApi.mine()); C.who = key; C.undo = []; C.redo = []; } }
       msg.hidden = true; redraw(); }
     catch (x) { msg.textContent = /canvas_/.test(String(x && x.message)) || (x && x.code === "42P01") || (x && x.code === "PGRST205") ? "서버에 update_v23_canvas.sql을 먼저 실행해야 합니다." : errMsg(x); return; }
     const tick = async () => { if (!stage.isConnected) return; if (document.hidden || drawing || erasing) return setTimeout(tick, 3000);
-      try { const ts = CVS.last ? new Date(new Date(CVS.last).getTime() - 5000).toISOString() : new Date(0).toISOString(); if (merge(await cvApi.since(ts))) redraw(); } catch (x) {}
+      try { const ts = C.last ? new Date(new Date(C.last).getTime() - 5000).toISOString() : new Date(0).toISOString(); if (merge(await cvApi.since(bd, ts))) redraw(); } catch (x) {}
       setTimeout(tick, 3000); };
     setTimeout(tick, 3000);
   })();
@@ -6925,14 +6943,14 @@ function render(quiet) {
   else if (r === "levels" || r === "entities") { const k = r === "levels" ? "level" : "entity"; if (a) { html = pageGuideDetail(k, a); bind = () => bindGuideDetail(k, a); } else { html = pageGuides(k); bind = () => bindGuides(k); } }
   else if (r === "roadmap") { html = pageRoadmap(); bind = bindRoadmap; }
   else if (r === "board") { if (a) { html = pageBoardPost(a); bind = () => bindBoardPost(a); } else { html = pageBoard(); bind = bindBoard; } }
-  else if (r === "canvas") { html = pageCanvas(); bind = bindCanvas; }
+  else if (r === "canvas") { html = pageCanvas(a); bind = () => bindCanvas(a); }
   else if (r === "apply") { html = a === "out" ? pageApplyOut() : pageApply(); bind = bindApply; }
   else if (r === "request") { html = pageRequest(a); bind = () => bindRequest(a); }
   else if (r === "admin") { html = pageAdmin(a, b); bind = () => bindAdmin(a, b); }
   else { html = pageHome(); bind = bindHome; }
   window.onkeydown = null;
   if (!firstRender && !quiet) wipe(r); firstRender = false;
-  const sx = r === "staff" && a && S.staff.find(x => x.code === a); document.documentElement.classList.toggle("acc-blue", !!(sx && sx.dept === "argos"));
+  const sx = r === "staff" && a && S.staff.find(x => x.code === a); document.documentElement.classList.toggle("acc-blue", !!(sx && sx.dept === "argos") || (r === "canvas" && cvBoardOf(a) === "argos"));
   app.innerHTML = html; app.className = "wrap pg-" + (r || "home") + (RM || quiet === "silent" ? "" : " enter");
   [...app.children].forEach((c, i) => c.style.setProperty("--n", i));
   bind(); efWatch(app); pfxInit(app);
