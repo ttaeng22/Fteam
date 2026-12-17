@@ -6826,7 +6826,7 @@ const cvCanDraw = bd => boardMe().state === "in" && cvSide(boardMe().s) === bd;
 const cvAdminErase = () => S.admin && boardMe().state !== "in";
 function pageCanvas(arg) {
   const bd = cvBoardOf(arg), me0 = boardMe(), side = me0.state === "in" ? cvSide(me0.s) : null, me = { state: me0.state === "in" && side !== bd ? "view" : me0.state };
-  const auth = boardAuth().replace("글을 쓰려면 대원 인증이 필요합니다.", "그림을 그리려면 대원 인증이 필요합니다.").replace("글과 댓글은 <b>익명</b>으로 올라갑니다.", "그린 선은 이름 없이 올라가고, <b>내 선만</b> 지울 수 있습니다.").replace("글, 댓글, 좋아요를 쓸 수 없습니다. 읽기만 가능합니다.", "그림을 그릴 수 없습니다. 보기만 가능합니다.");
+  const auth = boardAuth().replace("글을 쓰려면 대원 인증이 필요합니다.", "그림을 그리려면 대원 인증이 필요합니다.").replace(" · 글과 댓글은 <b>익명</b>으로 올라갑니다.", "").replace("글, 댓글, 좋아요를 쓸 수 없습니다. 읽기만 가능합니다.", "그림을 그릴 수 없습니다. 보기만 가능합니다.");
   const tabs = `<div class="cv-tabs" role="tablist">${Object.entries(CV_BOARDS).map(([k, l]) => `<a role="tab" class="cv-tab cv-tab-${k} ${k === bd ? "on" : ""}" aria-selected="${k === bd}" href="#/canvas/${k}">${l}${side === k ? `<small>내 진영</small>` : ""}</a>`).join("")}</div>`;
   const viewNote = me.state === "view" ? `<p class="note cv-view">${side ? `${CV_BOARDS[side]} 대원은 이 캔버스를 볼 수만 있습니다. 그리려면 <a href="#/canvas/${side}">${CV_BOARDS[side]} 캔버스</a>로 가 주세요.` : "방랑자는 캔버스를 볼 수만 있습니다."}</p>` : "";
   const tools = me.state === "in" || (S.admin && me0.state !== "in") ? `<div class="cv-bar" role="toolbar" aria-label="캔버스 도구">
