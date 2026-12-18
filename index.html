@@ -2002,6 +2002,38 @@ main.wrap{overflow-x:clip}
 .cv-view{margin:0 0 12px;padding:8px 12px;border-left:3px solid var(--y);background:rgba(255,255,255,.03)}
 .cv-view a{color:var(--y)}
 .cv-wrap[data-board="argos"] .cv-stage{background:#e6e9f1}
+/* 주변 관계 부가 설명 줄바꿈 */
+.memo,.xf-mini p{white-space:pre-wrap}
+/* v24: 쪽지 */
+.dm-btn{position:relative;display:inline-grid;place-items:center;width:38px;height:34px;margin-right:8px;border:1px solid #3a3a37;color:var(--line);background:#111}
+.dm-btn svg{width:20px;height:20px}.dm-btn:hover{border-color:var(--y);color:var(--y)}
+.dm-btn .nbadge{position:absolute;top:-7px;right:-7px}
+.dm-wrap{padding-top:28px}
+.dm-list{list-style:none;margin:0 0 14px;padding:4px 2px;display:flex;flex-direction:column;gap:10px;max-height:min(60vh,560px);overflow-y:auto}
+.dm-m{display:flex;flex-direction:column;max-width:78%}
+.dm-m.me{align-self:flex-end;align-items:flex-end}
+.dm-b{padding:9px 13px;background:#1b1b19;border:1px solid #33332f;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.dm-m.me .dm-b{background:var(--y);color:#111;border-color:var(--y)}
+.dm-m.me .dm-b a{color:#111}
+.dm-t{font-size:11px;color:#8a8a84;margin-top:3px}
+.dm-empty{margin:4px 0 14px}
+.dm-form textarea{width:100%;resize:vertical}
+.dm-fbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}.dm-fbar .note{margin:0;font-size:12px}
+.dm-app{margin-top:14px;padding-top:12px;border-top:1px dashed #3a3a37}
+.dm-app-h{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}.dm-app-h .note{margin:0;font-size:12px}
+.dm-app .dm-m{max-width:92%}
+.dm-cols{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px}
+.dm-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.dm-ths{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:62vh;overflow-y:auto}
+.dm-ths a{position:relative;display:flex;flex-direction:column;gap:2px;padding:9px 11px;border:1px solid #2c2c29;background:#121211;color:var(--line);text-decoration:none}
+.dm-ths a.on{border-color:var(--y)}.dm-ths a:hover{border-color:#5a5a55}
+.dm-ths b{font-size:14px;padding-right:26px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm-ths small{font-size:11px;color:#8a8a84}.dm-ths span{font-size:12px;color:#b5b5af;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm-ths .nbadge{position:absolute;top:8px;right:8px;font-style:normal}
+.dm-main{min-width:0;border:1px solid #2c2c29;padding:14px;background:#0e0e0d}
+.dm-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #2c2c29}.dm-head .note{margin:0}
+td.nowrap{white-space:nowrap}
+@media(max-width:760px){.dm-cols{grid-template-columns:minmax(0,1fr)}.dm-ths{max-height:240px}.dm-m{max-width:92%}}
 
 </style>
 </head>
@@ -4665,7 +4697,7 @@ function displayOf(o) {
   d.hw = [ht, wt].filter(Boolean).join(" · ");
   d.persona = (o.persona_tags || []).join(" · "); d.persona_note = o.persona_note || "";
   d.traits = o.traits || "─"; d.items = o.items || "─";
-  d.rel = (o.rel_list || []).filter(r => r && r.code).map(r => `${r.code} (${r.type || "관계"})`).join(" · ");
+  d.rel = [(o.rel_list || []).filter(r => r && r.code).map(r => `${r.code} (${r.type || "관계"})`).join(" · "), o.rel_note || ""].filter(Boolean).join("\n");
   return d;
 }
 function publicOf(orig, ero, code) {
@@ -4950,6 +4982,7 @@ function setWho() {
   if (S.admin) { b.innerHTML = `관리자${ALERT.n ? `<b class="nbadge">${ALERT.n}</b>` : ""}`; b.className = "who in"; alertPoll(); }
   else if (S.runner) { b.textContent = S.runner.code; b.className = "who in"; }
   else { b.textContent = "접속"; b.className = "who"; }
+  DMN.n = -1; setTimeout(() => dmPoll(true), 0);
 }
 
 /* ---------- 익명 게시판 ---------- */
@@ -5143,7 +5176,8 @@ function chime() { try { const C = window.AudioContext || window.webkitAudioCont
 async function alertPoll(force) {
   if (!S.admin || ALERT.busy || (!force && Date.now() - ALERT.t < 25000)) return; ALERT.busy = true; ALERT.t = Date.now();
   try {
-    const { reqs, apps } = await api.pending(); const items = [
+    const { reqs, apps } = await api.pending(); const dmn = await dmApi.adminUnread().catch(() => 0); const items = [
+      ...(dmn ? [{ id: "dm" + dmn, href: "#/admin/dm", text: `<b>✉ 읽지 않은 쪽지</b> ${dmn}통` }] : []),
       ...reqs.map(r => ({ id: "r" + r.id, href: "#/admin/requests", text: `<b>새 갱신 요청</b> ${h(r.staff_code)} · ${r.kind === "level" ? "레벨 지침서" : r.kind === "entity" ? "엔티티 대응서" : "인사 기록"} ${r.action === "new" ? "신규" : "갱신"}` })),
       ...apps.map(a => { const out = OUT_DEPTS.includes(a.dept); return { id: "a" + a.id, href: "#/admin/apps", text: out ? `<b>새 외부인 정보</b> ${h(a.name || "이름 없음")}${a.codename ? ` (${h(a.codename)})` : ""}` : `<b>새 F팀 배속 신청</b> ${h(a.name || "이름 없음")} · ${h(a.ticket)}` }; })];
     ALERT.n = items.length;
@@ -5155,7 +5189,7 @@ async function alertPoll(force) {
     ALERT.seen = new Set(items.map(x => x.id)); try { sessionStorage.setItem("silt_seen", JSON.stringify([...ALERT.seen])); } catch {}
     document.title = (ALERT.n ? `(${ALERT.n}) ` : "") + ALERT.title;
     const b = document.getElementById("whoBtn"); if (b && S.admin) b.innerHTML = `관리자${ALERT.n ? `<b class="nbadge">${ALERT.n}</b>` : ""}`;
-    document.querySelectorAll("[data-tab]").forEach(t => { const k = t.dataset.tab, c = k === "requests" ? reqs.length : k === "apps" ? apps.length : 0; let bd = t.querySelector(".nbadge"); if (c) { if (!bd) { bd = document.createElement("b"); bd.className = "nbadge"; t.appendChild(bd); } bd.textContent = c; } else if (bd) bd.remove(); });
+    document.querySelectorAll("[data-tab]").forEach(t => { const k = t.dataset.tab, c = k === "requests" ? reqs.length : k === "apps" ? apps.length : k === "dm" ? dmn : 0; let bd = t.querySelector(".nbadge"); if (c) { if (!bd) { bd = document.createElement("b"); bd.className = "nbadge"; t.appendChild(bd); } bd.textContent = c; } else if (bd) bd.remove(); });
   } catch (e) {} finally { ALERT.busy = false; }
 }
 setInterval(() => alertPoll(), 30000);
@@ -5882,10 +5916,12 @@ function hrForm(P, v = {}, mode = "apply", extra = {}) {
   </div>
   <div class="hr-sec"><div class="hr-sh"><span>04</span>주변 관계 <small>(선택)</small></div>
     <div id="${P}rels">${rels}</div><button type="button" class="btn sm ghost" id="${P}reladd">+ 관계 추가</button>
+    ${hrRow("부가 설명", `<textarea class="i" id="${P}relnote" rows="3" maxlength="1500" placeholder="${edit ? "바꿀 때만 적으세요" : "선택 사항 · 위 목록에 없는 관계나 관계에 대한 설명 (예: 1기 F-07과는 같은 날 입사한 동기)"}">${val("rel_note")}</textarea>`)}
   </div>
   <div class="hr-sec hr-secret"><div class="hr-sh"><span>05</span>관리자 열람 전용 <small>공개되지 않습니다</small></div>
     ${hrRow("퍼블 여부", `<div class="hr-inline"><label class="ck"><input type="radio" name="${P}pub" value="O" ${v.pub === "O" ? "checked" : ""}> O</label><label class="ck"><input type="radio" name="${P}pub" value="X" ${v.pub === "X" ? "checked" : ""}> X</label></div>`)}
     ${hrRow("실명", `<input class="i" id="${P}realname" value="${val("realname")}" placeholder="선택 사항">`)}
+    ${hrRow("0차와 연결된 계정" + (edit || mode === "admin" ? "" : " <b class='rq'>*</b>"), `<input class="i" id="${P}acct" value="${val("acct")}" maxlength="300" placeholder="${edit ? "바꿀 때만 적으세요" : "필수 · 계정 이름이나 링크 (예: https://…)"}">`)}
     ${hrRow("비밀 설정", `<textarea class="i" id="${P}secret" rows="3" placeholder="선택 사항 · 링크 기재 가능">${val("secret")}</textarea>`)}
   </div>
   </div>`;
@@ -5929,8 +5965,9 @@ function readHr(P, mode = "apply") {
   const rl = [...document.querySelectorAll(`.hrf[data-p="${P}"] .rel-row`)].map(r => ({ code: r.querySelector("[data-rel-code]").value, type: r.querySelector("[data-rel-type]").value })).filter(r => r.code);
   if (rl.length || !edit) o.rel_list = rl;
   const pubR = document.querySelector(`input[name="${P}pub"]:checked`); if (pubR) o.pub = pubR.value; else if (!edit) o.pub = "";
-  put("realname", g("realname")); put("secret", g("secret"));
+  put("realname", g("realname")); put("secret", g("secret")); put("acct", g("acct")); put("rel_note", g("relnote"));
   if (!edit && !o.name) err.push("성명은 반드시 적어야 합니다.");
+  if (mode === "apply" && !o.acct) err.push("0차와 연결된 계정을 적어 주세요.");
   const stats = {}; let any = false;
   for (const [k] of STATS) { const raw = g("st_" + k); if (raw === "") { if (!edit) err.push(`능력치를 모두 적어 주세요. (${STAT_MIN} 이상)`); continue; } const n = Math.round(+raw); if (!(n >= STAT_MIN && n <= STAT_MAX)) err.push(`능력치는 ${STAT_MIN}~${STAT_MAX} 사이로 적어 주세요.`); stats[k] = n; any = true; }
   const out = { orig: o, stats: edit && !any ? null : stats, err };
@@ -6023,7 +6060,8 @@ function bindApply() {
         try { const t = $("st_t").value.trim().toUpperCase(), pw = $("st_p").value, g = await api.appGet(t, pw); if (g.status !== "pending" || !g.payload) throw new Error("APP_DONE");
           S.apEdit = { ticket: t, pass: pw, payload: g.payload }; const to = OUT_DEPTS.includes(g.payload.dept) ? "#/apply/out" : "#/apply";
           if (location.hash === to) render(); else location.hash = to; }
-        catch (x) { eb.disabled = false; out.insertAdjacentHTML("beforeend", `<p class="msg err">${h(x.message === "AUTH" ? "신청 번호 또는 접속 코드가 맞지 않습니다." : errMsg(x))}</p>`); } }; }
+        catch (x) { eb.disabled = false; out.insertAdjacentHTML("beforeend", `<p class="msg err">${h(x.message === "AUTH" ? "신청 번호 또는 접속 코드가 맞지 않습니다." : errMsg(x))}</p>`); } };
+      dmAppMount(out, $("st_t").value.trim().toUpperCase(), $("st_p").value, a); }
     catch (x) { out.innerHTML = `<p class="msg err">${h(x.message === "AUTH" ? "신청 번호 또는 접속 코드가 맞지 않습니다." : errMsg(x))}</p>`; } };
   $("apf").onsubmit = async e => { e.preventDefault(); const m = $("apmsg"); m.hidden = true; m.className = "msg";
     const fail = t => { m.textContent = t; m.className = "msg err"; m.hidden = false; m.scrollIntoView({ block: "center", behavior: RM ? "auto" : "smooth" }); };
@@ -6192,7 +6230,7 @@ async function loadMine() {
 }
 
 /* ---------- 페이지: 관리자 ---------- */
-const TABS = [["requests", "요청 심사"], ["apps", "배속·외부인 신청"], ["staff", "인사 기록"], ["guides", "지침서"], ["routes", "로드맵"], ["board", "익명 게시판"], ["notices", "공지 · 일차"]];
+const TABS = [["requests", "요청 심사"], ["apps", "배속·외부인 신청"], ["staff", "인사 기록"], ["guides", "지침서"], ["routes", "로드맵"], ["board", "익명 게시판"], ["dm", "쪽지"], ["notices", "공지 · 일차"]];
 function pageAdmin(tab, arg) {
   if (!S.admin) return `<div class="sec-head"><div><h2>관리자</h2><p>관리자 계정으로 로그인합니다.</p></div></div>
     ${DEMO ? frame(`<span class="lab">데모</span><p style="margin-top:12px">서버가 연결되지 않은 데모입니다. 관리자 화면을 둘러볼 수 있습니다.</p><button class="btn" id="demoAdmin" type="button">데모 관리자로 보기</button>`) :
@@ -6201,7 +6239,7 @@ function pageAdmin(tab, arg) {
   const pending = S.adm.requests.filter(r => r.status === "pending").length, apending = (S.adm.apps || []).filter(a => a.status === "pending").length;
   return `<div class="sec-head"><div><h2>관리자</h2></div><button class="btn ghost sm" id="aout" type="button">로그아웃</button></div>
   <div class="tabs">${TABS.map(([k, l]) => `<button type="button" data-tab="${k}" class="${k === tab ? "on" : ""}">${l}${k === "requests" && pending ? ` (${pending})` : ""}${k === "apps" && apending ? ` (${apending})` : ""}</button>`).join("")}</div>
-  <div id="atab">${({ requests: admRequests, apps: admApps, staff: admStaff, guides: admGuides, routes: admRoutes, notices: admNotices, board: admBoard })[tab](arg)}</div>`;
+  <div id="atab">${({ requests: admRequests, apps: admApps, staff: admStaff, guides: admGuides, routes: admRoutes, notices: admNotices, board: admBoard, dm: admDm })[tab](arg)}</div>`;
 }
 function bindAdmin(tab, arg) {
   const da = document.getElementById("demoAdmin");
@@ -6217,7 +6255,7 @@ function bindAdmin(tab, arg) {
     refresh().then(() => { if (sig() === before) return; const a = document.activeElement; if (a && a.closest && a.closest("form, .req") && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; render("silent"); }).catch(() => {}); }
   document.getElementById("aout").onclick = async () => { await api.adminLogout(); S.admin = false; S.adm = null; await refresh(); setWho(); location.hash = "#/home"; };
   document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { location.hash = "#/admin/" + b.dataset.tab; });
-  ({ requests: bindReq, apps: bindApps, staff: bindStaffAdm, guides: bindGuideAdm, routes: bindRoutes, notices: bindNotices, board: bindBoardAdm })[tab || "requests"](arg);
+  ({ requests: bindReq, apps: bindApps, staff: bindStaffAdm, guides: bindGuideAdm, routes: bindRoutes, notices: bindNotices, board: bindBoardAdm, dm: bindDmAdm })[tab || "requests"](arg);
 }
 async function act(btn, fn) {
   if (btn) btn.disabled = true;
@@ -6254,7 +6292,7 @@ function diffRows(r) {
   if (r.kind === "profile") { const o = (S.adm.secrets.find(x => x.staff_id === r.staff_id) || { original: {} }).original, st0 = S.staff.find(x => x.id === r.staff_id) || {};
     const a = displayOf(o), b = displayOf(Object.assign({}, o, p.orig || {}));
     for (const [k, lab] of FIELDS) if (a[k] !== b[k]) rows.push([k, lab, a[k], b[k], "ro"]);
-    const po = p.orig || {}; for (const [k, lab] of [["pub", "퍼블"], ["realname", "실명"], ["secret", "비밀 설정"]]) if (k in po && po[k] !== (o[k] || "")) rows.push([k, lab + " (비공개)", o[k] || "", po[k], "ro"]);
+    const po = p.orig || {}; for (const [k, lab] of [["pub", "퍼블"], ["realname", "실명"], ["acct", "0차 연결 계정"], ["secret", "비밀 설정"]]) if (k in po && po[k] !== (o[k] || "")) rows.push([k, lab + " (비공개)", o[k] || "", po[k], "ro"]);
     if (p.stats) for (const [k, lab] of STATS) if (k in p.stats && +p.stats[k] !== +((st0.stats || {})[k] || 0)) rows.push([k, "능력치 · " + lab, String((st0.stats || {})[k] ?? 0), String(p.stats[k]), "ro"]);
     if (p.stats || "rank" in p) { const t0 = statSum(st0.stats || {}), t1 = statSum(Object.assign({}, st0.stats || {}, p.stats || {})), cp0 = statCap(realRank(st0)), cp = statCap("rank" in p ? p.rank : realRank(st0)); rows.push(["_tot", "능력치 총합", `${t0} / ${cp0}`, `${t1} / ${cp}${t1 > cp ? " · 한도 초과" : ""}`, "ro"]); }
     { const out0 = isOut(st0), rk0 = realRank(st0);
@@ -6305,12 +6343,13 @@ function bindReq() {
 
 /* 배속 신청 */
 function nextCode() { let n = 0; for (const s of S.staff) { const m = s.code.match(/^F-(\d+)$/); if (m) n = Math.max(n, +m[1]); } return "F-" + String(n + 1).padStart(2, "0"); }
+const linky = t => { t = String(t || ""); if (!t) return "—"; return h(t).replace(/https?:\/\/[^\s<"']+/g, u => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`); };
 function hrTable(o, stats, photoU, withSecret) {
   const d = displayOf(o); const row = (l, v) => `<tr><th style="width:130px">${l}</th><td style="white-space:pre-wrap">${h(v || "—")}</td></tr>`;
   return `<div class="hr-preview">${okPhoto(photoU) ? `<img class="hp-ph" src="${h(photoU)}" alt="">` : `<div class="hp-ph empty">NO PHOTO</div>`}
     <div class="tbl"><table><tbody>${FIELDS.map(([k, l]) => (k === "age" && !d.age) ? "" : row(l, d[k])).join("")}
     ${stats ? row("능력치", STATS.map(([k, l]) => `${l} ${stats[k] ?? "-"}`).join(" · ") + `  (합계 ${statSum(stats)})`) : ""}
-    ${withSecret ? row("퍼블", o.pub) + row("실명", o.realname) + row("비밀 설정", o.secret) : ""}</tbody></table></div></div>`;
+    ${withSecret ? row("퍼블", o.pub) + row("실명", o.realname) + `<tr><th style="width:130px">0차 연결 계정</th><td style="white-space:pre-wrap;overflow-wrap:anywhere">${linky(o.acct)}</td></tr>` + row("비밀 설정", o.secret) : ""}</tbody></table></div></div>`;
 }
 function admApps() {
   const list = S.adm.apps || []; if (!list.length) return `<p class="empty">들어온 배속 신청·외부인 기록이 없습니다.</p>`;
@@ -6318,7 +6357,7 @@ function admApps() {
   const base = Math.max(+nextCode().slice(2), ...list.filter(a => a.status === "pending").map(a => fNum(a.reserved_code) + 1)); let i = 0;
   return sorted.map(a => { const p = a.payload || {}, o = p.orig || {}, out = OUT_DEPTS.includes(p.dept); const code = a.status !== "pending" ? a.staff_code : a.reserved_code || (out ? (p.codename || "") : "F-" + String(base + i++).padStart(2, "0"));
     return `<div class="req" style="margin-bottom:12px" data-app="${h(a.id)}"><div class="row"><b class="mono">${h(a.ticket)}</b><span class="pill">${h(DEPT[p.dept] || p.dept || "")}</span>${out ? '<span class="pill y">외부인</span>' : ""}<span class="pill d">${h(p.rank === ATEAM ? "A팀 전근 · 표시 연구원" : p.rank || (out ? "직책 없음" : "연구원"))}</span>${st(a.status)}<span class="note">${fmtDate(a.created_at)}</span>${a.staff_code ? `<span class="pill y">발급 ${h(a.staff_code)}</span>` : ""}<span class="pill ${+p.gen === 1 ? "y" : ""}">${+p.gen === 1 ? 1 : 2}기</span>${a.updated_at && a.status === "pending" ? `<span class="pill y" title="${h(fmtDate(a.updated_at))}">신청자 수정 ${h(fmtDate(a.updated_at))}</span>` : ""}</div>
-      <h3>${h(o.name || "(이름 없음)")}</h3><div class="pc-cur pc-on app-pc"><span class="note">신청자가 정한 접속 코드</span>${codeCell(codeOf(a))}${a.status === "pending" ? `<input class="i" data-apppass="${h(a.id)}" placeholder="새 코드 (4자 이상)" autocomplete="off"><button type="button" class="btn sm ghost" data-apppass-go="${h(a.id)}">코드 변경</button>` : ""}</div>${hrTable(o, p.stats, p.photo_url, true)}
+      <h3>${h(o.name || "(이름 없음)")}</h3><div class="pc-cur pc-on app-pc"><a class="btn sm ghost" href="#/admin/dm/${encodeURIComponent("a:" + a.id)}">✉ 쪽지</a><span class="note">신청자가 정한 접속 코드</span>${codeCell(codeOf(a))}${a.status === "pending" ? `<input class="i" data-apppass="${h(a.id)}" placeholder="새 코드 (4자 이상)" autocomplete="off"><button type="button" class="btn sm ghost" data-apppass-go="${h(a.id)}">코드 변경</button>` : ""}</div>${hrTable(o, p.stats, p.photo_url, true)}
       ${a.status === "pending" ? `<div class="grid2"><label class="f"><span>${out ? "발급 코드네임" : "발급 사번"} <b class="note">${a.reserved_code ? "예약됨 · 고치면 저장" : ""}</b></span><input class="i" data-code value="${h(code)}"></label><label class="f"><span>${out ? "소속" : "부서"}</span><select class="i" data-dept>${(out ? OUT_DEPTS : DEPT_PICK).map(k => `<option value="${k}" ${k === p.dept ? "selected" : ""}>${DEPT[k]}</option>`).join("")}</select></label>
         <label class="f"><span>${out ? "직책" : "직급"}</span><select class="i" data-rank>${(out ? ["", ...OUT_POS] : RANKS).map(r => `<option value="${h(r)}" ${r === p.rank ? "selected" : ""}>${h(rankOpt(r)) || "없음"}</option>`).join("")}</select></label>
         <label class="f"><span>현실 기록 등급 (비공개)</span><select class="i" data-grade>${["A", "B", "C", "D"].map(g => `<option ${g === "B" ? "selected" : ""}>${g}</option>`).join("")}</select></label>
@@ -6366,7 +6405,7 @@ function admStaff(arg) {
   <div id="mBox"></div>
   <div class="row pc-bar"><button type="button" class="btn sm ghost" id="pcToggle">${showCodes ? "접속 코드 가리기" : "접속 코드 보기"}</button><span class="note">코드를 누르면 복사됩니다. 미기록은 이 기능 전에 정한 코드라, 대원이 다음에 한 번 접속하거나 관리자가 새 코드를 정하면 나타납니다.</span></div>
   <form id="stTbl" class="tbl st-tbl ${showCodes ? "pc-on" : ""}" onsubmit="return false"><table><thead><tr><th>순서</th><th>사번</th><th>성명(원문)</th><th>기수</th><th>부서</th><th>직급</th><th>등급</th><th>퍼블</th><th>접속 코드</th><th>침식치</th><th>단계</th><th>상태</th><th></th></tr></thead><tbody>
-  ${staffSorted().map((s, i, arr) => { const x = secOf(s.id); const stt = [...(s.marks || []).map(k => (MARKS.find(m => m[0] === k) || [, k])[1]), s.dead ? "사망" : ""].filter(Boolean).join(", "); return `<tr data-row="${h(s.id)}"><td class="ord"><button type="button" class="ordb" data-mv="${h(s.id)}" data-dir="-1" ${i ? "" : "disabled"} aria-label="위로">▲</button><button type="button" class="ordb" data-mv="${h(s.id)}" data-dir="1" ${i < arr.length - 1 ? "" : "disabled"} aria-label="아래로">▼</button></td><td class="mono">${h(s.code)}</td><td>${h(x.original.name)}</td><td class="gen-cell">${GEN_ON() ? `<span class="gsw" role="group" aria-label="${h(s.code)} 기수">${[1, 2].map(n => `<button type="button" data-gset="${h(s.id)}" data-g="${n}" class="${genOf(s) === n ? "on" : ""}" aria-pressed="${genOf(s) === n}">${n}기</button>`).join("")}</span>` : genOf(s) + "기"}</td><td>${h(DEPT[s.dept] || "")}</td><td>${realRank(s) === ATEAM ? `연구원 <span class="pill y" title="공개 표시는 연구원, 능력치 한도 ${STAT_TOTAL + 20}">A팀</span>` : h(s.rank)}</td><td>${h(x.grade)}</td><td>${h(x.original.pub || "")}</td><td>${codeCell(codeOf(x))}</td><td class="ero-cell"><button type="button" class="ordb" data-eb="${h(s.id)}" data-d="-1" aria-label="침식치 1 내리기">−</button><input class="i ero-in mono" type="number" min="0" max="${ERO_MAX}" value="${x.ink}" data-ero="${h(s.id)}" aria-label="${h(s.code)} 침식치"><button type="button" class="ordb" data-eb="${h(s.id)}" data-d="1" aria-label="침식치 1 올리기">+</button></td><td data-erol="${h(s.id)}">${h(eroLabel(x.ink))}</td><td>${h(stt) || "—"}</td><td><a href="#/admin/staff/${h(s.id)}">편집</a></td></tr>`; }).join("") || '<tr><td colspan="13" class="note">등록된 대원이 없습니다.</td></tr>'}
+  ${staffSorted().map((s, i, arr) => { const x = secOf(s.id); const stt = [...(s.marks || []).map(k => (MARKS.find(m => m[0] === k) || [, k])[1]), s.dead ? "사망" : ""].filter(Boolean).join(", "); return `<tr data-row="${h(s.id)}"><td class="ord"><button type="button" class="ordb" data-mv="${h(s.id)}" data-dir="-1" ${i ? "" : "disabled"} aria-label="위로">▲</button><button type="button" class="ordb" data-mv="${h(s.id)}" data-dir="1" ${i < arr.length - 1 ? "" : "disabled"} aria-label="아래로">▼</button></td><td class="mono">${h(s.code)}</td><td>${h(x.original.name)}</td><td class="gen-cell">${GEN_ON() ? `<span class="gsw" role="group" aria-label="${h(s.code)} 기수">${[1, 2].map(n => `<button type="button" data-gset="${h(s.id)}" data-g="${n}" class="${genOf(s) === n ? "on" : ""}" aria-pressed="${genOf(s) === n}">${n}기</button>`).join("")}</span>` : genOf(s) + "기"}</td><td>${h(DEPT[s.dept] || "")}</td><td>${realRank(s) === ATEAM ? `연구원 <span class="pill y" title="공개 표시는 연구원, 능력치 한도 ${STAT_TOTAL + 20}">A팀</span>` : h(s.rank)}</td><td>${h(x.grade)}</td><td>${h(x.original.pub || "")}</td><td>${codeCell(codeOf(x))}</td><td class="ero-cell"><button type="button" class="ordb" data-eb="${h(s.id)}" data-d="-1" aria-label="침식치 1 내리기">−</button><input class="i ero-in mono" type="number" min="0" max="${ERO_MAX}" value="${x.ink}" data-ero="${h(s.id)}" aria-label="${h(s.code)} 침식치"><button type="button" class="ordb" data-eb="${h(s.id)}" data-d="1" aria-label="침식치 1 올리기">+</button></td><td data-erol="${h(s.id)}">${h(eroLabel(x.ink))}</td><td>${h(stt) || "—"}</td><td class="nowrap"><a href="#/admin/staff/${h(s.id)}">편집</a> · <a href="#/admin/dm/${encodeURIComponent("s:" + s.id)}">쪽지</a></td></tr>`; }).join("") || '<tr><td colspan="13" class="note">등록된 대원이 없습니다.</td></tr>'}
   </tbody></table></form><p class="note">▲▼로 인사 기록부에 보이는 순서를 바꿉니다. 기수는 1기/2기를 누르면 바로 저장됩니다. 침식치는 칸에 숫자를 적거나 −/+를 누르면 바로 저장되고, 프로필 번짐도 함께 바뀝니다.</p><p class="note">침식치는 0~${ERO_MAX}입니다. 침식치 4마다 프로필 항목이 하나씩 번지고, ${ERO_CURE}는 완치선, ${ERO_MAX}에서는 실종 도장이 자동으로 찍힙니다. 아침 갱신에서 대원마다 그날의 증가(등급 A 1 · B 2 · C 3 · D 4 + 심도 + 사건)와 닻(최대 ${ANCHOR_MAX}, 그날 증가분까지만)을 넣으면 됩니다. 이 정보는 관리자에게만 보입니다.</p>`;
 }
 async function saveStaffRow(s, x) {
@@ -6935,6 +6974,109 @@ const IC_PEN = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L1
 const IC_ERASER = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20h12M5 15l9-9 5 5-9 9H8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 11l5 5" stroke="currentColor" stroke-width="2"/></svg>`;
 const IC_UNDO = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M4 12h10a6 6 0 0 1 0 12h-2" fill="none" stroke="currentColor" stroke-width="2" transform="translate(0 -6)"/></svg>`;
 const IC_REDO = `<svg viewBox="0 0 24 24" aria-hidden="true" style="transform:scaleX(-1)"><path d="M9 7L4 12l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M4 12h10a6 6 0 0 1 0 12h-2" fill="none" stroke="currentColor" stroke-width="2" transform="translate(0 -6)"/></svg>`;
+/* ---------- 쪽지 (관리자 ↔ 대원 · 신청자) ---------- */
+const DMV = "update_v24_dm.sql을 먼저 실행해야 쪽지를 쓸 수 있습니다.";
+const dmErr = x => { const m = String(x && x.message || x); return /dm_|PGRST20[25]|42P01|42883/.test(m + (x && x.code || "")) ? DMV : m === "TOO_FAST" ? "쪽지는 1분에 6통까지 보낼 수 있습니다." : m === "EMPTY" ? "내용을 적어 주세요." : m === "APP_DONE" ? "승인된 신청입니다. 발급받은 사번으로 인증한 뒤 쪽지함에서 이어서 주고받으세요." : errMsg(x); };
+const dmDemoMe = () => D.staff.find(x => x.code === (S.cred || {}).code);
+const dmApi = {
+  async list() { if (DEMO) { const me = dmDemoMe(); return clone((D.dms || []).filter(m => m.staff_id === me.id)); }
+    const d = await q(sb.rpc("dm_list", { p_code: S.cred.code, p_pass: S.cred.pass })); if (d && d.error) throw new Error(d.error); return d.items || []; },
+  async unread() { if (DEMO) { const me = dmDemoMe(); return me ? (D.dms || []).filter(m => m.staff_id === me.id && m.from_admin && !m.read_at).length : 0; }
+    const d = await q(sb.rpc("dm_unread", { p_code: S.cred.code, p_pass: S.cred.pass })); if (d && d.error) throw new Error(d.error); return d.n || 0; },
+  async read() { if (DEMO) { const me = dmDemoMe(); (D.dms || []).forEach(m => { if (m.staff_id === me.id && m.from_admin && !m.read_at) m.read_at = new Date().toISOString(); }); return; }
+    await q(sb.rpc("dm_read", { p_code: S.cred.code, p_pass: S.cred.pass })); },
+  async send(body) { if (DEMO) { const me = dmDemoMe(); D.dms = D.dms || []; D.dms.push({ id: D.dms.length + 1, staff_id: me.id, app_id: null, from_admin: false, body, created_at: new Date().toISOString(), read_at: null }); return; }
+    const d = await q(sb.rpc("dm_send", { p_code: S.cred.code, p_pass: S.cred.pass, p_body: body })); if (d && d.error) throw new Error(d.error); },
+  async appList(t, p) { if (DEMO) { const a = D.apps.find(x => x.ticket === t.trim().toUpperCase()); if (!a || a.pass !== p) throw new Error("AUTH"); (D.dms || []).forEach(m => { if (m.app_id === a.id && m.from_admin && !m.read_at) m.read_at = new Date().toISOString(); }); return { status: a.status, items: clone((D.dms || []).filter(m => m.app_id === a.id)) }; }
+    const d = await q(sb.rpc("dm_app_list", { p_ticket: t, p_pass: p })); if (d && d.error) throw new Error(d.error); return d; },
+  async appSend(t, p, body) { if (DEMO) { const a = D.apps.find(x => x.ticket === t.trim().toUpperCase()); if (!a || a.pass !== p) throw new Error("AUTH"); if (a.status === "approved") throw new Error("APP_DONE"); D.dms = D.dms || []; D.dms.push({ id: D.dms.length + 1, staff_id: null, app_id: a.id, from_admin: false, body, created_at: new Date().toISOString(), read_at: null }); return; }
+    const d = await q(sb.rpc("dm_app_send", { p_ticket: t, p_pass: p, p_body: body })); if (d && d.error) throw new Error(d.error); },
+  async adminAll() { if (DEMO) return clone(D.dms || []);
+    const out = []; for (let from = 0; from < 6000; from += 1000) { const r = await q(sb.from("dm_msgs").select("id,staff_id,app_id,from_admin,body,created_at,read_at").order("id", { ascending: false }).range(from, from + 999)); out.push(...r); if (r.length < 1000) break; }
+    return out.reverse(); },
+  async adminSend(staff, app, body) { if (DEMO) { D.dms = D.dms || []; D.dms.push({ id: D.dms.length + 1, staff_id: staff || null, app_id: staff ? null : app, from_admin: true, body, created_at: new Date().toISOString(), read_at: null }); return; }
+    const d = await q(sb.rpc("dm_admin_send", { p_staff: staff || null, p_app: staff ? null : app, p_body: body })); if (d && d.error) throw new Error(d.error); },
+  async adminRead(staff, app) { if (DEMO) { (D.dms || []).forEach(m => { if (!m.from_admin && !m.read_at && (staff ? m.staff_id === staff : !m.staff_id && m.app_id === app)) m.read_at = new Date().toISOString(); }); return; }
+    await q(sb.rpc("dm_admin_read", { p_staff: staff || null, p_app: staff ? null : app })); },
+  async adminUnread() { if (DEMO) return (D.dms || []).filter(m => !m.from_admin && !m.read_at).length;
+    const r = await sb.from("dm_msgs").select("id", { count: "exact", head: true }).eq("from_admin", false).is("read_at", null); if (r.error) return 0; return r.count || 0; }
+};
+const dmTime = t => { const d = new Date(t); if (isNaN(d)) return ""; const p = n => String(n).padStart(2, "0"); return `${d.getMonth() + 1}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+function dmThread(items, mine) {
+  if (!items.length) return `<p class="note dm-empty">아직 주고받은 쪽지가 없습니다.</p>`;
+  return `<ol class="dm-list">${items.map(m => { const me = mine(m); return `<li class="dm-m ${me ? "me" : "you"}"><div class="dm-b">${linky(m.body)}</div><span class="dm-t mono">${me ? "" : `<b>${m.from_admin ? "관리자" : "보낸 사람"}</b> · `}${dmTime(m.created_at)}${me && m.read_at ? " · 읽음" : ""}</span></li>`; }).join("")}</ol>`;
+}
+const dmCompose = (id, ph) => `<div class="dm-form" id="${id}"><textarea class="i" rows="3" maxlength="2000" placeholder="${ph}"></textarea><div class="dm-fbar"><span class="note">Enter 줄바꿈 · Ctrl+Enter 보내기</span><button class="btn sm" type="button" data-dmsend>보내기</button></div><p class="msg err" hidden></p></div>`;
+function dmBindCompose(form, send, after) {
+  if (!form) return; const ta = form.querySelector("textarea"), er = form.querySelector(".msg"), bt = form.querySelector("[data-dmsend]");
+  const go = async () => { const v = ta.value.trim(); if (!v || bt.disabled) return; bt.disabled = true; er.hidden = true;
+    try { await send(v); ta.value = ""; await after(); } catch (x) { er.textContent = dmErr(x); er.hidden = false; } finally { bt.disabled = false; } };
+  ta.addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); go(); } });
+  bt.onclick = go;
+}
+/* 대원 쪽지함 */
+function pageDm() {
+  const me = boardMe();
+  return `<div class="sec-head"><div><span class="kick">MESSAGE // 쪽지함</span><h2>쪽지함</h2><p>관리자와 주고받는 쪽지입니다. 다른 대원은 볼 수 없습니다.</p></div></div>
+  ${me.state === "out" ? boardAuth().replace("글을 쓰려면 대원 인증이 필요합니다.", "쪽지함을 열려면 대원 인증이 필요합니다.") : `<section class="hf dm-wrap"><span class="hf-tag">INBOX // ${h(S.cred.code)}</span><div id="dmBox"><p class="note">불러오는 중…</p></div>${dmCompose("dmForm", "관리자에게 보낼 내용")}</section>`}`;
+}
+function bindDm() {
+  bindBoardAuth(); const box = document.getElementById("dmBox"); if (!box) return;
+  const draw = async () => { try { const L = await dmApi.list(); box.innerHTML = dmThread(L, m => !m.from_admin); const ol = box.querySelector(".dm-list"); if (ol) ol.scrollTop = ol.scrollHeight;
+      if (L.some(m => m.from_admin && !m.read_at)) { await dmApi.read(); dmPoll(true); } } catch (x) { box.innerHTML = `<p class="msg err">${h(dmErr(x))}</p>`; } };
+  dmBindCompose(document.getElementById("dmForm"), v => dmApi.send(v), draw); draw();
+  const t = setInterval(() => { if (!box.isConnected) return clearInterval(t); if (!document.hidden) draw(); }, 20000);
+}
+const DMN = { t: 0, busy: false, n: -1 };
+function dmBadge(n) {
+  let b = document.getElementById("dmBtn");
+  if (!S.runner || !S.cred || S.admin) { if (b) b.hidden = true; return; }
+  if (!b) { const w = document.getElementById("whoBtn"); if (!w) return; b = document.createElement("a"); b.id = "dmBtn"; b.className = "dm-btn"; b.href = "#/dm"; b.title = "쪽지함"; b.setAttribute("aria-label", "쪽지함");
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 7l9 7 9-7" fill="none" stroke="currentColor" stroke-width="2"/></svg><b class="nbadge" hidden></b>`; w.parentNode.insertBefore(b, w); }
+  b.hidden = false; const nb = b.querySelector(".nbadge"); nb.hidden = !n; nb.textContent = n || "";
+}
+async function dmPoll(force) {
+  if (!S.runner || !S.cred || S.admin) { dmBadge(0); return; }
+  dmBadge(Math.max(0, DMN.n)); if (DMN.busy || (!force && Date.now() - DMN.t < 25000)) return; DMN.busy = true; DMN.t = Date.now();
+  try { const n = await dmApi.unread(); if (DMN.n >= 0 && n > DMN.n) { toast(`<b>✉ 새 쪽지</b> 관리자에게서 쪽지가 ${n - DMN.n}통 왔습니다.`, "#/dm"); chime(); }
+    else if (DMN.n < 0 && n) toast(`<b>✉ 읽지 않은 쪽지 ${n}통</b> 쪽지함에서 확인하세요.`, "#/dm");
+    DMN.n = n; dmBadge(n); } catch (x) { dmBadge(0); } finally { DMN.busy = false; }
+}
+setInterval(() => dmPoll(), 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) dmPoll(true); });
+/* 신청자: 결과 조회 아래 */
+async function dmAppMount(out, t, p, a) {
+  const box = document.createElement("div"); box.className = "dm-app"; out.appendChild(box);
+  const draw = async () => { let d; try { d = await dmApi.appList(t, p); } catch (x) { box.innerHTML = /AUTH/.test(String(x && x.message)) ? "" : `<p class="note">${h(dmErr(x))}</p>`; return; }
+    if (d.status === "approved") { box.innerHTML = d.items.length ? `<p class="note">주고받은 쪽지는 대원 쪽지함으로 옮겨졌습니다. 발급받은 사번으로 인증하면 이어서 볼 수 있습니다.</p>` : ""; return; }
+    box.innerHTML = `<div class="dm-app-h"><b>관리자 쪽지</b><span class="note">심사 중에 관리자와 주고받는 쪽지입니다.</span></div>${dmThread(d.items, m => !m.from_admin)}${dmCompose("dmAppForm", "관리자에게 보낼 내용")}`;
+    const ol = box.querySelector(".dm-list"); if (ol) ol.scrollTop = ol.scrollHeight;
+    dmBindCompose(box.querySelector("#dmAppForm"), v => dmApi.appSend(t, p, v), draw); };
+  await draw();
+}
+/* 관리자 쪽지 탭 */
+const dmKey = m => m.staff_id ? "s:" + m.staff_id : "a:" + m.app_id;
+const dmWho = key => { const [k, id] = [key.slice(0, 1), key.slice(2)];
+  if (k === "s") { const s = S.staff.find(x => x.id === id); return s ? { name: `${s.code} · ${(secOf(s.id).original || {}).name || ""}`, sub: DEPT[s.dept] || "" } : { name: "(삭제된 대원)", sub: "" }; }
+  const a = (S.adm.apps || []).find(x => x.id === id); return a ? { name: `${a.ticket} · ${((a.payload || {}).orig || {}).name || "이름 없음"}`, sub: a.status === "pending" ? "심사 대기 신청" : a.status === "rejected" ? "반려된 신청" : "승인된 신청" } : { name: "(지워진 신청)", sub: "" }; };
+function admDm(arg) { return `<div class="dm-adm" id="dmAdm" data-key="${h(arg || "")}"><p class="note">불러오는 중…</p></div>`; }
+function bindDmAdm(arg) {
+  const root = document.getElementById("dmAdm"); let L = [], key = arg ? decodeURIComponent(arg) : "";
+  const threads = () => { const m = new Map(); for (const x of L) { const k = dmKey(x); const t = m.get(k) || { key: k, last: x, unread: 0, n: 0 }; t.last = x; t.n++; if (!x.from_admin && !x.read_at) t.unread++; m.set(k, t); } return [...m.values()].sort((a, b) => b.last.id - a.last.id); };
+  const draw = () => { const T = threads(); const cur = key ? L.filter(x => dmKey(x) === key) : [];
+    const opts = [...staffSorted().map(s => [`s:${s.id}`, `${s.code} · ${(secOf(s.id).original || {}).name || ""}`]), ...(S.adm.apps || []).filter(a => a.status !== "approved").map(a => [`a:${a.id}`, `신청 ${a.ticket} · ${((a.payload || {}).orig || {}).name || "이름 없음"}${a.status === "rejected" ? " (반려)" : ""}`])];
+    root.innerHTML = `<div class="dm-cols"><aside class="dm-side"><label class="f"><span>새 쪽지 · 받는 사람</span><select class="i" id="dmTo"><option value="">— 대원 또는 신청자 선택 —</option>${opts.map(([k, l]) => `<option value="${h(k)}" ${k === key ? "selected" : ""}>${h(l)}</option>`).join("")}</select></label>
+      <ul class="dm-ths">${T.map(t => { const w = dmWho(t.key); return `<li><a href="#/admin/dm/${encodeURIComponent(t.key)}" class="${t.key === key ? "on" : ""}"><b>${h(w.name)}</b>${t.unread ? `<i class="nbadge">${t.unread}</i>` : ""}<small>${h(w.sub)} · ${dmTime(t.last.created_at)}</small><span>${t.last.from_admin ? "나: " : ""}${h(t.last.body.slice(0, 40))}</span></a></li>`; }).join("") || `<li class="note">아직 쪽지가 없습니다.</li>`}</ul></aside>
+      <section class="dm-main">${key ? `<div class="dm-head"><b>${h(dmWho(key).name)}</b><span class="note">${h(dmWho(key).sub)}</span></div>${dmThread(cur, m => m.from_admin)}${dmCompose("dmAForm", "보낼 내용")}` : `<p class="note">왼쪽에서 대화를 고르거나, 받는 사람을 골라 새 쪽지를 보내세요.</p>`}</section></div>`;
+    const ol = root.querySelector(".dm-list"); if (ol) ol.scrollTop = ol.scrollHeight;
+    root.querySelector("#dmTo").onchange = e => { if (e.target.value) location.hash = "#/admin/dm/" + encodeURIComponent(e.target.value); };
+    if (key) { const [k, id] = [key.slice(0, 1), key.slice(2)]; dmBindCompose(root.querySelector("#dmAForm"), v => dmApi.adminSend(k === "s" ? id : null, k === "a" ? id : null, v), load); } };
+  const load = async () => { try { L = await dmApi.adminAll(); } catch (x) { root.innerHTML = `<p class="msg err">${h(dmErr(x))}</p>`; return; }
+    if (key && L.some(x => dmKey(x) === key && !x.from_admin && !x.read_at)) { const [k, id] = [key.slice(0, 1), key.slice(2)]; try { await dmApi.adminRead(k === "s" ? id : null, k === "a" ? id : null); L.forEach(x => { if (dmKey(x) === key && !x.from_admin) x.read_at = x.read_at || "now"; }); alertPoll(true); } catch (x) {} }
+    const ta = root.querySelector("#dmAForm textarea"), keep = ta && ta.value; draw(); if (keep) root.querySelector("#dmAForm textarea").value = keep; };
+  load();
+  const t = setInterval(() => { if (!root.isConnected) return clearInterval(t); const ta = root.querySelector("#dmAForm textarea"); if (!document.hidden && !(ta && document.activeElement === ta && ta.value)) load(); }, 20000);
+}
 function render(quiet) {
   const [r, a, b] = route();
   document.querySelectorAll("#nav a").forEach(x => x.classList.toggle("on", x.dataset.r === r));
@@ -6943,6 +7085,7 @@ function render(quiet) {
   else if (r === "levels" || r === "entities") { const k = r === "levels" ? "level" : "entity"; if (a) { html = pageGuideDetail(k, a); bind = () => bindGuideDetail(k, a); } else { html = pageGuides(k); bind = () => bindGuides(k); } }
   else if (r === "roadmap") { html = pageRoadmap(); bind = bindRoadmap; }
   else if (r === "board") { if (a) { html = pageBoardPost(a); bind = () => bindBoardPost(a); } else { html = pageBoard(); bind = bindBoard; } }
+  else if (r === "dm") { html = pageDm(); bind = bindDm; }
   else if (r === "canvas") { html = pageCanvas(a); bind = () => bindCanvas(a); }
   else if (r === "apply") { html = a === "out" ? pageApplyOut() : pageApply(); bind = bindApply; }
   else if (r === "request") { html = pageRequest(a); bind = () => bindRequest(a); }
