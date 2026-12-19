@@ -2047,6 +2047,13 @@ td.nowrap{white-space:nowrap}
 .cv-tab-gone.on{color:#d8d4cc;border-color:#8a8a84}.cv-tab-gone.on small{background:#8a8a84;color:#111}
 .cv-wrap[data-board="gone"] .cv-stage{background:#d6d3cc}
 .cv-lock{margin:24px 0;padding:40px 16px;text-align:center;border:1px dashed #3a3a37;color:#9a9a94}
+/* v26: 방랑자 캔버스 진영 */
+.cv-side{display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;margin:0 0 12px;padding:10px 12px;border:1px dashed #3a3a37}
+.cv-side>span{font-weight:700;margin-right:12px;font-size:13px}
+.cv-side button{padding:7px 14px;border:1px solid #3a3a37;background:#0e0e0d;color:#b5b5af;font-weight:700;cursor:pointer}
+.cv-side button+button{margin-left:-1px}
+.cv-side button.on{border-color:var(--y);color:#111;background:var(--y)}
+.cv-side small{flex-basis:100%;margin:4px 0 0;font-size:12px}
 
 </style>
 </head>
@@ -6888,7 +6895,7 @@ const CVS = { busy: false, color: "#111111", size: 8, tool: "pen", tmp: -1 }, CV
 const CV_BOARDS = { f: "F팀", argos: "아르고스의 눈", gone: "저편" };
 const cvb = b => CVX[b] || (CVX[b] = { strokes: new Map(), mine: new Set(), last: "", loaded: false, undo: [], redo: [], who: null });
 /* 진영: 아르고스의 눈 = argos, 방랑자 = 없음(보기만), 나머지 F팀 = f */
-const cvSide = s => !s ? null : s.dept === "argos" ? "argos" : s.dept === "wanderer" ? null : "f";
+const cvSide = s => !s ? null : s.dept === "argos" ? "argos" : s.dept === "wanderer" ? (s.cv_side === "f" || s.cv_side === "argos" ? s.cv_side : null) : "f";
 const cvApi = {
   async load(bd) {
     if (DEMO) { if (bd === "gone" && !canBeyond()) throw new Error("NOT_GONE"); D.canvas = D.canvas || []; return clone(D.canvas.filter(x => !x.deleted && x.board === bd)); }
@@ -6916,6 +6923,8 @@ const cvApi = {
     if (d && d.error) throw new Error(d.error);
   },
   async adminSet(ids, del) { if (DEMO) return cvApi.set(ids, del); await q(sb.rpc("canvas_admin_set", { p_ids: ids, p_deleted: del })); },
+  async side(k) { if (DEMO) { const me = D.staff.find(x => x.code === S.cred.code); if (!me || me.dept !== "wanderer") throw new Error("NOT_WANDERER"); me.cv_side = k; return; }
+    const d = await q(sb.rpc("canvas_side", { p_code: S.cred.code, p_pass: S.cred.pass, p_side: k })); if (d && d.error) throw new Error(d.error); },
   async clearAll(bd) { if (DEMO) { (D.canvas || []).filter(x => x.board === bd).forEach(x => { x.deleted = true; x.updated_at = new Date().toISOString(); }); return; } await q(sb.rpc("canvas_admin_clear", { p_board: bd })); }
 };
 const cvGone = async ts => { if (!S.cred) throw new Error("NOT_GONE"); const d = await q(sb.rpc("gcanvas_since", { p_code: S.cred.code, p_pass: S.cred.pass, p_ts: ts })).catch(gErr); if (d && d.error) throw new Error(d.error); return d.items || []; };
@@ -6927,7 +6936,9 @@ function pageCanvas(arg) {
   const bd = cvBoardOf(arg), me0 = boardMe(), side = cvMine(), me = { state: cvCanDraw(bd) ? "in" : me0.state === "out" ? "out" : "view" }, locked = bd === "gone" && !canBeyond();
   const auth = boardAuth().replace("글을 쓰려면 대원 인증이 필요합니다.", "그림을 그리려면 대원 인증이 필요합니다.").replace(" · 글과 댓글은 <b>익명</b>으로 올라갑니다.", "").replace("사망 · 실종 처리된 대원은 글, 댓글, 좋아요를 쓸 수 없습니다. 읽기만 가능합니다.", "사망 · 실종 처리된 대원은 저편 캔버스에만 그릴 수 있습니다.");
   const tabs = `<div class="cv-tabs" role="tablist">${Object.entries(CV_BOARDS).filter(([k]) => k !== "gone" || canBeyond()).map(([k, l]) => `<a role="tab" class="cv-tab cv-tab-${k} ${k === bd ? "on" : ""}" aria-selected="${k === bd}" href="#/canvas/${k}">${l}${side === k ? `<small>내 진영</small>` : ""}</a>`).join("")}</div>`;
-  const viewNote = me.state === "view" && !locked ? `<p class="note cv-view">${side === "gone" ? `사망 · 실종 처리된 대원은 <a href="#/canvas/gone">저편 캔버스</a>에만 그릴 수 있습니다.` : side ? `${CV_BOARDS[side]} 대원은 이 캔버스를 볼 수만 있습니다. 그리려면 <a href="#/canvas/${side}">${CV_BOARDS[side]} 캔버스</a>로 가 주세요.` : "방랑자는 캔버스를 볼 수만 있습니다."}</p>` : "";
+  const wand = me0.s && me0.s.dept === "wanderer" && me0.state === "in" && side !== "gone";
+  const pickSide = wand ? `<div class="cv-side"><span>방랑자 · 그릴 캔버스</span>${[["f", "F팀"], ["argos", "아르고스의 눈"]].map(([k, l]) => `<button type="button" class="${me0.s.cv_side === k ? "on" : ""}" data-cvside="${k}">${l}</button>`).join("")}<small class="note">언제든 바꿀 수 있고, 인사 기록과 사진은 그대로 방랑자 쪽에 남습니다.</small></div>` : "";
+  const viewNote = me.state === "view" && !locked && !(wand && !side) ? `<p class="note cv-view">${side === "gone" ? `사망 · 실종 처리된 대원은 <a href="#/canvas/gone">저편 캔버스</a>에만 그릴 수 있습니다.` : side && wand ? `지금은 ${CV_BOARDS[side]} 캔버스에 그리도록 골라 두었습니다. 이 캔버스에 그리려면 위에서 진영을 바꿔 주세요.` : side ? `${CV_BOARDS[side]} 대원은 이 캔버스를 볼 수만 있습니다. 그리려면 <a href="#/canvas/${side}">${CV_BOARDS[side]} 캔버스</a>로 가 주세요.` : "방랑자는 캔버스를 볼 수만 있습니다."}</p>` : "";
   const tools = !locked && (me.state === "in" || cvAdminErase()) ? `<div class="cv-bar" role="toolbar" aria-label="캔버스 도구">
       <div class="cv-grp">${me.state === "in" ? `<button type="button" class="cv-t on" data-cvtool="pen" aria-pressed="true" title="펜 (P)">${IC_PEN}<span>펜</span></button>` : ""}<button type="button" class="cv-t ${me.state === "in" ? "" : "on"}" data-cvtool="erase" aria-pressed="${me.state === "in" ? "false" : "true"}" title="지우개 (E)">${IC_ERASER}<span>지우개</span></button></div>
       ${me.state === "in" ? `<div class="cv-grp cv-colors">${CV_COLORS.map(c => `<button type="button" class="cv-c" data-cvc="${c}" style="--c:${c}" aria-label="색 ${c}"></button>`).join("")}<label class="cv-c cv-pick" title="다른 색 고르기"><input type="color" id="cvPick" value="#111111" aria-label="다른 색 고르기"><span>+</span></label></div>
@@ -6938,7 +6949,7 @@ function pageCanvas(arg) {
   return `<div class="sec-head"><div><span class="kick">SHARED BOARD // 공유 캔버스</span><h2>공유 캔버스</h2><p>F팀과 아르고스의 눈이 각자 한 장씩 그리는 벽입니다. 서로의 캔버스를 볼 수는 있지만, 그릴 수 있는 것은 자기 진영의 캔버스뿐입니다. 지우개는 내가 그린 선만 지웁니다.${S.admin ? " 관리자는 대원 인증을 해제한 상태에서 지우개로 모든 선을 지울 수 있습니다." : ""}</p></div><span class="pill mono" id="cvCount">—</span></div>
   ${auth}
   ${tabs}
-  <section class="hf cv-wrap" data-board="${bd}"><span class="hf-tag">CANVAS // ${bd === "argos" ? "EYES OF ARGOS" : bd === "gone" ? "BEYOND" : "F-TEAM"} // ${CV_W}×${CV_H}</span>${viewNote}${tools}
+  <section class="hf cv-wrap" data-board="${bd}"><span class="hf-tag">CANVAS // ${bd === "argos" ? "EYES OF ARGOS" : bd === "gone" ? "BEYOND" : "F-TEAM"} // ${CV_W}×${CV_H}</span>${pickSide}${viewNote}${tools}
     ${locked ? `<p class="cv-lock">이곳은 사망 · 실종 처리된 대원만 볼 수 있습니다.</p>` : `<div class="cv-stage ${me.state === "in" || cvAdminErase() ? "can" : ""}" id="cvStage"><canvas id="cvBase"></canvas><canvas id="cvLive"></canvas><div class="cv-msg" id="cvMsg">불러오는 중…</div></div>`}</section>`;
 }
 function cvDrawStroke(ctx, st, k) {
@@ -6958,6 +6969,9 @@ function cvHit(st, x, y, r) {
 }
 function bindCanvas(arg) {
   bindBoardAuth();
+  document.querySelectorAll("[data-cvside]").forEach(b => b.onclick = async () => { const k = b.dataset.cvside; document.querySelectorAll("[data-cvside]").forEach(x => x.disabled = true);
+    try { await cvApi.side(k); const me = S.staff.find(x => x.code === S.cred.code); if (me) me.cv_side = k; location.hash = "#/canvas/" + k; render("silent"); }
+    catch (x) { document.querySelectorAll("[data-cvside]").forEach(y => y.disabled = false); const m = document.getElementById("cvMsg"); if (m) { m.hidden = false; m.textContent = /canvas_side|PGRST202/.test(String(x && x.message)) ? "update_v26_wander_side.sql을 먼저 실행해야 합니다." : errMsg(x); } } });
   const bd = cvBoardOf(arg), C = cvb(bd);
   const stage = document.getElementById("cvStage"); if (!stage) return;
   const base = document.getElementById("cvBase"), live = document.getElementById("cvLive"), msg = document.getElementById("cvMsg"), cnt = document.getElementById("cvCount");
