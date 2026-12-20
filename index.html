@@ -2156,6 +2156,11 @@ textarea.hw-in{min-height:28px;line-height:1.6}
 .db-ap em{font-style:normal;color:var(--y);font-weight:700;font-size:14px}
 @media(max-width:1000px){.dash.has-ap .dash-bot{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.dash.has-ap .dash-bot{grid-template-columns:minmax(0,1fr)}}
+/* 주변 관계: 줄마다 부가 설명 · 직접 입력 */
+.rel-row{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;align-items:start;padding:8px;border:1px dashed #2f2f2c;margin-bottom:8px}
+.rel-pick{display:flex;flex-direction:column;gap:6px;min-width:0}
+.rel-row .rel-note{grid-column:1/-1}
+@media(max-width:600px){.rel-row{grid-template-columns:minmax(0,1fr) auto}.rel-row .rel-pick:nth-child(2){grid-column:1/2}.rel-row [data-rel-del]{grid-row:1;grid-column:2}}
 
 </style>
 </head>
@@ -4788,6 +4793,19 @@ const DEPT_PICK = ["field", "stabil", "entity", "medical", "none"];
 /* NONE = 부서 없음: 사원증·프로필에는 직급만 보이고 로고가 붙지 않는다 */
 const deptRank = (d, rank) => d === "none" ? String(rank || "연구원") : `${DEPT[d]} · ${rank}`;
 const REL_TYPES = ["가족", "친구", "연인"];
+const REL_ETC = "__etc";
+/* 주변 관계 한 줄: 대원(목록 또는 직접 입력) · 관계(목록 또는 직접 입력) · 이 관계의 부가 설명 */
+function relRowHtml(r, self) {
+  r = r || {}; const code = r.code || "", type = r.type || "";
+  const known = S.staff.some(s => s.code === code), codeEtc = !!code && !known, typeEtc = !!type && !REL_TYPES.includes(type);
+  const who = `<option value="">— 대원 선택 —</option>${S.staff.filter(s => s.code !== self).map(s => `<option value="${h(s.code)}" ${s.code === code ? "selected" : ""}>${h(s.code)} · ${h((s.fields && s.fields.name && s.fields.name.t) || "")}</option>`).join("")}<option value="${REL_ETC}" ${codeEtc ? "selected" : ""}>직접 입력…</option>`;
+  const kind = `${REL_TYPES.map(t => `<option ${t === type ? "selected" : ""}>${t}</option>`).join("")}<option value="${REL_ETC}" ${typeEtc ? "selected" : ""}>직접 입력…</option>`;
+  return `<div class="rel-row"><div class="rel-pick"><select class="i" data-rel-code>${who}</select><input class="i" data-rel-code-x maxlength="30" placeholder="이름 · 사번 (예: 1기 F-07 이도윤)" value="${codeEtc ? h(code) : ""}" ${codeEtc ? "" : "hidden"}></div>
+    <div class="rel-pick"><select class="i" data-rel-type>${kind}</select><input class="i" data-rel-type-x maxlength="20" placeholder="관계 (예: 동기, 사제)" value="${typeEtc ? h(type) : ""}" ${typeEtc ? "" : "hidden"}></div>
+    <button type="button" class="btn sm ghost" data-rel-del>삭제</button>
+    <input class="i rel-note" data-rel-note maxlength="300" placeholder="이 관계에 대한 부가 설명 (선택 · 예: 같은 날 입사한 동기)" value="${h(r.note || "")}"></div>`;
+}
+const relLine = r => `${r.code} (${r.type || "관계"})${r.note ? " : " + r.note : ""}`;
 const MARKS = [["blood", "혈흔"], ["torn", "찢김"], ["damage", "훼손"], ["worn", "낡음"], ["crumple", "구겨짐"], ["crack", "깨짐"], ["hole", "구멍"], ["goo", "오염"], ["rust", "부식"], ["melt", "녹아내림"], ["warp", "울렁임"], ["noise", "노이즈"], ["glitch", "글리치"], ["holo", "몽환"], ["fanfare", "팡파레"], ["curtain", "커튼"], ["missing", "실종 도장"]];
 const OUT_DEPTS = ["argos", "wanderer"], OUT_POS = ["감시의 파수꾼", "죄악 사냥꾼"];
 const isOut = s => !!s && OUT_DEPTS.includes(s.dept);
@@ -4822,7 +4840,7 @@ function displayOf(o) {
   d.hw = [ht, wt].filter(Boolean).join(" · ");
   d.persona = (o.persona_tags || []).join(" · "); d.persona_note = o.persona_note || "";
   d.traits = o.traits || "─"; d.items = o.items || "─";
-  d.rel = [(o.rel_list || []).filter(r => r && r.code).map(r => `${r.code} (${r.type || "관계"})`).join(" · "), o.rel_note || ""].filter(Boolean).join("\n");
+  d.rel = [...(o.rel_list || []).filter(r => r && r.code).map(relLine), o.rel_note || ""].filter(Boolean).join("\n");
   d.badge = o.badge_name || "";
   return d;
 }
@@ -6148,10 +6166,9 @@ function hrForm(P, v = {}, mode = "apply", extra = {}) {
   const val = k => h(v[k] || "");
   const unkB = v.birth === "불명", avgW = /^평균/.test(v.weight || ""), wOff = avgW ? String(v.weight).slice(2).trim() : "";
   const stats = extra.stats || {};
-  const relOpts = (sel) => `<option value="">— 대원 선택 —</option>${S.staff.filter(s => s.code !== extra.self).map(s => `<option value="${h(s.code)}" ${s.code === sel ? "selected" : ""}>${h(s.code)} · ${h((s.fields && s.fields.name && s.fields.name.t) || "")}</option>`).join("")}`;
-  const relRow = (r = {}) => `<div class="rel-row"><select class="i" data-rel-code>${relOpts(r.code)}</select><select class="i" data-rel-type>${REL_TYPES.map(t => `<option ${t === r.type ? "selected" : ""}>${t}</option>`).join("")}</select><button type="button" class="btn sm ghost" data-rel-del>삭제</button></div>`;
+  const relRow = r => relRowHtml(r, extra.self);
   const rels = (v.rel_list || []).length ? v.rel_list.map(relRow).join("") : "";
-  return `<div class="hrf" data-p="${P}" data-mode="${mode}">
+  return `<div class="hrf" data-p="${P}" data-mode="${mode}" data-self="${h(extra.self || "")}">
   <div class="hr-sec"><div class="hr-sh"><span>01</span>기본 인적 사항</div>
     <div class="hr-top">
       <div class="hr-photo"><label class="ph-box" for="${P}photo"><img id="${P}phimg" alt="" ${okPhoto(extra.photo) ? `src="${h(extra.photo)}"` : "hidden"}><span id="${P}phtx" ${okPhoto(extra.photo) ? "hidden" : ""}>사진<br>3 × 4<br><small>눌러서 올리기</small></span></label><input type="file" id="${P}photo" accept="image/*" hidden><button type="button" class="ph-del" id="${P}phdel" ${okPhoto(extra.photo) ? "" : "hidden"}>사진 지우기</button></div>
@@ -6183,7 +6200,7 @@ function hrForm(P, v = {}, mode = "apply", extra = {}) {
   </div>
   <div class="hr-sec"><div class="hr-sh"><span>04</span>주변 관계 <small>(선택)</small></div>
     <div id="${P}rels">${rels}</div><button type="button" class="btn sm ghost" id="${P}reladd">+ 관계 추가</button>
-    ${hrRow("부가 설명", `<textarea class="i" id="${P}relnote" rows="3" maxlength="1500" placeholder="${edit ? "바꿀 때만 적으세요" : "선택 사항 · 위 목록에 없는 관계나 관계에 대한 설명 (예: 1기 F-07과는 같은 날 입사한 동기)"}">${val("rel_note")}</textarea>`)}
+    ${v.rel_note ? hrRow("기존 부가 설명", `<textarea class="i" id="${P}relnote" rows="2" maxlength="1500">${val("rel_note")}</textarea><small class="note">예전 방식으로 적은 설명입니다. 관계마다 옮겨 적은 뒤 비워 주세요.</small>`) : ""}
   </div>
   <div class="hr-sec hr-secret"><div class="hr-sh"><span>05</span>관리자 열람 전용 <small>공개되지 않습니다</small></div>
     ${hrRow("퍼블 여부", `<div class="hr-inline"><label class="ck"><input type="radio" name="${P}pub" value="O" ${v.pub === "O" ? "checked" : ""}> O</label><label class="ck"><input type="radio" name="${P}pub" value="X" ${v.pub === "X" ? "checked" : ""}> X</label></div>`)}
@@ -6209,8 +6226,10 @@ function bindHrForm(P, photo0) {
   if ($("rank")) $("rank").addEventListener("change", () => tot());
   STATS.forEach(([k]) => $("st_" + k).oninput = tot); tot();
   const relBox = $("rels");
-  const wireRel = () => relBox.querySelectorAll("[data-rel-del]").forEach(b => b.onclick = () => b.closest(".rel-row").remove());
-  $("reladd").onclick = () => { if (relBox.children.length >= 6) return; const tmp = document.createElement("div"); tmp.innerHTML = hrForm.__rel ? hrForm.__rel() : ""; relBox.insertAdjacentHTML("beforeend", `<div class="rel-row"><select class="i" data-rel-code><option value="">— 대원 선택 —</option>${S.staff.map(s => `<option value="${h(s.code)}">${h(s.code)} · ${h((s.fields && s.fields.name && s.fields.name.t) || "")}</option>`).join("")}</select><select class="i" data-rel-type>${REL_TYPES.map(t => `<option>${t}</option>`).join("")}</select><button type="button" class="btn sm ghost" data-rel-del>삭제</button></div>`); wireRel(); };
+  const wireRel = () => { relBox.querySelectorAll("[data-rel-del]").forEach(b => b.onclick = () => b.closest(".rel-row").remove());
+    relBox.querySelectorAll("[data-rel-code],[data-rel-type]").forEach(sel => sel.onchange = () => { const x = sel.parentElement.querySelector("input"); const on = sel.value === REL_ETC; x.hidden = !on; if (on) x.focus(); }); };
+  const self = (relBox.closest(".hrf") || {}).dataset ? relBox.closest(".hrf").dataset.self : "";
+  $("reladd").onclick = () => { if (relBox.children.length >= 8) return; relBox.insertAdjacentHTML("beforeend", relRowHtml({}, self)); wireRel(); const n = relBox.lastElementChild.querySelector("select"); if (n) n.focus(); };
   wireRel();
 }
 function alertHr(P, t) { const f = document.querySelector(`.hrf[data-p="${P}"]`); if (!f) return; let m = f.querySelector(".hr-err"); if (!m) { m = document.createElement("p"); m.className = "msg err hr-err"; f.prepend(m); } m.textContent = t; m.scrollIntoView({ block: "center", behavior: RM ? "auto" : "smooth" }); }
@@ -6231,8 +6250,10 @@ function readHr(P, mode = "apply") {
   const tags = g("ptags").split(/[,，、]/).map(x => x.trim()).filter(Boolean);
   if (tags.length) { if (tags.length < 3) err.push("성격 키워드는 3개 이상 적어 주세요."); o.persona_tags = tags; } else if (!edit) { o.persona_tags = []; err.push("성격 키워드는 3개 이상 적어 주세요."); }
   put("persona_note", g("pnote")); put("traits", g("traits")); put("items", g("items"));
-  const rl = [...document.querySelectorAll(`.hrf[data-p="${P}"] .rel-row`)].map(r => ({ code: r.querySelector("[data-rel-code]").value, type: r.querySelector("[data-rel-type]").value })).filter(r => r.code);
+  const rl = [...document.querySelectorAll(`.hrf[data-p="${P}"] .rel-row`)].map(r => { const pick = (s, x) => { const v = r.querySelector(s).value; return v === REL_ETC ? r.querySelector(x).value.trim() : v; };
+    const o = { code: pick("[data-rel-code]", "[data-rel-code-x]"), type: pick("[data-rel-type]", "[data-rel-type-x]") || "관계" }; const n = r.querySelector("[data-rel-note]").value.trim(); if (n) o.note = n; return o; }).filter(r => r.code);
   if (rl.length || !edit) o.rel_list = rl;
+  if (edit && rl.length && !$("relnote")) o.rel_note = "";
   const pubR = document.querySelector(`input[name="${P}pub"]:checked`); if (pubR) o.pub = pubR.value; else if (!edit) o.pub = "";
   put("realname", g("realname")); put("secret", g("secret")); put("acct", g("acct")); put("rel_note", g("relnote"));
   if (!edit && !o.name) err.push("성명은 반드시 적어야 합니다.");
