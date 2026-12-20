@@ -6196,7 +6196,7 @@ function hrForm(P, v = {}, mode = "apply", extra = {}) {
   </div>
   <div class="hr-sec" data-rank="${h(extra.rank || "연구원")}" id="${P}stsec"><div class="hr-sh"><span>03</span>능력치 <em class="mono" id="${P}stot">0 / ${statCap(extra.rank)}</em></div>
     <div class="st-grid">${STATS.map(([k, l]) => `<label class="st-in"><span>${l}</span><input class="i mono" type="number" min="${STAT_MIN}" max="${STAT_MAX}" id="${P}st_${k}" value="${stats[k] ?? ""}" placeholder="${edit ? "-" : STAT_MIN}"></label>`).join("")}</div>
-    <div class="st-bar"><i id="${P}sbar"></i></div><p class="note" style="margin:6px 0 0">항목당 ${STAT_MIN}~${STAT_SOFT} 권장 (${STAT_SOFT} 초과도 ${STAT_MAX}까지 가능), 총합 ${STAT_TOTAL} 이하 · 팀장은 ${STAT_TOTAL + 20} · 죄악 사냥꾼은 ${STAT_HUNTER}${edit ? ". 바꿀 항목만 적으세요." : ""}</p>
+    <div class="st-bar"><i id="${P}sbar"></i></div><p class="note" style="margin:6px 0 0">항목당 ${STAT_MIN}~${STAT_SOFT} 권장 (특수 역할은 95까지 가능), 총합 ${STAT_TOTAL} 이하 · 팀장은 ${STAT_TOTAL + 20} · 죄악 사냥꾼은 ${STAT_HUNTER}${edit ? ". 바꿀 항목만 적으세요." : ""}</p>
   </div>
   <div class="hr-sec"><div class="hr-sh"><span>04</span>주변 관계 <small>(선택)</small></div>
     <div id="${P}rels">${rels}</div><button type="button" class="btn sm ghost" id="${P}reladd">+ 관계 추가</button>
