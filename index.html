@@ -5535,7 +5535,8 @@ function pageHome() {
   const notices = S.notices.length ? S.notices.map((n, i) => `<li><span class="nt-meta">${n.pinned ? "▲ PIN" : "▸ LOG"}${n.day ? ` · D${h(n.day)}` : ""}</span><b>${h(n.title)}</b><p>${h(n.body)}</p></li>`).join("") : `<li><p>게시된 공지가 없습니다.</p></li>`;
   const tiles = FT.map(s => { const u = s.unreadable || 0; return `<a class="stile ${u >= 4 ? "crit" : u ? "warn" : ""}" href="#/staff/${encodeURIComponent(s.code)}" title="${h(s.code)} 판독 불가 ${u}항목"><b>${h(s.code)}</b>${segs(7, 7 - u, "mini")}</a>`; }).join("") || `<span class="note sg-empty">등록된 대원 없음</span>`;
   const ap = S.apst && S.apst.on && !S.apst.err ? S.apst : null;
-  const apTile = ap ? `<a class="db db-ap" href="#/apply" style="--k:3" title="심사 대기 ${+ap.f_pending || 0}건 · 승인 ${+ap.f_approved || 0}건"><span class="db-code">A.01</span><span class="db-t"><b>APPLY</b><small>배속 신청 <em class="mono">${+ap.f_total || 0}</em>건${+ap.f_pending ? ` · 대기 ${+ap.f_pending}` : ""}</small></span><span class="db-hatch"></span></a>` : "";
+  const apN = ap ? (+ap.f_total || 0) + (+ap.out_total || 0) : 0, apP = ap ? (+ap.f_pending || 0) + (+ap.out_pending || 0) : 0;
+  const apTile = ap ? `<a class="db db-ap" href="#/apply" style="--k:3" title="F팀 배속 ${+ap.f_total || 0}건 · 외부인 ${+ap.out_total || 0}건 · 심사 대기 ${apP}건"><span class="db-code">A.01</span><span class="db-t"><b>APPLY</b><small>신청 <em class="mono">${apN}</em>건${apP ? ` · 대기 ${apP}` : ""}</small></span><span class="db-hatch"></span></a>` : "";
   return `<section class="dash${ap ? " has-ap" : ""}" aria-label="F팀 홈페이지 대시보드">
     <div class="dash-top">
       <div class="dt" style="--k:0"><span class="dt-code">LG.01</span><span class="dt-name">LEDGER INTEGRITY</span>${segs(12, Math.round(integ / 100 * 12), "y")}<span class="dt-val mono">${integ.toFixed(1)}%</span></div>
@@ -6923,9 +6924,9 @@ function admNotices() {
 function appCountPanel() {
   const on = !!(S.appcount && S.appcount.on), a = S.apst;
   const now = a && a.err ? `<p class="note" style="margin:10px 0 0">집계를 불러오지 못했습니다. update_v28_appcount.sql을 실행했는지 확인해 주세요.</p>`
-    : a ? `<p class="note" style="margin:10px 0 0">지금 집계: F팀 배속 신청 <b>${+a.f_total || 0}건</b> (대기 ${+a.f_pending || 0} · 승인 ${+a.f_approved || 0}) · 외부인 ${+a.out_total || 0}건은 세지 않습니다.</p>` : "";
-  return frame(`<span class="lab">메인 화면 배속 신청 수</span>
-    <label class="ck" style="margin-top:14px"><input type="checkbox" id="apcOn" ${on ? "checked" : ""}> 메인 화면 아래쪽에 F팀 배속 신청 건수를 보여 줍니다 <small class="note">(받은 전체 건수와 심사 대기 건수. 신청 내용은 보이지 않습니다)</small></label>
+    : a ? `<p class="note" style="margin:10px 0 0">지금 집계: 전체 <b>${(+a.f_total || 0) + (+a.out_total || 0)}건</b> (F팀 배속 ${+a.f_total || 0} · 외부인 ${+a.out_total || 0} · 심사 대기 ${(+a.f_pending || 0) + (+a.out_pending || 0)})</p>` : "";
+  return frame(`<span class="lab">메인 화면 신청 수</span>
+    <label class="ck" style="margin-top:14px"><input type="checkbox" id="apcOn" ${on ? "checked" : ""}> 메인 화면 아래쪽에 신청 건수(F팀 배속 + 외부인)를 보여 줍니다 <small class="note">(받은 전체 건수와 심사 대기 건수. 신청 내용은 보이지 않습니다)</small></label>
     ${now}<span class="note" id="apcMsg"></span>`);
 }
 function alertPanel() {
