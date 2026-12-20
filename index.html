@@ -2054,6 +2054,102 @@ td.nowrap{white-space:nowrap}
 .cv-side button+button{margin-left:-1px}
 .cv-side button.on{border-color:var(--y);color:#111;background:var(--y)}
 .cv-side small{flex-basis:100%;margin:4px 0 0;font-size:12px}
+/* v27: 가로 탭 줄 스크롤 */
+.nav{scrollbar-width:thin;scrollbar-color:#3a3a37 transparent;-webkit-mask-image:none}
+.nav::-webkit-scrollbar,.rtabs::-webkit-scrollbar,.tabs::-webkit-scrollbar,.btabs::-webkit-scrollbar{height:4px}
+.nav::-webkit-scrollbar-thumb,.rtabs::-webkit-scrollbar-thumb,.tabs::-webkit-scrollbar-thumb,.btabs::-webkit-scrollbar-thumb{background:#3a3a37}
+.nav.ov-r,.rtabs.ov-r,.tabs.ov-r,.btabs.ov-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
+.nav.ov-l,.rtabs.ov-l,.tabs.ov-l,.btabs.ov-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px);mask-image:linear-gradient(90deg,transparent,#000 34px)}
+.nav.ov-l.ov-r,.rtabs.ov-l.ov-r,.tabs.ov-l.ov-r,.btabs.ov-l.ov-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent)}
+.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+.tabs>*{flex:none}
+.rtabs{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#3a3a37 transparent;margin:0 0 10px;padding-bottom:2px}
+.rtabs>*{flex:none;white-space:nowrap}
+.ab-realm.rtabs{gap:0}
+.realm-pick .row{gap:6px 16px;flex-wrap:wrap}
+.i3-yr.g12{letter-spacing:-.02em}
+
+/* v27: 메모 게시판 (아르고스의 눈 · 저편) */
+.cork{--ink:#1d3f9a;--ink2:#3c5cb8;--pin:#d0302a;position:relative;padding:clamp(18px,3vw,36px);margin-top:4px;border:10px solid #6b4a2b;border-image:linear-gradient(135deg,#7a5634,#4f341c 40%,#7a5634) 10;box-shadow:inset 0 0 40px rgba(0,0,0,.55),0 18px 40px rgba(0,0,0,.6);
+  background-color:#a8784a;background-image:radial-gradient(rgba(60,30,10,.35) 1px,transparent 1.6px),radial-gradient(rgba(255,230,190,.18) 1px,transparent 1.4px),radial-gradient(rgba(40,20,5,.25) 1.4px,transparent 2px);background-size:7px 7px,11px 11px,17px 17px;background-position:0 0,3px 5px,8px 2px;min-height:420px;overflow:hidden}
+.cork-gone{--ink:#3b3631;--ink2:#5d564d;--pin:#6b6b66;background-color:#6f6a62;filter:saturate(.55);border-image:linear-gradient(135deg,#4a4640,#2e2b27 40%,#4a4640) 10}
+.cork-str{position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.85}
+.cork-str path{fill:none;stroke:#b3241f;stroke-width:1.6;stroke-linecap:round;filter:drop-shadow(0 2px 1px rgba(0,0,0,.45))}
+.cork-gone .cork-str path{stroke:#4c4843}
+.notes{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:30px 26px;align-items:start}
+.mnote{position:relative;display:block;padding:22px 16px 12px;color:var(--ink);text-decoration:none;transform:rotate(var(--rot,0deg));transition:transform .18s;box-shadow:2px 6px 10px rgba(0,0,0,.42);background:#f4efe2;min-width:0}
+a.mnote:hover,a.mnote:focus-visible{transform:rotate(0deg) translateY(-4px) scale(1.03);z-index:3;outline:none}
+.mnote::after{content:"";position:absolute;inset:0;background:var(--tx-crumple) 0 0/220px auto;mix-blend-mode:multiply;opacity:.16;pointer-events:none}
+.n-paper{background:#f2ede0}
+.n-lined{background:#f8f6ef repeating-linear-gradient(transparent 0 23px,#a9c3e6 23px 24px);background-position:0 14px}
+.n-lined::before{content:"";position:absolute;top:0;bottom:0;left:12px;border-left:1px solid #e39a9a;opacity:.8}
+.n-sticky{background:#f6e27a}
+.n-card{background:#fbfaf6;border-top:6px solid #e2dccb}
+.n-torn{background:#efe6d2;clip-path:polygon(0 3%,8% 0,19% 2%,31% 0,44% 3%,58% 0,70% 2%,83% 0,94% 3%,100% 1%,100% 96%,92% 100%,80% 97%,67% 100%,54% 97%,40% 100%,27% 97%,14% 100%,5% 97%,0 100%)}
+.cork-gone .mnote{background-color:#d9d4c8;filter:sepia(.2)}
+.cork-gone .n-sticky{background-color:#cfc6a0}
+.pin{position:absolute;top:-7px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9 0 2px,transparent 3px),radial-gradient(circle at 50% 50%,var(--pin) 0 62%,#00000055 64%,transparent 70%);box-shadow:2px 4px 3px rgba(0,0,0,.45);z-index:3}
+.pin::after{content:"";position:absolute;left:50%;top:12px;width:2px;height:6px;margin-left:-1px;background:#8c8c8c}
+.tape{position:absolute;top:-10px;left:50%;width:74px;height:22px;margin-left:-37px;background:rgba(236,228,200,.75);transform:rotate(-4deg);box-shadow:0 1px 2px rgba(0,0,0,.2);z-index:3}
+.hw-t{display:block;font:400 21px/1.25 "KCC Ahnchangho",var(--disp);color:var(--ink);margin:0 0 6px;word-break:keep-all;overflow-wrap:anywhere}
+.hw-b{font:17px/1.5 "Donoun","KERIS Baeum",sans-serif;color:var(--ink2);margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.mnote .hw-b{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.note-f{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:10px;font:15px "Donoun",sans-serif;color:var(--ink2)}
+.hw-n{display:inline-flex;align-items:center;gap:4px}
+.hw-time{margin-left:auto;font:13px "Donoun",sans-serif;opacity:.75}
+.hw-heart{width:22px;height:20px;overflow:visible}
+.hw-heart path{fill:none;stroke:#c2302a;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.hw-heart .hh-o2{stroke-width:1.1;opacity:.55}
+.hw-heart .hh-s{stroke-width:1.7;opacity:.9}
+.cork-gone .hw-heart path{stroke:#6e4a44}
+.mnote.mod .hw-b{opacity:.55;font-style:italic}
+.n-new{background:#fffdf6 repeating-linear-gradient(transparent 0 27px,#c9d6ea 27px 28px);display:flex;flex-direction:column;gap:6px;transform:rotate(-1.2deg)}
+.hw-lab{font:14px "Donoun",sans-serif;color:var(--ink2);opacity:.8}
+.hw-in{background:transparent;border:0;border-bottom:1.5px dashed rgba(29,63,154,.35);padding:2px 0;width:100%;resize:vertical;outline:none;color:var(--ink)}
+.hw-in::placeholder{color:rgba(60,60,80,.45)}
+.hw-in:focus{border-bottom-color:var(--ink)}
+textarea.hw-in{min-height:28px;line-height:1.6}
+.hw-btn{align-self:flex-end;background:none;border:0;padding:4px 2px;font:400 18px "KCC Ahnchangho",var(--disp);color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-style:wavy;text-decoration-color:rgba(194,48,42,.55);text-underline-offset:5px}
+.hw-btn:hover{color:#c2302a}
+.hw-btn:disabled{opacity:.4}
+.cork .bd-more{text-align:center;margin-top:18px;position:relative;z-index:2}
+.cork .bd-more .hw-btn{background:#f4efe2;padding:6px 14px;box-shadow:2px 4px 6px rgba(0,0,0,.35)}
+.note-load,.note-empty{grid-column:1/-1;text-align:center;color:#f4efe2;padding:30px 0;text-shadow:0 1px 2px #000}
+.cork .msg.err{position:relative;z-index:3;grid-column:1/-1}
+.cork-open{display:flex;flex-direction:column;align-items:center}
+.hw-back{align-self:flex-start;position:relative;z-index:2;background:#f4efe2;padding:4px 12px;font:16px "Donoun",sans-serif;color:#222;text-decoration:none;transform:rotate(-2deg);box-shadow:2px 3px 5px rgba(0,0,0,.4);margin-bottom:18px}
+.cork-open #bdPost{width:100%;display:flex;justify-content:center}
+.note-big{width:min(720px,100%);padding:34px clamp(18px,4vw,40px) 26px;transform:rotate(-.6deg)}
+.note-big .hw-t{font-size:clamp(24px,3vw,30px)}
+.note-big .hw-body{display:block;font-size:18px;margin-top:4px}
+.note-f.big{border-top:1.5px dashed rgba(60,60,80,.25);padding-top:10px;margin-top:16px}
+.hw-like{display:inline-flex;align-items:center;gap:5px;background:none;border:0;padding:2px;cursor:pointer;font:16px "Donoun",sans-serif;color:var(--ink2)}
+.hw-like .hw-heart{width:26px;height:23px}
+.hw-like:not(:disabled):hover .hw-heart{transform:rotate(-6deg) scale(1.1)}
+.hw-like:disabled{cursor:default}
+.hw-act{background:none;border:0;padding:0 2px;font:14px "Donoun",sans-serif;color:var(--ink2);opacity:.75;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.hw-act:hover{opacity:1;color:#c2302a}.hw-act.sure{color:#c2302a;opacity:1}
+.hw-ed{font:13px "Donoun",sans-serif;opacity:.6}
+.hw-cl{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.hw-c{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font:17px/1.5 "Donoun","KERIS Baeum",sans-serif;color:var(--ink2)}
+.hw-c.rp{padding-left:26px}
+.hw-arr{font:18px "KCC Ahnchangho",sans-serif;color:var(--ink);flex:none}
+.hw-cw{font:15px "KCC Ahnchangho",sans-serif;color:var(--ink);flex:none}
+.hw-c.op .hw-cw{color:#c2302a}
+.hw-cb{white-space:pre-wrap;overflow-wrap:anywhere;flex:1 1 200px;min-width:0}
+.hw-cf{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
+.hw-cf .hw-like .hw-heart{width:18px;height:16px}
+.hw-c.mod .hw-cb{opacity:.55;font-style:italic}
+.hw-cform{display:flex;align-items:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap}
+.hw-cform textarea{flex:1 1 220px}
+.hw-cform .msg{flex-basis:100%}
+.hw-rform{padding-left:26px;margin-top:2px}
+.hw-edf{display:flex;flex-direction:column;gap:6px;margin:4px 0;flex:1 1 100%}
+.hw-edf .hw-btn,.hw-edf .hw-act{align-self:flex-end}
+.cork-argos .note-big .pin,.cork-argos .mnote .pin{--pin:#2f5fd0}
+@media(max-width:560px){.notes{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}.mnote{padding:18px 10px 10px}.hw-t{font-size:17px}.hw-b{font-size:15px}.hw-time{flex-basis:100%;margin-left:0}}
+.note-empty{grid-column:2/-1;align-self:center}
+@media(max-width:560px){.note-empty{grid-column:1/-1}}
 
 </style>
 </head>
@@ -2069,9 +2165,8 @@ td.nowrap{white-space:nowrap}
     <a href="#/levels" data-r="levels">레벨 지침서</a>
     <a href="#/entities" data-r="entities">엔티티 대응서</a>
     <a href="#/roadmap" data-r="roadmap">로드맵</a>
-    <a href="#/board" data-r="board">익명 게시판</a>
+    <a href="#/board" data-r="board">게시판</a>
     <a href="#/canvas" data-r="canvas">공유 캔버스</a>
-    <a href="#/beyond" data-r="beyond" hidden>저편</a>
     <a href="#/request" data-r="request">갱신 요청</a>
   </nav>
   <div class="top-r">
@@ -4690,9 +4785,12 @@ const REL_TYPES = ["가족", "친구", "연인"];
 const MARKS = [["blood", "혈흔"], ["torn", "찢김"], ["damage", "훼손"], ["worn", "낡음"], ["crumple", "구겨짐"], ["crack", "깨짐"], ["hole", "구멍"], ["goo", "오염"], ["rust", "부식"], ["melt", "녹아내림"], ["warp", "울렁임"], ["noise", "노이즈"], ["glitch", "글리치"], ["holo", "몽환"], ["fanfare", "팡파레"], ["curtain", "커튼"], ["missing", "실종 도장"]];
 const OUT_DEPTS = ["argos", "wanderer"], OUT_POS = ["감시의 파수꾼", "죄악 사냥꾼"];
 const isOut = s => !!s && OUT_DEPTS.includes(s.dept);
-const genOf = s => +(s && s.gen) === 1 ? 1 : 2;
+const genOf = s => { const g = +(s && s.gen); return g === 1 || g === 3 ? g : 2; };
+const genHas = (s, n) => { const g = genOf(s); return g === 3 || g === n; };
+const genLabel = s => genOf(s) === 3 ? "1·2기" : genOf(s) + "기";
+const genNorm = v => (v = +v) === 1 || v === 3 ? v : 2;
 const GEN_ON = () => !S.staff.length || S.staff.some(x => "gen" in x);
-const GEN_OPTS = [[2, "2기 · 신규 보충 인원"], [1, "1기 · 1기에서 이어지는 캐릭터"]];
+const GEN_OPTS = [[2, "2기 · 신규 보충 인원"], [1, "1기 · 1기에서 이어지는 캐릭터"], [3, "1·2기 모두"]];
 const TPL = {
   level: [["code", "문서 번호"], ["doctitle", "규정명"], ["summary", "개요", "text", 1], ["environment", "환경"], ["hazards", "위험 요소"], ["protocol", "생존 지침", "list"], ["entities", "출현 엔티티"], ["resources", "자원"], ["entrances", "진입 경로"], ["exits", "이탈 경로"], ["remarks", "비고", "text", 1], ["tags", "난이도 키워드 (쉼표로 구분)"], ["image", "사진 주소 (https://…)"], ["image_cap", "사진 설명"]],
   entity: [["code", "문서 번호"], ["doctitle", "규정명"], ["habitat", "출현 레벨"], ["appearance", "외형"], ["behavior", "행동"], ["protocol", "대응 지침", "list"], ["weakness", "유효 수단"], ["remarks", "비고", "text", 1], ["tags", "위험도 키워드 (쉼표로 구분)"], ["image", "사진 주소 (https://…)"], ["image_cap", "사진 설명"]]
@@ -4753,7 +4851,7 @@ const D = DEMO ? (() => {
     mk("STRAY", "wanderer", "", { catch: "", quote: "“출구 봤어요?”", name: "예시 방랑자", gender: "여성", birth: "2004-02-14", look: "찢어진 후드티, 맨발에 가까운 슬리퍼", height: "158", weight: "평균", persona_tags: ["불안함", "끈질김", "솔직함"], traits: "", items: "", rel_list: [] }, "D", 9, "0000", { str: 40, con: 50, siz: 40, dex: 70, int: 50, pow: 45, luck: 70, spot: 60, listen: 65, intu: 70, stealth: 60, research: 30 }, ["torn", "melt", "missing"])
   ];
   return {
-    id, guides, staff: people.map((p, i) => Object.assign(p.row, { gen: [2, 2, 1, 2, 1, 2][i] || 2, sort: (i + 1) * 10 })), secrets: people.map(p => p.sec),
+    id, guides, staff: people.map((p, i) => Object.assign(p.row, { gen: [2, 2, 1, 2, 1, 2][i] || 2, sort: (i + 1) * 10, realms: null })), secrets: people.map(p => p.sec),
     routes: window.SEED.routes.map((r, i) => Object.assign({ id: i + 1 }, r)),
     notices: [{ id: 1, day: 0, title: "보충 인원 배속 안내", body: "S.I.L.T. 상층부의 결정에 따라 F팀에 보충 인원이 배속되었습니다.\n배속 대원은 인사 기록부에서 본인 기록을 확인하십시오.", pinned: true, created_at: "2026-12-01T09:00:00Z" }],
     requests: [], apps: [], day: { day: 3, total: 10 }, undo: {}, bposts: [], bcomments: [], blikes: []
@@ -5006,46 +5104,70 @@ function setWho() {
   else if (S.runner) { b.textContent = S.runner.code; b.className = "who in"; }
   else { b.textContent = "접속"; b.className = "who"; }
   DMN.n = -1; setTimeout(() => dmPoll(true), 0);
-  const nb = document.querySelector('#nav a[data-r="beyond"]'); if (nb) nb.hidden = !canBeyond();
 }
 
 /* ---------- 익명 게시판 ---------- */
-/* ---------- 저편 (사망·실종 대원 전용) ---------- */
-const BR = { g: false, adm: false };
+/* ---------- 진영별 게시판 (f = F팀 익명 게시판 / argos · gone = 메모 게시판) ---------- */
+const REALMS = [["f", "F팀"], ["argos", "아르고스의 눈"], ["gone", "저편"]];
+const REALM_KEYS = REALMS.map(r => r[0]);
+const REALM_NAME = { f: "F팀", argos: "아르고스의 눈", gone: "저편" };
+const BR = { realm: "f", g: false, adm: false, admRealm: "f" };
 const BT = k => (BR.adm ? "gb_" : "board_") + k;
-const BH = () => BR.g ? "#/beyond" : "#/board";
+const BH = () => "#/board/" + BR.realm;
 const isGone = s => !!s && (!!s.dead || (s.marks || []).includes("missing"));
-const canBeyond = () => S.admin || (!!S.runner && isGone(S.staff.find(x => x.code === S.runner.code)));
-const ghostSwap = () => { D.gposts = D.gposts || []; D.gcomments = D.gcomments || []; D.glikes = D.glikes || [];
-  [D.bposts, D.gposts] = [D.gposts, D.bposts]; [D.bcomments, D.gcomments] = [D.gcomments, D.bcomments]; [D.blikes, D.glikes] = [D.glikes, D.blikes]; };
-const GV = "update_v25_beyond.sql을 먼저 실행해야 합니다.";
-const gErr = x => { const m = String(x && x.message || ""); if (/gboard_|gcanvas_|gb_posts|PGRST202|PGRST205/.test(m + (x && x.code || ""))) throw new Error(GV); throw x; };
+const meStaff = () => S.runner ? S.staff.find(x => x.code === S.runner.code) : null;
+const realmLive = s => !s ? [] : s.dept === "argos" ? ["argos"] : s.dept === "wanderer" ? (s.realms || []).filter(r => r === "f" || r === "argos") : ["f"];
+const realmOwn = s => !s ? [] : isGone(s) ? (s.board_ok ? ["gone", ...realmLive(s)] : ["gone"]) : realmLive(s);
+const realmView = s => { if (!s) return []; const v = new Set([...realmOwn(s), ...(s.realms || []), ...(isGone(s) ? realmLive(s) : [])]); return REALM_KEYS.filter(k => v.has(k)); };
+const viewRealms = () => S.admin ? REALM_KEYS.slice() : realmView(meStaff());
+const canWrite = r => realmOwn(meStaff()).includes(r);
+const canBeyond = () => viewRealms().includes("gone");
+const hwDate = t => { const d = new Date(t); if (isNaN(d)) return ""; const p2 = n => String(n).padStart(2, "0"); return `${d.getMonth() + 1}월 ${d.getDate()}일 ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
+const defRealm = () => { const v = viewRealms(), o = realmOwn(meStaff()).filter(r => v.includes(r)); return o[0] || v[0] || "f"; };
+const nbSwap = r => { D.nb = D.nb || {}; const n = D.nb[r] || (D.nb[r] = { p: r === "gone" ? (D.gposts || []) : [], c: r === "gone" ? (D.gcomments || []) : [], l: r === "gone" ? (D.glikes || []) : [] });
+  [D.bposts, n.p] = [n.p, D.bposts]; [D.bcomments, n.c] = [n.c, D.bcomments]; [D.blikes, n.l] = [n.l, D.blikes]; };
+const GV = "update_v27_realms.sql을 먼저 실행해야 합니다.";
+const gErr = x => { const m = String(x && x.message || ""); if (/nboard_|canvas_view|my_realms|gb_posts|PGRST202|PGRST205|42883/.test(m + (x && x.code || ""))) throw new Error(GV); throw x; };
+const credArgs = () => ({ p_code: S.cred ? S.cred.code : null, p_pass: S.cred ? S.cred.pass : null });
 { const f = { list: api.boardList.bind(api), get: api.boardGet.bind(api), call: api.boardCall.bind(api), adm: api.boardAdmin.bind(api), set: api.boardAdminSet.bind(api), del: api.boardAdminDel.bind(api) };
-  const demoG = async (fn, me) => { if (!D._bseed) { const g = BR.g; BR.g = false; await f.list(0); BR.g = g; } ghostSwap(); const bo = me && me.board_ok; if (me) me.board_ok = true; try { return await fn(); } finally { if (me) me.board_ok = bo; ghostSwap(); } };
-  api.boardList = async page => { if (!BR.g) return f.list(page); if (DEMO) { if (!canBeyond()) throw new Error("NOT_GONE"); return demoG(() => f.list(page)); }
-    const d = await q(sb.rpc("gboard_list", { p_code: S.cred ? S.cred.code : null, p_pass: S.cred ? S.cred.pass : null, p_page: page || 0 })).catch(gErr); if (d && d.error) throw new Error(d.error); return d || []; };
-  api.boardGet = async (id, cred) => { if (!BR.g) return f.get(id, cred); if (DEMO) { if (!canBeyond()) throw new Error("NOT_GONE"); return demoG(() => f.get(id, cred)); }
-    const d = await q(sb.rpc("gboard_get", { p_post: id, p_code: cred ? cred.code : null, p_pass: cred ? cred.pass : null })).catch(gErr); if (d && d.error) throw new Error(d.error); return d; };
-  api.boardCall = async (fn, cred, args) => { if (!BR.g || !/^board_(write|comment|like|edit|delete)$/.test(fn)) return f.call(fn, cred, args);
-    if (DEMO) { const me = D.staff.find(x => x.code === cred.code); if (!me) throw new Error("AUTH"); if (!isGone(me)) throw new Error("NOT_GONE"); return demoG(() => f.call(fn, cred, args), me); }
-    const d = await q(sb.rpc("g" + fn, Object.assign({ p_code: cred.code, p_pass: cred.pass }, args))).catch(gErr); if (d && d.error) throw new Error(d.error); return d; };
-  const admWrap = fn => async (...a) => { if (!BR.adm || !DEMO) return fn(...a).catch(x => BR.adm ? gErr(x) : Promise.reject(x)); ghostSwap(); try { return await fn(...a); } finally { ghostSwap(); } };
-  api.boardAdmin = admWrap(f.adm); api.boardAdminSet = admWrap(f.set); api.boardAdminDel = admWrap(f.del); }
+  const demoCan = (r, w) => { if (S.admin && !w) return; const me = D.staff.find(x => x.code === (S.cred || {}).code); if (!me) throw new Error("AUTH"); if (!(w ? realmOwn(me) : realmView(me)).includes(r)) throw new Error("NO_REALM"); return me; };
+  const demoN = async (r, fn, me) => { if (!D._bseed) { const g = BR.g; BR.g = false; await f.list(0); BR.g = g; } nbSwap(r); const bo = me && me.board_ok, dd = me && me.dead, mk = me && me.marks; if (me) { me.board_ok = true; }
+    try { return await fn(); } finally { if (me) me.board_ok = bo; nbSwap(r); } };
+  api.boardList = async page => { const r = BR.realm;
+    if (DEMO) { demoCan(r, false); return r === "f" ? f.list(page) : demoN(r, () => f.list(page)); }
+    const d = r === "f" ? await q(sb.rpc("board_list", Object.assign({ p_page: page || 0 }, credArgs()))).catch(gErr) : await q(sb.rpc("nboard_list", Object.assign({ p_realm: r, p_page: page || 0 }, credArgs()))).catch(gErr);
+    if (d && d.error) throw new Error(d.error); return d || []; };
+  api.boardGet = async (id, cred) => { const r = BR.realm;
+    if (DEMO) { demoCan(r, false); return r === "f" ? f.get(id, cred) : demoN(r, () => f.get(id, cred)); }
+    if (r === "f") return f.get(id, cred);
+    const d = await q(sb.rpc("nboard_get", { p_post: id, p_code: cred ? cred.code : null, p_pass: cred ? cred.pass : null })).catch(gErr); if (d && d.error) throw new Error(d.error); return d; };
+  api.boardCall = async (fn, cred, args) => { const r = BR.realm, w = /^board_(write|comment|like|edit|delete)$/.test(fn);
+    if (DEMO) { if (w && fn !== "board_delete" && fn !== "board_edit") demoCan(r, true); return r === "f" || !w ? f.call(fn, cred, args) : demoN(r, () => f.call(fn, cred, args), D.staff.find(x => x.code === cred.code)); }
+    if (r === "f" || !w) return f.call(fn, cred, args);
+    const d = await q(sb.rpc("n" + fn, Object.assign(fn === "board_write" ? { p_realm: r } : {}, { p_code: cred.code, p_pass: cred.pass }, args))).catch(gErr); if (d && d.error) throw new Error(d.error); return d; };
+  const admWrap = fn => async (...a) => { const r = BR.admRealm; BR.adm = r !== "f"; if (!DEMO) return fn(...a).catch(x => BR.adm ? gErr(x) : Promise.reject(x)); if (r === "f") return fn(...a); nbSwap(r); try { return await fn(...a); } finally { nbSwap(r); } };
+  api.boardAdmin = admWrap(async () => { const d = await f.adm(); if (!DEMO && BR.adm) { d.posts = d.posts.filter(p => (p.realm || "gone") === BR.admRealm); const ids = new Set(d.posts.map(p => p.id)); d.comments = d.comments.filter(c => ids.has(c.post_id)); } return d; });
+  api.boardAdminSet = admWrap(f.set); api.boardAdminDel = admWrap(f.del); }
 const MODTXT = (m, k) => `관리자가 ${m === "deleted" ? "삭제한" : "숨긴"} ${k === "post" ? "글" : "댓글"}입니다.`;
 const ago = ts => { const d = (Date.now() - new Date(ts)) / 1000; if (d < 60) return "방금"; if (d < 3600) return Math.floor(d / 60) + "분 전"; if (d < 86400) return Math.floor(d / 3600) + "시간 전"; if (d < 86400 * 7) return Math.floor(d / 86400) + "일 전"; const t = new Date(ts); return `${t.getMonth() + 1}/${t.getDate()}`; };
 const IC_HEART = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.2 12.9a4.7 4.7 0 0 1 6.6-6.7L12 7.4l1.2-1.2a4.7 4.7 0 0 1 6.6 6.7Z"/></svg>`;
 const IC_BELL = `<svg viewBox="0 0 24 24" aria-hidden="true" class="bell"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>`;
 const IC_CMT = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4Z"/></svg>`;
-function boardMe() { if (!S.runner) return { state: "out" }; const s = S.staff.find(x => x.code === S.runner.code); if (BR.g) return isGone(s) ? { state: "in", s } : { state: "deny", s }; if (s && (s.dead || (s.marks || []).includes("missing")) && !s.board_ok) return { state: "gone", s }; return { state: "in", s }; }
-function boardAuth() {
-  const me = boardMe();
-  if (BR.g) { const out = `<button class="btn ghost sm" type="button" id="bdOut">인증 해제</button>`;
-    if (me.state === "in") return `<div class="bd-me"><span class="bd-dot on"></span><span>인증됨 · <b>${h(S.runner.code)}</b> · 글과 댓글은 <b>익명</b>으로 올라갑니다.</span>${out}</div>`;
-    if (me.state === "deny") return `<div class="bd-me gone"><span class="bd-dot"></span><span><b>${h(S.runner.code)}</b> · 이곳은 사망 · 실종 처리된 대원만 들어올 수 있습니다.</span>${out}</div>`;
-    const BG = BR.g; BR.g = false; const f = boardAuth(); BR.g = BG; return f.replace("글을 쓰려면 대원 인증이 필요합니다.", "사망 · 실종 처리된 대원으로 인증해야 들어올 수 있습니다."); }
-  if (me.state === "in") return `<div class="bd-me"><span class="bd-dot on"></span><span>인증됨 · <b>${h(S.runner.code)}</b> · 글과 댓글은 <b>익명</b>으로 올라갑니다.</span><button class="btn ghost sm bd-bell" type="button" id="bdBell" aria-expanded="false">${IC_BELL}알림<b class="nbadge" id="bdBellN" hidden></b></button><button class="btn ghost sm" type="button" id="bdOut">인증 해제</button></div><div class="bd-inbox" id="bdInbox" hidden></div>`;
-  if (me.state === "gone") return `<div class="bd-me gone"><span class="bd-dot"></span><span><b>${h(S.runner.code)}</b> · 사망 · 실종 처리된 대원은 글, 댓글, 좋아요를 쓸 수 없습니다. 읽기만 가능합니다.</span><button class="btn ghost sm" type="button" id="bdOut">인증 해제</button></div>`;
-  return `<form class="bd-login" id="bdLog"><span class="bd-dot"></span><span class="bd-lt">글을 쓰려면 대원 인증이 필요합니다.</span><input class="i" id="bdCode" placeholder="사번 / 코드네임" autocomplete="username" required><input class="i" id="bdPass" type="password" placeholder="접속 코드" autocomplete="current-password" required><button class="btn sm" type="submit">인증</button><span class="msg err" id="bdErr" hidden></span></form>`;
+function boardMe(realm) { realm = realm || BR.realm || "f"; if (!S.runner) return { state: "out" }; const s = meStaff();
+  if (realmOwn(s).includes(realm)) return { state: "in", s }; if (realmView(s).includes(realm)) return { state: isGone(s) ? "gone" : "view", s }; return { state: "deny", s }; }
+function boardAuth(realm) {
+  realm = realm || BR.realm || "f"; const me = boardMe(realm), out = `<button class="btn ghost sm" type="button" id="bdOut">인증 해제</button>`;
+  if (me.state === "out") return `<form class="bd-login" id="bdLog"><span class="bd-dot"></span><span class="bd-lt">게시판과 캔버스는 인증한 대원만 볼 수 있습니다.</span><input class="i" id="bdCode" placeholder="사번 / 코드네임" autocomplete="username" required><input class="i" id="bdPass" type="password" placeholder="접속 코드" autocomplete="current-password" required><button class="btn sm" type="submit">인증</button><span class="msg err" id="bdErr" hidden></span></form>`;
+  const code = `<b>${h(S.runner.code)}</b>`;
+  if (me.state === "in") return realm === "f" ? `<div class="bd-me"><span class="bd-dot on"></span><span>인증됨 · ${code} · 글과 댓글은 <b>익명</b>으로 올라갑니다.</span><button class="btn ghost sm bd-bell" type="button" id="bdBell" aria-expanded="false">${IC_BELL}알림<b class="nbadge" id="bdBellN" hidden></b></button>${out}</div><div class="bd-inbox" id="bdInbox" hidden></div>`
+    : `<div class="bd-me"><span class="bd-dot on"></span><span>인증됨 · ${code} · 메모는 <b>익명</b>으로 붙습니다.</span>${out}</div>`;
+  if (me.state === "gone") return `<div class="bd-me gone"><span class="bd-dot"></span><span>${code} · 사망 · 실종 처리된 대원은 여기서는 읽기만 할 수 있습니다. 쓰는 곳은 저편입니다.</span>${out}</div>`;
+  if (me.state === "view") return `<div class="bd-me"><span class="bd-dot"></span><span>${code} · ${h(REALM_NAME[realm])} 쪽은 볼 수만 있습니다.</span>${out}</div>`;
+  const any = me.s && realmView(me.s).length;
+  return `<div class="bd-me gone"><span class="bd-dot"></span><span>${code} · ${any ? "인증됨 · 이 진영 게시판은 열려 있지 않습니다." : "볼 수 있는 게시판이 없습니다. 관리자에게 문의해 주세요."}</span>${out}</div>`;
+}
+function realmTabs(base, cur, list) {
+  return `<div class="rtabs" role="tablist">${list.map(k => `<a role="tab" class="cv-tab cv-tab-${k} ${k === cur ? "on" : ""}" aria-selected="${k === cur}" href="${base}/${k}">${h(REALM_NAME[k])}${realmOwn(meStaff()).includes(k) ? `<small>내 진영</small>` : ""}</a>`).join("")}</div>`;
 }
 async function drawInbox() {
   const box = document.getElementById("bdInbox"); if (!box || !S.cred) return; box.innerHTML = `<p class="note">불러오는 중…</p>`;
@@ -5081,16 +5203,13 @@ async function notePoll(force) {
 setInterval(() => notePoll(), 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) notePoll(true); });
 function pageBoard() {
-  const me = boardMe(), shut = BR.g && me.state !== "in" && !S.admin;
-  if (BR.g) return `<div class="sec-head"><div><span class="kick">BEYOND // 저편</span><h2>저편 게시판</h2><p>사망 · 실종 처리된 대원만 읽고 쓸 수 있는 곳입니다. 작성자는 드러나지 않으며, 관리자만 확인할 수 있습니다. 함께 그리는 <a href="#/canvas/gone">저편 캔버스</a>도 있습니다.</p></div></div>
-  ${boardAuth()}
-  ${shut ? "" : (me.state === "in" ? `<section class="hf bd-write" id="bdWrite"><span class="hf-tag">NEW POST // 글쓰기</span>
-    <form class="form" id="bdF"><input class="i bd-ti" id="bdTitle" maxlength="60" placeholder="제목" required>
-      <textarea class="i" id="bdBody" rows="5" maxlength="3000" placeholder="내용을 적어 주세요. 익명으로 올라갑니다." required></textarea>
-      <div class="bd-fr"><span class="mono note" id="bdCnt">0 / 3000</span><span class="msg err" id="bdFErr" hidden></span><button class="btn" type="submit">익명으로 올리기</button></div></form></section>` : "") +
-  `<section class="hf bd-list"><span class="hf-tag">FEED // 저편</span><div id="bdList"><p class="note">불러오는 중…</p></div><div class="bd-more"><button class="btn ghost sm" type="button" id="bdMore" hidden>더 보기</button></div></section>`}`;
-  return `<div class="sec-head"><div><span class="kick">ANONYMOUS CHANNEL // 대나무숲</span><h2>익명 게시판</h2><p>인증한 대원만 글, 댓글, 좋아요를 남길 수 있습니다. 작성자는 드러나지 않으며, 관리자만 확인할 수 있습니다.</p></div></div>
-  ${boardAuth()}
+  const r = BR.realm, list = viewRealms(), me = boardMe(r);
+  const head = `<div class="sec-head"><div><span class="kick">BOARD // 게시판</span><h2>게시판</h2><p>진영마다 따로 쓰는 익명 게시판입니다. 자기 진영 게시판에만 쓸 수 있고, 관리자가 열어 준 진영은 볼 수 있습니다. 작성자는 관리자만 확인할 수 있습니다.</p></div></div>`;
+  if (me.state === "out" && !S.admin) return head + boardAuth(r);
+  const tabs = list.length ? realmTabs("#/board", r, list) : "";
+  if (!list.includes(r)) return head + boardAuth(r) + tabs + `<p class="cv-lock">${list.length ? "이 게시판을 볼 수 있는 권한이 없습니다." : "볼 수 있는 게시판이 없습니다. 관리자에게 문의해 주세요."}</p>`;
+  if (r !== "f") return head + boardAuth(r) + tabs + memoBody(r, me);
+  return head + boardAuth(r) + tabs + `
   ${me.state === "in" ? `<section class="hf bd-write" id="bdWrite"><span class="hf-tag">NEW POST // 글쓰기</span>
     <form class="form" id="bdF"><input class="i bd-ti" id="bdTitle" maxlength="60" placeholder="제목" required>
       <textarea class="i" id="bdBody" rows="5" maxlength="3000" placeholder="내용을 적어 주세요. 익명으로 올라갑니다." required></textarea>
@@ -5108,8 +5227,9 @@ function bindBoardAuth() {
   const o = document.getElementById("bdOut"); if (o) o.onclick = () => { S.runner = null; S.cred = null; S.bnote = null; store.set("async_runner", null); setWho(); render("silent"); };
   const bell = document.getElementById("bdBell"); if (bell) { bell.onclick = () => { const box = document.getElementById("bdInbox"); const open = box.hidden; box.hidden = !open; bell.setAttribute("aria-expanded", open ? "true" : "false"); if (open) drawInbox(); }; notePoll(true); }
 }
+const boardOpen = () => viewRealms().includes(BR.realm) && (!!S.runner || S.admin);
 function bindBoard() {
-  bindBoardAuth(); let page = 0, all = []; if (BR.g && boardMe().state !== "in" && !S.admin) return;
+  bindBoardAuth(); let page = 0, all = []; if (!boardOpen()) return; if (BR.realm !== "f") return bindMemo();
   const load = async () => { const box = document.getElementById("bdList"); if (!box) return; try { const L = await api.boardList(page); all = all.concat(L);
       box.innerHTML = all.length ? all.map(bdRow).join("") : `<p class="empty">아직 글이 없습니다.</p>`; const m = document.getElementById("bdMore"); if (m) m.hidden = L.length < 20; }
     catch (x) { box.innerHTML = `<p class="msg err">${h(errMsg(x))}</p>`; } };
@@ -5121,11 +5241,12 @@ function bindBoard() {
     catch (x) { err.textContent = errMsg(x); err.hidden = false; b.disabled = false; } };
 }
 function pageBoardPost(id) {
-  if (BR.g && boardMe().state !== "in" && !S.admin) return `<p><a href="#/beyond" class="back">← 저편 게시판</a></p>${boardAuth()}`;
-  return `<p><a href="${BH()}" class="back">← ${BR.g ? "저편 게시판" : "익명 게시판"}</a></p>${boardAuth()}<div id="bdPost"><section class="hf"><p class="note">불러오는 중…</p></section></div>`;
+  if (!boardOpen()) return `<p><a href="#/board" class="back">← 게시판</a></p>${boardAuth()}${S.runner ? `<p class="cv-lock">이 게시판을 볼 수 있는 권한이 없습니다.</p>` : ""}`;
+  if (BR.realm !== "f") return boardAuth() + pageMemoPost();
+  return `<p><a href="${BH()}" class="back">← ${REALM_NAME[BR.realm]} 게시판</a></p>${boardAuth()}<div id="bdPost"><section class="hf"><p class="note">불러오는 중…</p></section></div>`;
 }
 function bindBoardPost(id) {
-  bindBoardAuth(); const can = boardMe().state === "in";
+  bindBoardAuth(); if (!boardOpen()) return; if (BR.realm !== "f") return bindMemoPost(id); const can = boardMe().state === "in";
   const draw = async () => { const box = document.getElementById("bdPost"); if (!box) return;
     let p; try { p = await api.boardGet(id, S.cred); } catch (x) { box.innerHTML = `<section class="hf"><p class="msg err">${h(errMsg(x))}</p></section>`; return; }
     if (p.mod) { box.innerHTML = `<article class="hf bd-post mod"><span class="hf-tag">POST // ${p.mod === "deleted" ? "DELETED" : "HIDDEN"}</span><p class="bd-modtx big">${MODTXT(p.mod, "post")}</p></article>`; return; }
@@ -5167,6 +5288,77 @@ function bindBoardPost(id) {
       try { await api.boardCall("board_comment", S.cred, { p_post: id, p_body: document.getElementById("bdCBody").value, p_parent: null }); draw(); } catch (x) { err.textContent = errMsg(x); err.hidden = false; b.disabled = false; } };
   };
   const alert2 = x => { const m = document.createElement("p"); m.className = "msg err"; m.textContent = errMsg(x); const box = document.getElementById("bdPost"); box.prepend(m); setTimeout(() => m.remove(), 4000); };
+  draw();
+}
+
+/* ---------- 메모 게시판 (아르고스의 눈 · 저편) ---------- */
+const hsh = t => { let x = 2166136261; for (const c of String(t)) { x ^= c.charCodeAt(0); x = Math.imul(x, 16777619); } return x >>> 0; };
+const HW_HEART = (on, k) => `<svg viewBox="0 0 40 36" class="hw-heart${on ? " on" : ""}" aria-hidden="true"><path class="hh-o" d="M20 32.5C11 25 3.5 19 4.2 11.3 4.8 5.2 12.4 2.2 17.3 6.6 18.7 7.9 19.6 9.4 20.1 10.8 20.8 8.7 22.6 6.2 25.4 4.9 30.8 2.5 36.4 6.4 35.8 12.4 35.1 19.3 28.6 24.6 20 32.5Z"/><path class="hh-o2" d="M19.4 31.6C10.6 24.3 4.9 18.3 5.6 11.7 6.2 6.6 12.6 4 16.8 7.9M21.3 9.8C22.6 6.8 26.9 4.2 31 5.6 35 7 35.4 11.5 34.4 15.2 33 20.4 27 25.2 20.6 31.4"/>${on ? `<path class="hh-s" d="M8.5 9.5 12 7.2M7 13.2 15.8 7.5M7.6 16.4 18.4 9.4M9.4 19 22.4 10.6M11.6 21.4 26 12M14 23.5 29.6 13.4M16.4 25.6 32.6 15M18.6 27.6 33.6 18.4M21 29 30.6 22.6M23.4 7.6 27.6 5.2"/>` : ""}</svg>`;
+const NOTE_KINDS = ["paper", "lined", "sticky", "card", "torn"];
+function noteRow(p, i) {
+  const r = hsh(p.id), rot = ((r % 9) - 4) * 0.9, kind = NOTE_KINDS[r % NOTE_KINDS.length], tape = r % 4 === 0;
+  if (p.mod) return `<div class="mnote n-${kind} mod" style="--rot:${rot}deg" data-nid="${h(p.id)}">${tape ? `<i class="tape"></i>` : `<i class="pin"></i>`}<p class="hw-b">${MODTXT(p.mod, "post")}</p></div>`;
+  return `<a class="mnote n-${kind}" style="--rot:${rot}deg" href="${BH()}/${encodeURIComponent(p.id)}" data-nid="${h(p.id)}">${tape ? `<i class="tape"></i>` : `<i class="pin"></i>`}<b class="hw-t">${h(p.title)}</b><p class="hw-b">${h(String(p.preview || "").slice(0, 120))}</p><span class="note-f"><span class="hw-n">${HW_HEART(false)}${p.like_count | 0}</span><span class="hw-n">↳ ${p.comment_count | 0}</span><span class="hw-time">${h(ago(p.created_at))}</span></span></a>`;
+}
+function memoBody(r, me) {
+  return `<section class="cork cork-${r}" id="mbBoard"><svg class="cork-str" id="mbStr" aria-hidden="true"></svg>
+    <div class="notes" id="bdList">${me.state === "in" ? `<form class="mnote n-new" id="bdF"><i class="pin"></i><span class="hw-lab">새 메모</span><input class="hw-t hw-in" id="bdTitle" maxlength="60" placeholder="제목" required><textarea class="hw-b hw-in" id="bdBody" rows="5" maxlength="3000" placeholder="적을 내용. 이름 없이 붙습니다." required></textarea><span class="msg err" id="bdFErr" hidden></span><button class="hw-btn" type="submit">붙이기 →</button></form>` : ""}<p class="hw-b note-load">불러오는 중…</p></div>
+    <div class="bd-more"><button class="hw-btn" type="button" id="bdMore" hidden>더 보기</button></div></section>`;
+}
+function corkStrings() {
+  const bd = document.getElementById("mbBoard"), svg = document.getElementById("mbStr"); if (!bd || !svg) return;
+  const R = bd.getBoundingClientRect(); svg.setAttribute("viewBox", `0 0 ${R.width} ${R.height}`); svg.setAttribute("width", R.width); svg.setAttribute("height", R.height);
+  const pins = [...bd.querySelectorAll(".notes > .mnote:not(.n-new) .pin")].map(p => { const b = p.getBoundingClientRect(); return [b.left + b.width / 2 - R.left, b.top + b.height / 2 - R.top]; });
+  let d = ""; for (let i = 1; i < pins.length; i++) { const [a, b] = [pins[i - 1], pins[i]]; if (hsh(i + "s") % 3 === 0) continue; const mx = (a[0] + b[0]) / 2, my = Math.max(a[1], b[1]) + 18 + Math.abs(a[0] - b[0]) * .06; d += `M${a[0].toFixed(1)} ${a[1].toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`; }
+  svg.innerHTML = d ? `<path d="${d}"/>` : "";
+}
+function bindMemo() {
+  let page = 0, all = []; const box = document.getElementById("bdList");
+  const load = async () => { try { const L = await api.boardList(page); all = all.concat(L); box.querySelectorAll(".mnote:not(.n-new), .note-load, .note-empty").forEach(e => e.remove());
+      box.insertAdjacentHTML("beforeend", all.length ? all.map(noteRow).join("") : `<p class="hw-b note-empty">아직 붙은 메모가 없습니다.</p>`); const m = document.getElementById("bdMore"); if (m) m.hidden = L.length < 30; requestAnimationFrame(corkStrings); }
+    catch (x) { box.querySelectorAll(".note-load").forEach(e => e.remove()); box.insertAdjacentHTML("beforeend", `<p class="msg err">${h(errMsg(x))}</p>`); } };
+  load(); const m = document.getElementById("bdMore"); if (m) m.onclick = () => { page++; load(); };
+  const ro = new ResizeObserver(() => corkStrings()); ro.observe(document.getElementById("mbBoard"));
+  const f = document.getElementById("bdF"); if (!f) return;
+  f.onsubmit = async e => { e.preventDefault(); const err = document.getElementById("bdFErr"); err.hidden = true; const b = f.querySelector("button[type=submit]"); b.disabled = true;
+    try { const r = await api.boardCall("board_write", S.cred, { p_title: document.getElementById("bdTitle").value, p_body: document.getElementById("bdBody").value }); location.hash = BH() + "/" + r.id; }
+    catch (x) { err.textContent = errMsg(x); err.hidden = false; b.disabled = false; } };
+}
+function pageMemoPost() { return `<section class="cork cork-${BR.realm} cork-open"><a class="hw-back" href="${BH()}">← 게시판으로</a><div id="bdPost"><p class="hw-b note-load">불러오는 중…</p></div></section>`; }
+function bindMemoPost(id) {
+  const can = boardMe().state === "in";
+  const draw = async () => { const box = document.getElementById("bdPost"); if (!box) return;
+    let p; try { p = await api.boardGet(id, S.cred); } catch (x) { box.innerHTML = `<p class="msg err">${h(errMsg(x))}</p>`; return; }
+    if (p.mod) { box.innerHTML = `<article class="mnote note-big n-paper mod"><i class="pin"></i><p class="hw-b">${MODTXT(p.mod, "post")}</p></article>`; return; }
+    const kind = NOTE_KINDS[hsh(p.id) % NOTE_KINDS.length], ed = x => x.edited_at ? ` <span class="hw-ed">(고침)</span>` : "";
+    const heart = (k, x) => `<button type="button" class="hw-like${x.liked ? " on" : ""}" data-like="${k}" data-id="${h(x.id)}" ${can ? "" : "disabled"} aria-pressed="${x.liked ? "true" : "false"}" aria-label="좋아요">${HW_HEART(x.liked)}<span>${x.like_count | 0}</span></button>`;
+    const own = (k, x) => x.mine ? `${can ? `<button type="button" class="hw-act" data-edit="${k}" data-id="${h(x.id)}">고치기</button>` : ""}<button type="button" class="hw-act" data-del="${k}" data-id="${h(x.id)}">떼기</button>` : "";
+    const tops = p.comments.filter(c => !c.parent_id || !p.comments.some(x => x.id === c.parent_id)), kids = cid => p.comments.filter(c => c.parent_id === cid);
+    const cm = (c, rp) => c.mod ? `<li class="hw-c mod${rp ? " rp" : ""}"><span class="hw-arr">${rp ? "↳ ↳" : "↳"}</span><span class="hw-cb">${MODTXT(c.mod, "comment")}</span></li>`
+      : `<li class="hw-c${rp ? " rp" : ""}${c.who === "글쓴이" ? " op" : ""}" data-cid="${h(c.id)}"><span class="hw-arr">${rp ? "↳ ↳" : "↳"}</span><span class="hw-cw">${h(c.who)}</span><span class="hw-cb" data-v="${h(c.id)}">${h(c.body)}</span>${ed(c)}<span class="hw-cf">${heart("comment", c)}${can ? `<button type="button" class="hw-act" data-reply="${h(c.parent_id || c.id)}" data-at="${h(c.id)}">답</button>` : ""}${own("comment", c)}<span class="hw-time">${h(ago(c.created_at))}</span></span></li>`;
+    box.innerHTML = `<article class="mnote note-big n-${kind}"><i class="pin"></i>
+      <div data-v="post"><h3 class="hw-t">${h(p.title)}</h3><div class="hw-b hw-body">${h(p.body)}</div></div>
+      <div class="note-f big">${heart("post", p)}<span class="hw-time">${h(hwDate(p.created_at))}${ed(p)}</span>${own("post", p)}</div>
+      <ol class="hw-cl">${tops.map(c => cm(c, false) + kids(c.id).map(k => cm(k, true)).join("")).join("")}</ol>
+      ${can ? `<form class="hw-cform" id="bdC"><span class="hw-arr">↳</span><textarea class="hw-in hw-b" id="bdCBody" rows="1" maxlength="800" placeholder="여기에 적기" required></textarea><button class="hw-btn" type="submit">적기</button><span class="msg err" id="bdCErr" hidden></span></form>` : ""}</article>`;
+    const fail = x => { const m = document.createElement("p"); m.className = "msg err"; m.textContent = errMsg(x); box.prepend(m); setTimeout(() => m.remove(), 4000); };
+    box.querySelectorAll("textarea.hw-in").forEach(t => { const fit = () => { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }; t.addEventListener("input", fit); });
+    box.querySelectorAll("[data-like]").forEach(b => b.onclick = async () => { b.disabled = true; try { const r = await api.boardCall("board_like", S.cred, { p_kind: b.dataset.like, p_id: b.dataset.id }); b.classList.toggle("on", r.liked); b.setAttribute("aria-pressed", r.liked ? "true" : "false"); b.innerHTML = `${HW_HEART(r.liked)}<span>${r.count}</span>`; } catch (x) { fail(x); } b.disabled = false; });
+    box.querySelectorAll("[data-reply]").forEach(b => b.onclick = () => { const li = box.querySelector(`[data-cid="${CSS.escape(b.dataset.at)}"]`); if (!li || li.nextElementSibling && li.nextElementSibling.classList.contains("hw-rform")) return;
+      const f = document.createElement("form"); f.className = "hw-cform hw-rform"; f.innerHTML = `<span class="hw-arr">↳ ↳</span><textarea class="hw-in hw-b" rows="1" maxlength="800" placeholder="답 적기" required></textarea><button class="hw-btn" type="submit">적기</button><button class="hw-act" type="button">그만</button><span class="msg err" hidden></span>`;
+      li.after(f); f.querySelector("textarea").focus(); f.querySelector("button[type=button]").onclick = () => f.remove();
+      f.onsubmit = async e => { e.preventDefault(); const s2 = f.querySelector("button[type=submit]"); s2.disabled = true; try { await api.boardCall("board_comment", S.cred, { p_post: id, p_body: f.querySelector("textarea").value, p_parent: b.dataset.reply }); draw(); } catch (x) { const er = f.querySelector(".msg"); er.textContent = errMsg(x); er.hidden = false; s2.disabled = false; } }; });
+    box.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => { const k = b.dataset.edit, x = k === "post" ? p : p.comments.find(c => c.id === b.dataset.id); if (!x) return;
+      const view = k === "post" ? box.querySelector('[data-v="post"]') : box.querySelector(`.hw-cb[data-v="${CSS.escape(x.id)}"]`); if (!view || view.dataset.editing) return; view.dataset.editing = 1;
+      const f = document.createElement("form"); f.className = "hw-edf"; f.innerHTML = (k === "post" ? `<input class="hw-t hw-in" maxlength="60" value="${h(x.title)}" required>` : "") + `<textarea class="hw-in hw-b" rows="${k === "post" ? 5 : 1}" maxlength="${k === "post" ? 3000 : 800}" required>${h(x.body)}</textarea><span class="msg err" hidden></span><button class="hw-act" type="button">그만</button><button class="hw-btn" type="submit">고치기</button>`;
+      view.hidden = true; view.after(f); f.querySelector("button[type=button]").onclick = () => { f.remove(); view.hidden = false; delete view.dataset.editing; };
+      f.onsubmit = async e => { e.preventDefault(); const s2 = f.querySelector("button[type=submit]"); s2.disabled = true;
+        try { await api.boardCall("board_edit", S.cred, { p_kind: k, p_id: x.id, p_title: k === "post" ? f.querySelector("input").value : null, p_body: f.querySelector("textarea").value }); draw(); } catch (x2) { const er = f.querySelector(".msg"); er.textContent = errMsg(x2); er.hidden = false; s2.disabled = false; } }; });
+    box.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { if (!b.classList.contains("sure")) { b.classList.add("sure"); b.textContent = "정말 뗄까요?"; return; } b.disabled = true;
+      try { await api.boardCall("board_delete", S.cred, { p_kind: b.dataset.del, p_id: b.dataset.id }); if (b.dataset.del === "post") location.hash = BH(); else draw(); } catch (x) { fail(x); b.disabled = false; } });
+    const cf = document.getElementById("bdC"); if (cf) cf.onsubmit = async e => { e.preventDefault(); const err = document.getElementById("bdCErr"); err.hidden = true; const b = cf.querySelector("button"); b.disabled = true;
+      try { await api.boardCall("board_comment", S.cred, { p_post: id, p_body: document.getElementById("bdCBody").value, p_parent: null }); draw(); } catch (x) { err.textContent = errMsg(x); err.hidden = false; b.disabled = false; } };
+  };
   draw();
 }
 
@@ -5451,7 +5643,7 @@ function idCard(s) {
         <span class="i3-slot"></span>
         <span class="i3-org">S.I.L.T.<br>FIELD<br>DIVISION F</span>
         <svg class="i3-cross" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 0v8M12 16v8M0 12h8M16 12h8"/></svg>
-        <span class="i3-yr ${genOf(s) === 1 ? "g1" : ""}" title="${genOf(s)}기">0${genOf(s)}기<svg viewBox="0 0 24 14" aria-hidden="true"><ellipse cx="12" cy="7" rx="10" ry="6"/><path d="M2 7h20M12 1v12M6 2.5c2 3 2 6 0 9M18 2.5c-2 3-2 6 0 9"/></svg></span>
+        <span class="i3-yr ${genHas(s, 1) ? "g1" : ""}${genOf(s) === 3 ? " g12" : ""}" title="${genLabel(s)}">${genOf(s) === 3 ? "01·02" : "0" + genOf(s)}기<svg viewBox="0 0 24 14" aria-hidden="true"><ellipse cx="12" cy="7" rx="10" ry="6"/><path d="M2 7h20M12 1v12M6 2.5c2 3 2 6 0 9M18 2.5c-2 3-2 6 0 9"/></svg></span>
         ${photo(s)}
         <span class="i3-tick" aria-hidden="true"></span>
         <span class="i3-side">STAFF</span>
@@ -5474,14 +5666,14 @@ function outPolaroid(s, i) {
   const f = s.fields || {};
   return `<a class="opol ${markCls(s)}" href="#/staff/${encodeURIComponent(s.code)}" style="--r:${((fnv(s.code) % 9) - 4) * .8}deg;--k:${i}"><span class="opol-tape" aria-hidden="true"></span>${(s.marks || []).includes("fanfare") ? `<canvas class="ffx" aria-hidden="true"></canvas>` : ""}
     <div class="pol-ph">${photo(s)}${marksHtml(s)}</div>${paperFx(s, "photo")}${s.dept === "argos" ? `<span class="opol-logo">${ARGOS_SVG}</span>` : ""}
-    <span class="opol-cap"><b>${ink(badgeF(f))}</b><small>${h(s.code)} · ${h(s.rank || DEPT[s.dept])}${genOf(s) === 1 ? ` · <em class="gen1">1기</em>` : ""}</small></span></a>`;
+    <span class="opol-cap"><b>${ink(badgeF(f))}</b><small>${h(s.code)} · ${h(s.rank || DEPT[s.dept])}${genHas(s, 1) ? ` · <em class="gen1">${genLabel(s)}</em>` : ""}</small></span></a>`;
 }
 let genFilter = "all";
 function pageStaff() {
-  const gm = x => genFilter === "all" || String(genOf(x)) === genFilter;
-  const all = S.staff, n1 = all.filter(x => genOf(x) === 1).length;
+  const gm = x => genFilter === "all" || genHas(x, +genFilter);
+  const all = S.staff, n1 = all.filter(x => genHas(x, 1)).length, n2 = all.filter(x => genHas(x, 2)).length;
   const staff = all.filter(x => !isOut(x) && gm(x)), outs = all.filter(x => isOut(x) && gm(x));
-  const chips = `<div class="cfilter gen-f" role="group" aria-label="기수로 보기">${[["all", "전체", all.length, "var(--y)"], ["1", "1기", n1, "#e8e4d8"], ["2", "2기", all.length - n1, "#8a8a84"]].map(([k, l, n, c]) => `<button type="button" class="cfb ${k === genFilter ? "on" : ""}" data-gen="${k}" style="--cc:${c};--ci:#111"><i></i>${l}<small class="mono">${n}</small></button>`).join("")}</div>`;
+  const chips = `<div class="cfilter gen-f" role="group" aria-label="기수로 보기">${[["all", "전체", all.length, "var(--y)"], ["1", "1기", n1, "#e8e4d8"], ["2", "2기", n2, "#8a8a84"]].map(([k, l, n, c]) => `<button type="button" class="cfb ${k === genFilter ? "on" : ""}" data-gen="${k}" style="--cc:${c};--ci:#111"><i></i>${l}<small class="mono">${n}</small></button>`).join("")}</div>`;
   const board = staff.length ? `<div class="board"><div class="hang-grid">${staff.map((s, i) => `<a class="hang" href="#/staff/${encodeURIComponent(s.code)}" aria-label="${h(s.code)} 인사 기록"><span class="rail" aria-hidden="true"><i></i></span><span class="lan"><span class="strap" aria-hidden="true"><span>S.I.L.T. ▪ F-TEAM ▪ S.I.L.T. ▪ F-TEAM ▪ S.I.L.T. ▪</span></span>
     <svg class="hook" viewBox="0 0 40 60" aria-hidden="true"><rect x="12" y="0" width="16" height="12" rx="2"/><circle cx="20" cy="22" r="8"/><path d="M20 30v8M13 38h14l-3 16a4 4 0 0 1-8 0Z"/></svg>${idCard(s)}</span></a>`).join("")}</div></div>` : `<p class="empty">${genFilter === "all" ? "등록된 대원이 없습니다." : "해당 기수의 대원이 없습니다."}</p>`;
   const outsec = outs.length ? `<div class="out-div"><span>OUTSIDERS</span><b>외부인 기록</b><i></i></div><div class="opol-grid">${outs.map(outPolaroid).join("")}</div>` : "";
@@ -5535,7 +5727,7 @@ function pageOutDetail(s) {
           ${row("코드네임", `<span class="mono">${h(s.code)}</span>`)}
           ${row("소속", h(DEPT[s.dept]))}
           ${s.rank ? row("직책", h(s.rank)) : ""}
-          ${row("기수", genOf(s) + "기")}
+          ${row("기수", genLabel(s))}
           ${row("성별", v("gender"))}
           ${row("생년월일", v("birth") + (f.age && f.age.t ? ` <small>(${ink(f.age)})</small>` : ""))}
           ${row("키 · 몸무게", v("hw"))}
@@ -5581,7 +5773,7 @@ function pageStaffDetail(code, over) {
     <article class="sheet">${DEPT_LOGO[s.dept] ? `<span class="sh-wm dl-${s.dept}" aria-hidden="true">${deptLogoSvg(s.dept, true)}</span>` : ""}${paperFx(s, "sheet")}
       <header class="sheet-head"><div class="sh-logo">${warnSvg}<div><b>인사 기록</b><small>FILE OF PERSONNEL</small></div></div>${deptEmblem(s)}<span class="sh-cls">기밀 문서<br><small class="mono">SILT-HR-${h(s.code)}</small></span></header>
       <div class="info-bar">INFORMATION :: 기본 정보</div>
-      <table class="kv"><tbody>${tr("name")}${tr("gender")}${tr("birth")}${tr("age")}<tr><th>사번</th><td class="mono">${h(s.code)}</td></tr><tr><th>부서</th><td>${deptCell(s)}</td></tr><tr><th>직급</th><td>${h(s.rank)}</td></tr><tr><th>기수</th><td>${genOf(s)}기</td></tr></tbody></table>
+      <table class="kv"><tbody>${tr("name")}${tr("gender")}${tr("birth")}${tr("age")}<tr><th>사번</th><td class="mono">${h(s.code)}</td></tr><tr><th>부서</th><td>${deptCell(s)}</td></tr><tr><th>직급</th><td>${h(s.rank)}</td></tr><tr><th>기수</th><td>${genLabel(s)}</td></tr></tbody></table>
       <div class="info-bar">INFORMATION :: 신체 · 성격</div>
       <table class="kv"><tbody>${tr("look")}${tr("hw")}${tr("persona")}${f.persona_note && f.persona_note.t ? tr("persona_note") : ""}${tr("traits")}${tr("items")}</tbody></table>
       <div class="info-bar">INFORMATION :: 능력치 <span class="ib-r mono">TOTAL ${tot}${tot > statCap(s.rank) ? "" : " / " + statCap(s.rank)}</span></div>
@@ -5956,7 +6148,7 @@ function hrForm(P, v = {}, mode = "apply", extra = {}) {
         ${extra.codename ? hrRow("코드네임" + req, `<input class="i" id="${P}codename" value="${h(extra.cname || "")}" placeholder="영문·숫자·한글 (예: V)" maxlength="16">`) : ""}
         ${hrRow((extra.out ? "소속" : "부서") + req, `<select class="i" id="${P}dept">${pickKeep(extra.out ? OUT_DEPTS : mode === "admin" ? [...DEPT_PICK, ...OUT_DEPTS] : DEPT_PICK, edit ? extra.dept : null).map(k => `<option value="${k}" ${k === (extra.dept || (extra.out ? "argos" : "field")) ? "selected" : ""}>${DEPT[k]}</option>`).join("")}</select>`)}
         ${hrRow(extra.out ? "직책" : "직급" + req, `<select class="i" id="${P}rank">${pickKeep(extra.out ? ["", ...OUT_POS] : mode === "admin" ? [...RANKS, ...OUT_POS, ""] : RANKS, edit ? extra.rank : null).map(r => `<option value="${h(r)}" ${r === (extra.rank ?? (extra.out ? OUT_POS[0] : "연구원")) ? "selected" : ""}>${h(rankOpt(r)) || "없음"}</option>`).join("")}</select>`, `" id="${P}rankrow" data-x="`)}
-        ${edit ? "" : hrRow("기수", `<select class="i" id="${P}gen">${GEN_OPTS.map(([k, l]) => `<option value="${k}" ${k === (+extra.gen === 1 ? 1 : 2) ? "selected" : ""}>${l}</option>`).join("")}</select>`)}
+        ${edit ? "" : hrRow("기수", `<select class="i" id="${P}gen">${GEN_OPTS.map(([k, l]) => `<option value="${k}" ${k === genNorm(extra.gen) ? "selected" : ""}>${l}</option>`).join("")}</select>`)}
       </div>
     </div>
     ${hrRow("캐치프레이즈", `<input class="i" id="${P}catch" value="${val("catch")}" placeholder="${ph || "한 줄로 나를 소개하는 문구"}">`)}
@@ -6033,7 +6225,7 @@ function readHr(P, mode = "apply") {
   for (const [k] of STATS) { const raw = g("st_" + k); if (raw === "") { if (!edit) err.push(`능력치를 모두 적어 주세요. (${STAT_MIN} 이상)`); continue; } const n = Math.round(+raw); if (!(n >= STAT_MIN && n <= STAT_MAX)) err.push(`능력치는 ${STAT_MIN}~${STAT_MAX} 사이로 적어 주세요.`); stats[k] = n; any = true; }
   const out = { orig: o, stats: edit && !any ? null : stats, err };
   if ($("dept")) out.dept = $("dept").value; if ($("rank")) out.rank = $("rank").disabled ? "" : $("rank").value;
-  if ($("gen")) out.gen = +$("gen").value === 1 ? 1 : 2;
+  if ($("gen")) out.gen = genNorm($("gen").value);
   if ($("codename")) { out.codename = $("codename").value.trim(); if (!out.codename) err.push("코드네임을 적어 주세요."); }
   if (PHOTO[P]) out.photo_url = PHOTO[P]; else if (!edit) out.photo_url = "";
   out.err = [...new Set(err)];
@@ -6291,7 +6483,7 @@ async function loadMine() {
 }
 
 /* ---------- 페이지: 관리자 ---------- */
-const TABS = [["requests", "요청 심사"], ["apps", "배속·외부인 신청"], ["staff", "인사 기록"], ["guides", "지침서"], ["routes", "로드맵"], ["board", "익명 게시판"], ["dm", "쪽지"], ["notices", "공지 · 일차"]];
+const TABS = [["requests", "요청 심사"], ["apps", "배속·외부인 신청"], ["staff", "인사 기록"], ["guides", "지침서"], ["routes", "로드맵"], ["board", "게시판"], ["dm", "쪽지"], ["notices", "공지 · 일차"]];
 function pageAdmin(tab, arg) {
   if (!S.admin) return `<div class="sec-head"><div><h2>관리자</h2><p>관리자 계정으로 로그인합니다.</p></div></div>
     ${DEMO ? frame(`<span class="lab">데모</span><p style="margin-top:12px">서버가 연결되지 않은 데모입니다. 관리자 화면을 둘러볼 수 있습니다.</p><button class="btn" id="demoAdmin" type="button">데모 관리자로 보기</button>`) :
@@ -6324,10 +6516,10 @@ async function act(btn, fn) {
   catch (x) { if (btn) btn.disabled = false; alertBox(errMsg(x)); }
 }
 /* 익명 게시판 관리 */
-function admBoard() { return `<div class="ab-realm" role="tablist"><button type="button" class="${BR.adm ? "" : "on"}" data-abr="0">익명 게시판</button><button type="button" class="${BR.adm ? "on" : ""}" data-abr="1">저편 게시판 <small>사망 · 실종</small></button></div><div id="abList"><p class="note">불러오는 중…</p></div>`; }
+function admBoard() { return `<div class="ab-realm rtabs" role="tablist">${REALMS.map(([k, l]) => `<button type="button" class="${BR.admRealm === k ? "on" : ""}" data-abr="${k}">${l} 게시판</button>`).join("")}</div><div id="abList"><p class="note">불러오는 중…</p></div>`; }
 function bindBoardAdm() {
   const box = document.getElementById("abList");
-  document.querySelectorAll("[data-abr]").forEach(b => b.onclick = () => { BR.adm = b.dataset.abr === "1"; render("silent"); });
+  document.querySelectorAll("[data-abr]").forEach(b => b.onclick = () => { BR.admRealm = b.dataset.abr; BR.adm = BR.admRealm !== "f"; render("silent"); });
   const who = id => { const s = S.staff.find(x => x.id === id); return s ? `${s.code} · ${(s.fields && s.fields.name && s.fields.name.t) || ""}` : "(삭제된 대원)"; };
   const draw = async () => { let d; try { d = await api.boardAdmin(); } catch (x) { box.innerHTML = `<p class="msg err">${h(errMsg(x))}${BR.adm ? "" : " · update_v11_board.sql을 실행했는지 확인해 주세요."}</p>`; return; }
     if (!d.posts.length) { box.innerHTML = `<p class="empty">게시글이 없습니다.</p>`; return; }
@@ -6337,7 +6529,7 @@ function bindBoardAdm() {
       : `<button class="btn sm ghost" type="button" data-abh="${k}" data-id="${h(x.id)}" data-v="${x.hidden ? 0 : 1}">${x.hidden ? "다시 공개" : "숨기기"}</button><button class="btn sm ghost danger" type="button" data-abd="${k}" data-id="${h(x.id)}">삭제</button>`;
     box.innerHTML = `<p class="note" style="margin-bottom:10px">작성자는 관리자에게만 보입니다. <b>숨기기</b>는 "관리자가 숨긴 글입니다."로 바뀌고 다시 공개할 수 있습니다. <b>삭제</b>는 내용을 지우고 "관리자가 삭제한 글입니다."만 남기며 되돌릴 수 없습니다. 그 자리까지 없애려면 <b>흔적까지 지우기</b>를 누르세요.</p>` + d.posts.map(p => `<details class="ab-p${p.hidden || p.deleted ? " hid" : ""}"><summary><span class="mono">${h(new Date(p.created_at).toLocaleString("ko-KR"))}</span><b>${h(p.title)}</b><span class="ab-w">${h(who(p.staff_id))}</span><span class="note">♥ ${p.like_count} · 댓글 ${cm(p.id).length}${st(p)}</span></summary>
       <div class="ab-body">${h(p.body)}</div>
-      <div class="row" style="gap:6px;margin:8px 0">${btns("post", p)}<a class="btn sm ghost" href="${BR.adm ? "#/beyond" : "#/board"}/${h(p.id)}">게시판에서 보기</a></div>
+      <div class="row" style="gap:6px;margin:8px 0">${btns("post", p)}<a class="btn sm ghost" href="#/board/${BR.admRealm}/${h(p.id)}">게시판에서 보기</a></div>
       ${cm(p.id).length ? `<ol class="ab-cl">${cm(p.id).map(c => `<li class="${c.hidden || c.deleted ? "hid" : ""}"><span class="ab-w">${h(who(c.staff_id))}${st(c)}</span><span>${h(c.body)}</span><span class="row" style="gap:4px">${btns("comment", c)}</span></li>`).join("")}</ol>` : ""}</details>`).join("");
     box.querySelectorAll("[data-abh]").forEach(b => b.onclick = async () => { b.disabled = true; try { await api.boardAdminSet(b.dataset.abh, b.dataset.id, { hidden: b.dataset.v === "1" }); const open = [...box.querySelectorAll("details[open]")].map(x => x.querySelector("[data-id]").dataset.id); await draw(); open.forEach(i => { const e = box.querySelector(`[data-id="${i}"]`); if (e) e.closest("details").open = true; }); } catch (x) { alertBox(errMsg(x)); b.disabled = false; } });
     const keepOpen = async () => { const open = [...box.querySelectorAll("details[open]")].map(x => x.querySelector("[data-id]").dataset.id); await draw(); open.forEach(i => { const e = box.querySelector(`[data-id="${i}"]`); if (e) e.closest("details").open = true; }); };
@@ -6419,12 +6611,12 @@ function admApps() {
   const sorted = [...list].sort((a, b) => (a.status === "pending" ? 0 : 1) - (b.status === "pending" ? 0 : 1));
   const base = Math.max(+nextCode().slice(2), ...list.filter(a => a.status === "pending").map(a => fNum(a.reserved_code) + 1)); let i = 0;
   return sorted.map(a => { const p = a.payload || {}, o = p.orig || {}, out = OUT_DEPTS.includes(p.dept); const code = a.status !== "pending" ? a.staff_code : a.reserved_code || (out ? (p.codename || "") : "F-" + String(base + i++).padStart(2, "0"));
-    return `<div class="req" style="margin-bottom:12px" data-app="${h(a.id)}"><div class="row"><b class="mono">${h(a.ticket)}</b><span class="pill">${h(DEPT[p.dept] || p.dept || "")}</span>${out ? '<span class="pill y">외부인</span>' : ""}<span class="pill d">${h(p.rank === ATEAM ? "A팀 전근 · 표시 연구원" : p.rank || (out ? "직책 없음" : "연구원"))}</span>${st(a.status)}<span class="note">${fmtDate(a.created_at)}</span>${a.staff_code ? `<span class="pill y">발급 ${h(a.staff_code)}</span>` : ""}<span class="pill ${+p.gen === 1 ? "y" : ""}">${+p.gen === 1 ? 1 : 2}기</span>${a.updated_at && a.status === "pending" ? `<span class="pill y" title="${h(fmtDate(a.updated_at))}">신청자 수정 ${h(fmtDate(a.updated_at))}</span>` : ""}</div>
+    return `<div class="req" style="margin-bottom:12px" data-app="${h(a.id)}"><div class="row"><b class="mono">${h(a.ticket)}</b><span class="pill">${h(DEPT[p.dept] || p.dept || "")}</span>${out ? '<span class="pill y">외부인</span>' : ""}<span class="pill d">${h(p.rank === ATEAM ? "A팀 전근 · 표시 연구원" : p.rank || (out ? "직책 없음" : "연구원"))}</span>${st(a.status)}<span class="note">${fmtDate(a.created_at)}</span>${a.staff_code ? `<span class="pill y">발급 ${h(a.staff_code)}</span>` : ""}<span class="pill ${genNorm(p.gen) !== 2 ? "y" : ""}">${genLabel({ gen: p.gen })}</span>${a.updated_at && a.status === "pending" ? `<span class="pill y" title="${h(fmtDate(a.updated_at))}">신청자 수정 ${h(fmtDate(a.updated_at))}</span>` : ""}</div>
       <h3>${h(o.name || "(이름 없음)")}</h3><div class="pc-cur pc-on app-pc"><a class="btn sm ghost" href="#/admin/dm/${encodeURIComponent("a:" + a.id)}">✉ 쪽지</a><span class="note">신청자가 정한 접속 코드</span>${codeCell(codeOf(a))}${a.status === "pending" ? `<input class="i" data-apppass="${h(a.id)}" placeholder="새 코드 (4자 이상)" autocomplete="off"><button type="button" class="btn sm ghost" data-apppass-go="${h(a.id)}">코드 변경</button>` : ""}</div>${hrTable(o, p.stats, p.photo_url, true)}
       ${a.status === "pending" ? `<div class="grid2"><label class="f"><span>${out ? "발급 코드네임" : "발급 사번"} <b class="note">${a.reserved_code ? "예약됨 · 고치면 저장" : ""}</b></span><input class="i" data-code value="${h(code)}"></label><label class="f"><span>${out ? "소속" : "부서"}</span><select class="i" data-dept>${(out ? OUT_DEPTS : DEPT_PICK).map(k => `<option value="${k}" ${k === p.dept ? "selected" : ""}>${DEPT[k]}</option>`).join("")}</select></label>
         <label class="f"><span>${out ? "직책" : "직급"}</span><select class="i" data-rank>${(out ? ["", ...OUT_POS] : RANKS).map(r => `<option value="${h(r)}" ${r === p.rank ? "selected" : ""}>${h(rankOpt(r)) || "없음"}</option>`).join("")}</select></label>
         <label class="f"><span>현실 기록 등급 (비공개)</span><select class="i" data-grade>${["A", "B", "C", "D"].map(g => `<option ${g === "B" ? "selected" : ""}>${g}</option>`).join("")}</select></label>
-        <label class="f"><span>기수</span><select class="i" data-gen>${GEN_OPTS.map(([k, l]) => `<option value="${k}" ${k === (+p.gen === 1 ? 1 : 2) ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
+        <label class="f"><span>기수</span><select class="i" data-gen>${GEN_OPTS.map(([k, l]) => `<option value="${k}" ${k === genNorm(p.gen) ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
         <label class="f"><span>신청자에게 보일 메모</span><input class="i" data-note></label>
         <div class="row"><button class="btn sm" data-aok type="button">승인 · 사번 발급</button><button class="btn sm red" data-ano type="button">반려</button></div>` : a.admin_note ? `<p class="note">메모: ${h(a.admin_note)}</p>` : ""}</div>`; }).join("");
 }
@@ -6443,7 +6635,7 @@ function bindApps() {
     if (S.staff.some(s => s.code === code)) return alertBox("이미 쓰고 있는 사번(코드네임)입니다: " + code);
     if (S.adm.apps.some(x => x.id !== id && x.status === "pending" && x.reserved_code === code)) return alertBox("다른 대기 신청에 예약된 사번입니다: " + code);
     const p = a.payload || {};
-    act(b, async () => { const sid = await saveStaffRow({ _explicit: true, code, gen: +box.querySelector("[data-gen]").value === 1 ? 1 : 2, dept: box.querySelector("[data-dept]").value, rank: box.querySelector("[data-rank]").value, sort: S.staff.reduce((m, x) => Math.max(m, +x.sort || 0), 0) + 10, photo_url: p.photo_url || "", stats: p.stats || {}, marks: [], dead: false }, { original: p.orig || {}, grade: box.querySelector("[data-grade]").value, risk: false, ink: 0 });
+    act(b, async () => { const sid = await saveStaffRow({ _explicit: true, code, gen: genNorm(box.querySelector("[data-gen]").value), dept: box.querySelector("[data-dept]").value, rank: box.querySelector("[data-rank]").value, sort: S.staff.reduce((m, x) => Math.max(m, +x.sort || 0), 0) + 10, photo_url: p.photo_url || "", stats: p.stats || {}, marks: [], dead: false }, { original: p.orig || {}, grade: box.querySelector("[data-grade]").value, risk: false, ink: 0 });
       await api.finishApplication(id, sid, note); });
   });
 }
@@ -6468,7 +6660,7 @@ function admStaff(arg) {
   <div id="mBox"></div>
   <div class="row pc-bar"><button type="button" class="btn sm ghost" id="pcToggle">${showCodes ? "접속 코드 가리기" : "접속 코드 보기"}</button><span class="note">코드를 누르면 복사됩니다. 미기록은 이 기능 전에 정한 코드라, 대원이 다음에 한 번 접속하거나 관리자가 새 코드를 정하면 나타납니다.</span></div>
   <form id="stTbl" class="tbl st-tbl ${showCodes ? "pc-on" : ""}" onsubmit="return false"><table><thead><tr><th>순서</th><th>사번</th><th>성명(원문)</th><th>기수</th><th>부서</th><th>직급</th><th>등급</th><th>퍼블</th><th>접속 코드</th><th>침식치</th><th>단계</th><th>상태</th><th></th></tr></thead><tbody>
-  ${staffSorted().map((s, i, arr) => { const x = secOf(s.id); const stt = [...(s.marks || []).map(k => (MARKS.find(m => m[0] === k) || [, k])[1]), s.dead ? "사망" : ""].filter(Boolean).join(", "); return `<tr data-row="${h(s.id)}"><td class="ord"><button type="button" class="ordb" data-mv="${h(s.id)}" data-dir="-1" ${i ? "" : "disabled"} aria-label="위로">▲</button><button type="button" class="ordb" data-mv="${h(s.id)}" data-dir="1" ${i < arr.length - 1 ? "" : "disabled"} aria-label="아래로">▼</button></td><td class="mono">${h(s.code)}</td><td>${h(x.original.name)}</td><td class="gen-cell">${GEN_ON() ? `<span class="gsw" role="group" aria-label="${h(s.code)} 기수">${[1, 2].map(n => `<button type="button" data-gset="${h(s.id)}" data-g="${n}" class="${genOf(s) === n ? "on" : ""}" aria-pressed="${genOf(s) === n}">${n}기</button>`).join("")}</span>` : genOf(s) + "기"}</td><td>${h(DEPT[s.dept] || "")}</td><td>${realRank(s) === ATEAM ? `연구원 <span class="pill y" title="공개 표시는 연구원, 능력치 한도 ${STAT_TOTAL + 20}">A팀</span>` : h(s.rank)}</td><td>${h(x.grade)}</td><td>${h(x.original.pub || "")}</td><td>${codeCell(codeOf(x))}</td><td class="ero-cell"><button type="button" class="ordb" data-eb="${h(s.id)}" data-d="-1" aria-label="침식치 1 내리기">−</button><input class="i ero-in mono" type="number" min="0" max="${ERO_MAX}" value="${x.ink}" data-ero="${h(s.id)}" aria-label="${h(s.code)} 침식치"><button type="button" class="ordb" data-eb="${h(s.id)}" data-d="1" aria-label="침식치 1 올리기">+</button></td><td data-erol="${h(s.id)}">${h(eroLabel(x.ink))}</td><td>${h(stt) || "—"}</td><td class="nowrap"><a href="#/admin/staff/${h(s.id)}">편집</a> · <a href="#/admin/dm/${encodeURIComponent("s:" + s.id)}">쪽지</a></td></tr>`; }).join("") || '<tr><td colspan="13" class="note">등록된 대원이 없습니다.</td></tr>'}
+  ${staffSorted().map((s, i, arr) => { const x = secOf(s.id); const stt = [...(s.marks || []).map(k => (MARKS.find(m => m[0] === k) || [, k])[1]), s.dead ? "사망" : ""].filter(Boolean).join(", "); return `<tr data-row="${h(s.id)}"><td class="ord"><button type="button" class="ordb" data-mv="${h(s.id)}" data-dir="-1" ${i ? "" : "disabled"} aria-label="위로">▲</button><button type="button" class="ordb" data-mv="${h(s.id)}" data-dir="1" ${i < arr.length - 1 ? "" : "disabled"} aria-label="아래로">▼</button></td><td class="mono">${h(s.code)}</td><td>${h(x.original.name)}</td><td class="gen-cell">${GEN_ON() ? `<span class="gsw" role="group" aria-label="${h(s.code)} 기수">${[1, 2].map(n => `<button type="button" data-gset="${h(s.id)}" data-g="${n}" class="${genHas(s, n) ? "on" : ""}" aria-pressed="${genHas(s, n)}">${n}기</button>`).join("")}</span>` : genLabel(s)}</td><td>${h(DEPT[s.dept] || "")}</td><td>${realRank(s) === ATEAM ? `연구원 <span class="pill y" title="공개 표시는 연구원, 능력치 한도 ${STAT_TOTAL + 20}">A팀</span>` : h(s.rank)}</td><td>${h(x.grade)}</td><td>${h(x.original.pub || "")}</td><td>${codeCell(codeOf(x))}</td><td class="ero-cell"><button type="button" class="ordb" data-eb="${h(s.id)}" data-d="-1" aria-label="침식치 1 내리기">−</button><input class="i ero-in mono" type="number" min="0" max="${ERO_MAX}" value="${x.ink}" data-ero="${h(s.id)}" aria-label="${h(s.code)} 침식치"><button type="button" class="ordb" data-eb="${h(s.id)}" data-d="1" aria-label="침식치 1 올리기">+</button></td><td data-erol="${h(s.id)}">${h(eroLabel(x.ink))}</td><td>${h(stt) || "—"}</td><td class="nowrap"><a href="#/admin/staff/${h(s.id)}">편집</a> · <a href="#/admin/dm/${encodeURIComponent("s:" + s.id)}">쪽지</a></td></tr>`; }).join("") || '<tr><td colspan="13" class="note">등록된 대원이 없습니다.</td></tr>'}
   </tbody></table></form><p class="note">▲▼로 인사 기록부에 보이는 순서를 바꿉니다. 기수는 1기/2기를 누르면 바로 저장됩니다. 침식치는 칸에 숫자를 적거나 −/+를 누르면 바로 저장되고, 프로필 번짐도 함께 바뀝니다.</p><p class="note">침식치는 0~${ERO_MAX}입니다. 침식치 4마다 프로필 항목이 하나씩 번지고, ${ERO_CURE}는 완치선, ${ERO_MAX}에서는 실종 도장이 자동으로 찍힙니다. 아침 갱신에서 대원마다 그날의 증가(등급 A 1 · B 2 · C 3 · D 4 + 심도 + 사건)와 닻(최대 ${ANCHOR_MAX}, 그날 증가분까지만)을 넣으면 됩니다. 이 정보는 관리자에게만 보입니다.</p>`;
 }
 async function saveStaffRow(s, x) {
@@ -6481,6 +6673,7 @@ async function saveStaffRow(s, x) {
   const row = { id: s.id, code: s.code, dept: s.dept, rank: s.rank, photo_url: okPhoto(s.photo_url) ? s.photo_url : null, sort: s.sort || 0, fields: p.fields, unreadable: p.unreadable, stats: s.stats || {}, marks, dead: !!s.dead };
   if ("board_ok" in s) row.board_ok = !!s.board_ok;
   if ("gen" in s && GEN_ON()) row.gen = genOf(s);
+  if ("realms" in s && S.staff.some(x => "realms" in x)) row.realms = s.realms && s.realms.length ? s.realms : null;
   return api.saveStaff(row, { original: x.original, grade: x.grade, risk: x.risk, ink: x.ink });
 }
 function bindPcodes() {
@@ -6498,8 +6691,9 @@ function bindStaffAdm(arg) {
     act(b, () => api.setSorts(ch));
   });
   document.querySelectorAll("[data-gset]").forEach(b => b.onclick = () => {
-    const s = S.staff.find(y => y.id === b.dataset.gset), g = +b.dataset.g; if (!s || genOf(s) === g) return;
-    act(b, () => api.setGen(s.id, g));
+    const s = S.staff.find(y => y.id === b.dataset.gset), n = +b.dataset.g; if (!s) return;
+    const has1 = genHas(s, 1) !== (n === 1), has2 = genHas(s, 2) !== (n === 2); if (!has1 && !has2) return;
+    act(b, () => api.setGen(s.id, has1 && has2 ? 3 : has1 ? 1 : 2));
   });
   const eroSave = (id, v, el) => { const s = S.staff.find(y => y.id === id); if (!s) return; const x = secOf(id); v = Math.max(0, Math.min(ERO_MAX, Math.round(+v) || 0)); if (v === x.ink) return;
     const inp = document.querySelector(`[data-ero="${id}"]`); if (inp) inp.value = v; const lb = document.querySelector(`[data-erol="${id}"]`); if (lb) lb.textContent = eroLabel(v);
@@ -6539,7 +6733,9 @@ function staffEditor(s) {
     <div class="hr-sec"><div class="hr-sh"><span>06</span>상태 · 부상</div>
       <div class="mk-picks">${MARKS.map(([k, l]) => `<label class="ck mk-pick"><input type="checkbox" data-mark="${k}" ${(s.marks || []).includes(k) ? "checked" : ""}> ${l}</label>`).join("")}<label class="ck mk-pick dead"><input type="checkbox" id="s_dead" ${s.dead ? "checked" : ""}> 사망 도장</label></div>
       <p class="note">여러 개를 함께 고를 수 있습니다. 사망 도장을 찍으면 사진이 회색으로 바뀝니다. 아래 미리보기에 바로 반영됩니다.</p>
-      <label class="ck bd-allow"><input type="checkbox" id="s_board" ${s.board_ok ? "checked" : ""}> 사망 · 실종이어도 익명 게시판 이용 허용 <small class="note">(글 · 댓글 · 좋아요. 체크하지 않으면 사망 · 실종 대원은 읽기만 가능)</small></label>
+      <label class="ck bd-allow"><input type="checkbox" id="s_board" ${s.board_ok ? "checked" : ""}> 사망 · 실종이어도 자기 진영 게시판 · 캔버스 이용 허용 <small class="note">(체크하지 않으면 사망 · 실종 대원은 자기 진영은 보기만 하고, 쓰는 곳은 저편)</small></label>
+      <div class="f realm-pick"><span>볼 수 있는 게시판 · 캔버스 <small class="note">(여러 개 고를 수 있습니다. 자기 진영은 늘 포함. 방랑자는 여기서 고른 진영에 쓰고 그릴 수도 있습니다)</small></span>
+        <div class="row">${REALMS.map(([k, l]) => { const base = realmOwn(Object.assign({}, s, { realms: [] })).includes(k) || (isGone(s) && realmLive(Object.assign({}, s, { realms: [] })).includes(k)); return `<label class="ck"><input type="checkbox" data-realm="${k}" ${base ? "checked disabled" : (s.realms || []).includes(k) ? "checked" : ""}> ${l}${base ? " <small class=\"note\">(기본)</small>" : ""}</label>`; }).join("")}</div></div>
       <div class="mk-prev" id="mkPrev" aria-label="상태 미리보기"></div></div>
     <div class="hr-sec"><div class="hr-sh"><span>07</span>침식 관리 (비공개)</div>
       <div class="grid2"><label class="f"><span>현실 기록 등급</span><select class="i" id="s_grade">${["A", "B", "C", "D"].map(g => `<option ${g === x.grade ? "selected" : ""}>${g}</option>`).join("")}</select></label>
@@ -6565,6 +6761,7 @@ function bindStaffEditor(arg) {
     if (S.staff.some(t => t.code === code && (!s0 || t.id !== s0.id))) return alertHr("e_", "이미 쓰고 있는 사번입니다.");
     const s = { _explicit: true, id: s0 && s0.id, code, gen: r.gen || 2, dept: r.dept, rank: r.rank, sort: +$("s_sort").value || 0, photo_url: r.photo_url || "", stats: r.stats, marks: [...document.querySelectorAll("[data-mark]:checked")].map(c => c.dataset.mark), dead: $("s_dead").checked };
     { const bo = !!($("s_board") && $("s_board").checked); if (bo || (s0 && s0.board_ok)) s.board_ok = bo; }
+    if (document.querySelector("[data-realm]")) s.realms = [...document.querySelectorAll("[data-realm]:checked:not(:disabled)")].map(c => c.dataset.realm);
     const x = { original: r.orig, grade: $("s_grade").value, risk: false, ink: Math.max(0, Math.min(ERO_MAX, +$("s_ink").value || 0)) };
     const pass = $("s_pass").value;
     act(btn, async () => { const id = await saveStaffRow(s, x); if (pass) await api.setPass(id, pass); location.hash = "#/admin/staff"; });
@@ -6895,17 +7092,16 @@ const CVS = { busy: false, color: "#111111", size: 8, tool: "pen", tmp: -1 }, CV
 const CV_BOARDS = { f: "F팀", argos: "아르고스의 눈", gone: "저편" };
 const cvb = b => CVX[b] || (CVX[b] = { strokes: new Map(), mine: new Set(), last: "", loaded: false, undo: [], redo: [], who: null });
 /* 진영: 아르고스의 눈 = argos, 방랑자 = 없음(보기만), 나머지 F팀 = f */
-const cvSide = s => !s ? null : s.dept === "argos" ? "argos" : s.dept === "wanderer" ? (s.cv_side === "f" || s.cv_side === "argos" ? s.cv_side : null) : "f";
 const cvApi = {
   async load(bd) {
-    if (DEMO) { if (bd === "gone" && !canBeyond()) throw new Error("NOT_GONE"); D.canvas = D.canvas || []; return clone(D.canvas.filter(x => !x.deleted && x.board === bd)); }
-    if (bd === "gone" && !S.admin) return cvGone(null);
+    if (DEMO) { if (!viewRealms().includes(bd)) throw new Error("NO_REALM"); D.canvas = D.canvas || []; return clone(D.canvas.filter(x => !x.deleted && x.board === bd)); }
+    if (!S.admin) return cvView(bd, null);
     const out = []; for (let from = 0; ; from += 1000) { const r = await q(sb.from("canvas_strokes").select("id,color,size,pts,deleted,updated_at").eq("board", bd).eq("deleted", false).order("id").range(from, from + 999)); out.push(...r); if (r.length < 1000) break; }
     return out;
   },
   async since(bd, ts) {
     if (DEMO) return clone((D.canvas || []).filter(x => x.board === bd && x.updated_at >= ts));
-    if (bd === "gone" && !S.admin) return cvGone(ts);
+    if (!S.admin) return cvView(bd, ts);
     return q(sb.from("canvas_strokes").select("id,color,size,pts,deleted,updated_at").eq("board", bd).gte("updated_at", ts).order("updated_at").limit(2000));
   },
   async mine() {
@@ -6913,7 +7109,7 @@ const cvApi = {
     const d = await q(sb.rpc("canvas_mine", { p_code: S.cred.code, p_pass: S.cred.pass })); if (d && d.error) throw new Error(d.error); return d.ids || [];
   },
   async add(st, bd) {
-    if (DEMO) { const me = D.staff.find(x => x.code === S.cred.code); if (bd === "gone" ? !isGone(me) : cvSide(me) !== bd || (isGone(me) && !me.board_ok)) throw new Error("다른 진영의 캔버스에는 그릴 수 없습니다."); D.canvas = D.canvas || []; const r = Object.assign({ id: D.canvas.length + 1, staff_id: me.id, board: bd, deleted: false, updated_at: new Date().toISOString() }, clone(st)); D.canvas.push(r); return { id: r.id, updated_at: r.updated_at }; }
+    if (DEMO) { const me = D.staff.find(x => x.code === S.cred.code); if (!realmOwn(me).includes(bd)) throw new Error("다른 진영의 캔버스에는 그릴 수 없습니다."); D.canvas = D.canvas || []; const r = Object.assign({ id: D.canvas.length + 1, staff_id: me.id, board: bd, deleted: false, updated_at: new Date().toISOString() }, clone(st)); D.canvas.push(r); return { id: r.id, updated_at: r.updated_at }; }
     const d = await q(sb.rpc("canvas_add", { p_board: bd, p_code: S.cred.code, p_pass: S.cred.pass, p_color: st.color, p_size: st.size, p_pts: st.pts })); if (d && d.error) throw new Error(d.error === "TOO_FAST" ? "1분에 120획까지 그릴 수 있습니다. 잠시 뒤에 다시 그려 주세요." : d.error === "BAD" ? "선 정보가 올바르지 않아 올리지 못했습니다." : d.error === "SIDE" ? "다른 진영의 캔버스에는 그릴 수 없습니다." : d.error); return d;
   },
   async set(ids, del) {
@@ -6923,22 +7119,19 @@ const cvApi = {
     if (d && d.error) throw new Error(d.error);
   },
   async adminSet(ids, del) { if (DEMO) return cvApi.set(ids, del); await q(sb.rpc("canvas_admin_set", { p_ids: ids, p_deleted: del })); },
-  async side(k) { if (DEMO) { const me = D.staff.find(x => x.code === S.cred.code); if (!me || me.dept !== "wanderer") throw new Error("NOT_WANDERER"); me.cv_side = k; return; }
-    const d = await q(sb.rpc("canvas_side", { p_code: S.cred.code, p_pass: S.cred.pass, p_side: k })); if (d && d.error) throw new Error(d.error); },
   async clearAll(bd) { if (DEMO) { (D.canvas || []).filter(x => x.board === bd).forEach(x => { x.deleted = true; x.updated_at = new Date().toISOString(); }); return; } await q(sb.rpc("canvas_admin_clear", { p_board: bd })); }
 };
-const cvGone = async ts => { if (!S.cred) throw new Error("NOT_GONE"); const d = await q(sb.rpc("gcanvas_since", { p_code: S.cred.code, p_pass: S.cred.pass, p_ts: ts })).catch(gErr); if (d && d.error) throw new Error(d.error); return d.items || []; };
-const cvMine = () => { const m = boardMe(); return m.s && m.state !== "out" ? (isGone(m.s) ? "gone" : cvSide(m.s)) : null; };
-const cvBoardOf = a => a === "argos" || a === "f" || a === "gone" ? a : (cvMine() || "f");
-const cvCanDraw = bd => { const m = boardMe(); if (!m.s || m.state === "out") return false; return bd === "gone" ? isGone(m.s) : m.state === "in" && cvSide(m.s) === bd; };
-const cvAdminErase = () => S.admin && boardMe().state !== "in";
+const cvView = async (bd, ts) => { if (!S.cred) throw new Error("AUTH"); const d = await q(sb.rpc("canvas_view", { p_board: bd, p_code: S.cred.code, p_pass: S.cred.pass, p_ts: ts })).catch(gErr); if (d && d.error) throw new Error(d.error); return d.items || []; };
+const cvBoardOf = a => REALM_KEYS.includes(a) ? a : defRealm();
+const cvCanDraw = bd => !!S.runner && canWrite(bd);
+const cvAdminErase = () => S.admin && !S.runner;
 function pageCanvas(arg) {
-  const bd = cvBoardOf(arg), me0 = boardMe(), side = cvMine(), me = { state: cvCanDraw(bd) ? "in" : me0.state === "out" ? "out" : "view" }, locked = bd === "gone" && !canBeyond();
-  const auth = boardAuth().replace("글을 쓰려면 대원 인증이 필요합니다.", "그림을 그리려면 대원 인증이 필요합니다.").replace(" · 글과 댓글은 <b>익명</b>으로 올라갑니다.", "").replace("사망 · 실종 처리된 대원은 글, 댓글, 좋아요를 쓸 수 없습니다. 읽기만 가능합니다.", "사망 · 실종 처리된 대원은 저편 캔버스에만 그릴 수 있습니다.");
-  const tabs = `<div class="cv-tabs" role="tablist">${Object.entries(CV_BOARDS).filter(([k]) => k !== "gone" || canBeyond()).map(([k, l]) => `<a role="tab" class="cv-tab cv-tab-${k} ${k === bd ? "on" : ""}" aria-selected="${k === bd}" href="#/canvas/${k}">${l}${side === k ? `<small>내 진영</small>` : ""}</a>`).join("")}</div>`;
-  const wand = me0.s && me0.s.dept === "wanderer" && me0.state === "in" && side !== "gone";
-  const pickSide = wand ? `<div class="cv-side"><span>방랑자 · 그릴 캔버스</span>${[["f", "F팀"], ["argos", "아르고스의 눈"]].map(([k, l]) => `<button type="button" class="${me0.s.cv_side === k ? "on" : ""}" data-cvside="${k}">${l}</button>`).join("")}<small class="note">언제든 바꿀 수 있고, 인사 기록과 사진은 그대로 방랑자 쪽에 남습니다.</small></div>` : "";
-  const viewNote = me.state === "view" && !locked && !(wand && !side) ? `<p class="note cv-view">${side === "gone" ? `사망 · 실종 처리된 대원은 <a href="#/canvas/gone">저편 캔버스</a>에만 그릴 수 있습니다.` : side && wand ? `지금은 ${CV_BOARDS[side]} 캔버스에 그리도록 골라 두었습니다. 이 캔버스에 그리려면 위에서 진영을 바꿔 주세요.` : side ? `${CV_BOARDS[side]} 대원은 이 캔버스를 볼 수만 있습니다. 그리려면 <a href="#/canvas/${side}">${CV_BOARDS[side]} 캔버스</a>로 가 주세요.` : "방랑자는 캔버스를 볼 수만 있습니다."}</p>` : "";
+  const bd = cvBoardOf(arg), me0 = boardMe(bd), list = viewRealms(), me = { state: cvCanDraw(bd) ? "in" : me0.state === "out" ? "out" : "view" }, locked = !list.includes(bd);
+  const head = `<div class="sec-head"><div><span class="kick">SHARED BOARD // 공유 캔버스</span><h2>공유 캔버스</h2><p>진영마다 한 장씩 함께 그리는 벽입니다. 자기 진영 캔버스에만 그릴 수 있고, 관리자가 열어 준 진영은 볼 수 있습니다. 지우개는 내가 그린 선만 지웁니다.${S.admin ? " 관리자는 대원 인증을 해제한 상태에서 지우개로 모든 선을 지울 수 있습니다." : ""}</p></div><span class="pill mono" id="cvCount">—</span></div>`;
+  const auth = boardAuth(bd).replace(" · 메모는 <b>익명</b>으로 붙습니다.", "").replace(" · 글과 댓글은 <b>익명</b>으로 올라갑니다.", "").replace("여기서는 읽기만 할 수 있습니다. 쓰는 곳은 저편입니다.", "여기서는 보기만 할 수 있습니다. 그리는 곳은 저편입니다.").replace("볼 수 있는 게시판이 없습니다.", "볼 수 있는 캔버스가 없습니다.");
+  if (me0.state === "out" && !S.admin) return head + auth;
+  const tabs = list.length ? realmTabs("#/canvas", bd, list) : "";
+  const viewNote = me.state === "view" && !locked && !S.admin ? `<p class="note cv-view">${h(REALM_NAME[bd])} 캔버스는 볼 수만 있습니다.</p>` : "";
   const tools = !locked && (me.state === "in" || cvAdminErase()) ? `<div class="cv-bar" role="toolbar" aria-label="캔버스 도구">
       <div class="cv-grp">${me.state === "in" ? `<button type="button" class="cv-t on" data-cvtool="pen" aria-pressed="true" title="펜 (P)">${IC_PEN}<span>펜</span></button>` : ""}<button type="button" class="cv-t ${me.state === "in" ? "" : "on"}" data-cvtool="erase" aria-pressed="${me.state === "in" ? "false" : "true"}" title="지우개 (E)">${IC_ERASER}<span>지우개</span></button></div>
       ${me.state === "in" ? `<div class="cv-grp cv-colors">${CV_COLORS.map(c => `<button type="button" class="cv-c" data-cvc="${c}" style="--c:${c}" aria-label="색 ${c}"></button>`).join("")}<label class="cv-c cv-pick" title="다른 색 고르기"><input type="color" id="cvPick" value="#111111" aria-label="다른 색 고르기"><span>+</span></label></div>
@@ -6946,11 +7139,11 @@ function pageCanvas(arg) {
       <div class="cv-grp"><button type="button" class="cv-t" id="cvUndo" title="뒤로 가기 (Ctrl+Z)" disabled>${IC_UNDO}<span>뒤로</span></button><button type="button" class="cv-t" id="cvRedo" title="되돌리기 (Ctrl+Shift+Z)" disabled>${IC_REDO}<span>되돌리기</span></button></div>
       ${S.admin ? `<div class="cv-grp cv-adm"><button type="button" class="btn sm ghost" id="cvClear">전체 비우기</button></div>` : ""}
     </div>` : "";
-  return `<div class="sec-head"><div><span class="kick">SHARED BOARD // 공유 캔버스</span><h2>공유 캔버스</h2><p>F팀과 아르고스의 눈이 각자 한 장씩 그리는 벽입니다. 서로의 캔버스를 볼 수는 있지만, 그릴 수 있는 것은 자기 진영의 캔버스뿐입니다. 지우개는 내가 그린 선만 지웁니다.${S.admin ? " 관리자는 대원 인증을 해제한 상태에서 지우개로 모든 선을 지울 수 있습니다." : ""}</p></div><span class="pill mono" id="cvCount">—</span></div>
+  return `${head}
   ${auth}
   ${tabs}
-  <section class="hf cv-wrap" data-board="${bd}"><span class="hf-tag">CANVAS // ${bd === "argos" ? "EYES OF ARGOS" : bd === "gone" ? "BEYOND" : "F-TEAM"} // ${CV_W}×${CV_H}</span>${pickSide}${viewNote}${tools}
-    ${locked ? `<p class="cv-lock">이곳은 사망 · 실종 처리된 대원만 볼 수 있습니다.</p>` : `<div class="cv-stage ${me.state === "in" || cvAdminErase() ? "can" : ""}" id="cvStage"><canvas id="cvBase"></canvas><canvas id="cvLive"></canvas><div class="cv-msg" id="cvMsg">불러오는 중…</div></div>`}</section>`;
+  <section class="hf cv-wrap" data-board="${bd}"><span class="hf-tag">CANVAS // ${bd === "argos" ? "EYES OF ARGOS" : bd === "gone" ? "BEYOND" : "F-TEAM"} // ${CV_W}×${CV_H}</span>${viewNote}${tools}
+    ${locked ? `<p class="cv-lock">${list.length ? "이 캔버스를 볼 수 있는 권한이 없습니다." : "볼 수 있는 캔버스가 없습니다. 관리자에게 문의해 주세요."}</p>` : `<div class="cv-stage ${me.state === "in" || cvAdminErase() ? "can" : ""}" id="cvStage"><canvas id="cvBase"></canvas><canvas id="cvLive"></canvas><div class="cv-msg" id="cvMsg">불러오는 중…</div></div>`}</section>`;
 }
 function cvDrawStroke(ctx, st, k) {
   const p = st.pts; if (!p || p.length < 2) return;
@@ -6969,9 +7162,6 @@ function cvHit(st, x, y, r) {
 }
 function bindCanvas(arg) {
   bindBoardAuth();
-  document.querySelectorAll("[data-cvside]").forEach(b => b.onclick = async () => { const k = b.dataset.cvside; document.querySelectorAll("[data-cvside]").forEach(x => x.disabled = true);
-    try { await cvApi.side(k); const me = S.staff.find(x => x.code === S.cred.code); if (me) me.cv_side = k; location.hash = "#/canvas/" + k; render("silent"); }
-    catch (x) { document.querySelectorAll("[data-cvside]").forEach(y => y.disabled = false); const m = document.getElementById("cvMsg"); if (m) { m.hidden = false; m.textContent = /canvas_side|PGRST202/.test(String(x && x.message)) ? "update_v26_wander_side.sql을 먼저 실행해야 합니다." : errMsg(x); } } });
   const bd = cvBoardOf(arg), C = cvb(bd);
   const stage = document.getElementById("cvStage"); if (!stage) return;
   const base = document.getElementById("cvBase"), live = document.getElementById("cvLive"), msg = document.getElementById("cvMsg"), cnt = document.getElementById("cvCount");
@@ -7151,14 +7341,30 @@ function bindDmAdm(arg) {
   load();
   const t = setInterval(() => { if (!root.isConnected) return clearInterval(t); const ta = root.querySelector("#dmAForm textarea"); if (!document.hidden && !(ta && document.activeElement === ta && ta.value)) load(); }, 20000);
 }
+/* 가로로 넘치는 탭 줄: 휠로 옆으로 넘기기 · 끌어 넘기기 · 현재 탭 보이게 */
+function scrollTabs() {
+  document.querySelectorAll(".nav, .rtabs, .tabs, .btabs").forEach(el => {
+    const upd = () => { el.classList.toggle("ov-l", el.scrollLeft > 2); el.classList.toggle("ov-r", el.scrollLeft + el.clientWidth < el.scrollWidth - 2); };
+    if (!el.dataset.sx) { el.dataset.sx = 1;
+      el.addEventListener("wheel", e => { if (el.scrollWidth <= el.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault(); el.scrollLeft += e.deltaY; }, { passive: false });
+      let d = null; el.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse" || el.scrollWidth <= el.clientWidth) return; d = { x: e.clientX, l: el.scrollLeft, m: false }; });
+      el.addEventListener("pointermove", e => { if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 4) d.m = true; el.scrollLeft = d.l - dx; });
+      const end = () => { if (d && d.m) { const stop = ev => { ev.preventDefault(); ev.stopPropagation(); }; el.addEventListener("click", stop, { capture: true, once: true }); } d = null; };
+      el.addEventListener("pointerup", end); el.addEventListener("pointerleave", () => { d = null; });
+      el.addEventListener("scroll", upd, { passive: true }); new ResizeObserver(upd).observe(el); }
+    const on = el.querySelector(".on, [aria-selected=true]"); if (on && el.scrollWidth > el.clientWidth) { const a = on.offsetLeft - el.offsetLeft, w = on.offsetWidth; if (a < el.scrollLeft || a + w > el.scrollLeft + el.clientWidth) el.scrollLeft = a - (el.clientWidth - w) / 2; }
+    upd(); });
+}
 function render(quiet) {
-  const [r, a, b] = route(); BR.g = r === "beyond";
+  const [r, a, b] = route(); BR.realm = "f"; BR.g = false;
   document.querySelectorAll("#nav a").forEach(x => x.classList.toggle("on", x.dataset.r === r));
   let html = "", bind = () => {};
   if (r === "staff") { if (a) { html = pageStaffDetail(a); bind = () => bindDl(a); } else { html = pageStaff(); bind = bindStaff; } }
   else if (r === "levels" || r === "entities") { const k = r === "levels" ? "level" : "entity"; if (a) { html = pageGuideDetail(k, a); bind = () => bindGuideDetail(k, a); } else { html = pageGuides(k); bind = () => bindGuides(k); } }
   else if (r === "roadmap") { html = pageRoadmap(); bind = bindRoadmap; }
-  else if (r === "board" || r === "beyond") { if (a) { html = pageBoardPost(a); bind = () => bindBoardPost(a); } else { html = pageBoard(); bind = bindBoard; } }
+  else if (r === "board" || r === "beyond") { let rl = r === "beyond" ? "gone" : REALM_KEYS.includes(a) ? a : a ? "f" : defRealm(), post = r === "beyond" ? a : REALM_KEYS.includes(a) ? b : a;
+    BR.realm = rl; BR.g = rl !== "f";
+    if (post) { html = pageBoardPost(post); bind = () => bindBoardPost(post); } else { html = pageBoard(); bind = bindBoard; } }
   else if (r === "dm") { html = pageDm(); bind = bindDm; }
   else if (r === "canvas") { html = pageCanvas(a); bind = () => bindCanvas(a); }
   else if (r === "apply") { html = a === "out" ? pageApplyOut() : pageApply(); bind = bindApply; }
@@ -7167,10 +7373,10 @@ function render(quiet) {
   else { html = pageHome(); bind = bindHome; }
   window.onkeydown = null;
   if (!firstRender && !quiet) wipe(r); firstRender = false;
-  const sx = r === "staff" && a && S.staff.find(x => x.code === a); document.documentElement.classList.toggle("acc-blue", !!(sx && sx.dept === "argos") || (r === "canvas" && cvBoardOf(a) === "argos"));
+  const sx = r === "staff" && a && S.staff.find(x => x.code === a); document.documentElement.classList.toggle("acc-blue", !!(sx && sx.dept === "argos") || (r === "canvas" && cvBoardOf(a) === "argos") || (r === "board" && (a === "argos" || (!a && defRealm() === "argos"))));
   app.innerHTML = html; app.className = "wrap pg-" + (r || "home") + (RM || quiet === "silent" ? "" : " enter");
   [...app.children].forEach((c, i) => c.style.setProperty("--n", i));
-  bind(); efWatch(app); pfxInit(app);
+  bind(); efWatch(app); pfxInit(app); try { scrollTabs(); } catch (x) {}
   if (RM) app.querySelectorAll(".ef-type .efc,.ef-typew .efc").forEach(c => c.classList.add("on"));
   app.querySelectorAll("h1, h2").forEach(el => { if (!el.children.length) scramble(el); });
   window.scrollTo(0, 0);
