@@ -4782,6 +4782,9 @@ const ERO_BASE = { A: 1, B: 2, C: 3, D: 4 };
 const eroStage = e => e >= 50 ? 5 : e >= 35 ? 4 : e >= 20 ? 3 : e >= 10 ? 2 : e >= 1 ? 1 : 0;
 const eroLabel = e => { const st = eroStage(e); return st ? st + "단계" + (st === 3 ? (e >= ERO_CURE ? " · 완치선 넘음" : " · 완치 가능") : st === 5 ? " · 퇴적" : "") : "없음"; };
 const STATS = [["str", "근력"], ["con", "건강"], ["siz", "크기"], ["dex", "민첩"], ["int", "지능"], ["pow", "정신력"], ["luck", "행운"], ["spot", "관찰력"], ["listen", "듣기"], ["intu", "직감"], ["stealth", "은밀행동"], ["research", "자료조사"]];
+/* 생년월일: 19980411 · 1998.4.11 · 1998 4 11 · 1998/04/11 모두 1998-04-11로 맞춤 (모바일 숫자 자판에 - 가 없어서) */
+const normBirth = v => { v = String(v || "").trim(); if (!v) return ""; let m = v.match(/^(\d{4})(\d{2})(\d{2})$/) || v.match(/^(\d{4})\D+(\d{1,2})\D+(\d{1,2})\D*$/);
+  return m ? `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}` : v; };
 const STAT_TOTAL = 730, STAT_MAX = 100, STAT_MIN = 10, STAT_SOFT = 90;
 const ATEAM = "A팀 전근";
 const HUNTER = "죄악 사냥꾼", STAT_HUNTER = 750;
@@ -6176,7 +6179,7 @@ function hrForm(P, v = {}, mode = "apply", extra = {}) {
         ${hrRow("성명" + req, `<input class="i" id="${P}name" value="${val("name")}" placeholder="${ph || "홍길동"}" ${mode === "apply" ? "required" : ""}>`)}
         ${hrRow("사원증 표시 이름", `<input class="i" id="${P}badge" value="${val("badge_name")}" maxlength="6" placeholder="${ph || "6자 이내 · 비우면 성명 그대로"}"><small class="note hr-hint" id="${P}badgeHint">${edit ? "" : "성명이 6자를 넘으면 사원증에 이 이름이 대신 보입니다. 6자를 넘는 성명은 꼭 적어 주세요."}</small>`)}
         ${hrRow("성별", `<input class="i" id="${P}gender" value="${val("gender")}" maxlength="30" placeholder="${ph || "자유롭게 적어 주세요 (예: 여성, 남성, 불명)"}">`)}
-        ${hrRow("생년월일", `<div class="hr-inline"><input class="i" id="${P}birth" value="${unkB ? "" : val("birth")}" placeholder="${ph || "0000-00-00"}" inputmode="numeric" ${unkB ? "disabled" : ""}><label class="ck"><input type="checkbox" id="${P}bunk" ${unkB ? "checked" : ""}> 불명</label><span class="hr-age mono" id="${P}agev"></span></div>`)}
+        ${hrRow("생년월일", `<div class="hr-inline"><input class="i" id="${P}birth" value="${unkB ? "" : val("birth")}" placeholder="${ph || "19980411 또는 1998-04-11"}" inputmode="numeric" ${unkB ? "disabled" : ""}><label class="ck"><input type="checkbox" id="${P}bunk" ${unkB ? "checked" : ""}> 불명</label><span class="hr-age mono" id="${P}agev"></span></div>`)}
         ${hrRow("나이", `<div class="hr-inline"><input class="i" id="${P}age" value="${v.age && v.age !== "불명" ? val("age") : ""}" placeholder="숫자" inputmode="numeric" ${v.age === "불명" ? "disabled" : ""}><label class="ck"><input type="checkbox" id="${P}aunk" ${v.age === "불명" ? "checked" : ""}> 불명</label></div>`, `hr-agerow" id="${P}agerow" ${unkB ? "" : "hidden"} data-x="`)}
         ${extra.codename ? hrRow("코드네임" + req, `<input class="i" id="${P}codename" value="${h(extra.cname || "")}" placeholder="영문·숫자·한글 (예: V)" maxlength="16">`) : ""}
         ${hrRow((extra.out ? "소속" : "부서") + req, `<select class="i" id="${P}dept">${pickKeep(extra.out ? OUT_DEPTS : mode === "admin" ? [...DEPT_PICK, ...OUT_DEPTS] : DEPT_PICK, edit ? extra.dept : null).map(k => `<option value="${k}" ${k === (extra.dept || (extra.out ? "argos" : "field")) ? "selected" : ""}>${DEPT[k]}</option>`).join("")}</select>`)}
@@ -6217,8 +6220,8 @@ function bindHrForm(P, photo0) {
   const showPh = u => { img.hidden = !u; tx.hidden = !!u; del.hidden = !u; if (u) img.src = u; else img.removeAttribute("src"); };
   $("photo").onchange = async e => { const f = e.target.files[0]; if (!f) return; try { PHOTO[P] = await resizePhoto(f); showPh(PHOTO[P]); } catch (x) { alertHr(P, x.message); } e.target.value = ""; };
   del.onclick = () => { PHOTO[P] = ""; showPh(""); };
-  const age = () => { const unk = $("bunk").checked; $("birth").disabled = unk; $("agerow").hidden = !unk; const a = calcAge($("birth").value.trim()); $("agev").textContent = !unk && a != null ? `만 ${a}세` : ""; $("age").disabled = $("aunk").checked; };
-  ["bunk", "aunk"].forEach(k => $(k).onchange = age); $("birth").oninput = age; age();
+  const age = () => { const unk = $("bunk").checked; $("birth").disabled = unk; $("agerow").hidden = !unk; const a = calcAge(normBirth($("birth").value)); $("agev").textContent = !unk && a != null ? `만 ${a}세` : ""; $("age").disabled = $("aunk").checked; };
+  ["bunk", "aunk"].forEach(k => $(k).onchange = age); $("birth").oninput = age; $("birth").onblur = () => { const b = $("birth"), n = normBirth(b.value); if (n !== b.value.trim()) b.value = n; age(); }; age();
   if ($("dept") && $("rank")) { const pos = () => { const w = $("dept").value === "wanderer"; if (w) $("rank").value = ""; $("rank").disabled = w; }; $("dept").addEventListener("change", pos); pos(); }
   $("wavg").onchange = () => { const w = $("weight"), on = $("wavg").checked; if (!w.placeholder.startsWith("변경")) w.placeholder = on ? "평균에서 ± (예: -3, +5)" : "몸무게 (kg)"; w.value = ""; };
   const cap = () => statCap($("rank") ? $("rank").value : $("stsec").dataset.rank);
@@ -6242,7 +6245,7 @@ function readHr(P, mode = "apply") {
   if (g("badge") && [...g("badge")].length > 6) err.push("사원증 표시 이름은 6자 이내로 적어 주세요.");
   if (!edit && [...(o.name || "")].length > 6 && !o.badge_name) err.push("성명이 6자를 넘습니다. 사원증 표시 이름(6자 이내)을 적어 주세요."); put("gender", g("gender")); put("catch", g("catch")); put("quote", g("quote")); put("look", g("look"));
   if ($("bunk").checked) { o.birth = "불명"; o.age = $("aunk").checked ? "불명" : g("age"); }
-  else { const b = g("birth"); if (b && !/^\d{4}-\d{2}-\d{2}$/.test(b)) err.push("생년월일은 0000-00-00 형식으로 적거나 불명에 체크해 주세요."); put("birth", b); if (!edit) o.age = ""; }
+  else { const b = normBirth(g("birth")); if (b && !/^\d{4}-\d{2}-\d{2}$/.test(b)) err.push("생년월일은 19980411처럼 숫자 8자리나 1998-04-11 형식으로 적거나, 불명에 체크해 주세요."); put("birth", b); if (!edit) o.age = ""; }
   put("height", g("height")); if ($("wavg").checked) { const d = g("weight").replace(/\s|kg/gi, "");
     if (d && !/^[+-]?\d+(\.\d+)?$/.test(d)) err.push("평균 몸무게 옆에는 -3, +5 처럼 숫자만 적어 주세요.");
     o.weight = "평균" + (d && +d !== 0 ? (/^[+-]/.test(d) ? d : "+" + d) : ""); }
