@@ -5155,8 +5155,11 @@ const BH = () => "#/board/" + BR.realm;
 const isGone = s => !!s && (!!s.dead || (s.marks || []).includes("missing"));
 const meStaff = () => S.runner ? S.staff.find(x => x.code === S.runner.code) : null;
 const realmLive = s => !s ? [] : s.dept === "argos" ? ["argos"] : s.dept === "wanderer" ? (s.realms || []).filter(r => r === "f" || r === "argos") : ["f"];
-const realmOwn = s => !s ? [] : isGone(s) ? (s.board_ok ? ["gone", ...realmLive(s)] : ["gone"]) : realmLive(s);
-const realmView = s => { if (!s) return []; const v = new Set([...realmOwn(s), ...(s.realms || []), ...(isGone(s) ? realmLive(s) : [])]); return REALM_KEYS.filter(k => v.has(k)); };
+/* SQL v29와 같은 규칙: realms가 비어 있으면(null) 기본값, 정해 두면 그 목록 그대로. 쓰기는 원래 쓸 수 있는 진영 ∩ 볼 수 있는 진영 */
+const realmOwn0 = s => !s ? [] : isGone(s) ? (s.board_ok ? ["gone", ...realmLive(s)] : ["gone"]) : realmLive(s);
+const realmDefView = s => { if (!s) return []; const v = new Set([...realmOwn0(s), ...(isGone(s) ? realmLive(s) : [])]); return REALM_KEYS.filter(k => v.has(k)); };
+const realmView = s => !s ? [] : s.realms == null ? realmDefView(s) : REALM_KEYS.filter(k => s.realms.includes(k));
+const realmOwn = s => { const v = realmView(s); return realmOwn0(s).filter(k => v.includes(k)); };
 const viewRealms = () => S.admin ? REALM_KEYS.slice() : realmView(meStaff());
 const canWrite = r => realmOwn(meStaff()).includes(r);
 const canBeyond = () => viewRealms().includes("gone");
@@ -6718,7 +6721,7 @@ async function saveStaffRow(s, x) {
   const row = { id: s.id, code: s.code, dept: s.dept, rank: s.rank, photo_url: okPhoto(s.photo_url) ? s.photo_url : null, sort: s.sort || 0, fields: p.fields, unreadable: p.unreadable, stats: s.stats || {}, marks, dead: !!s.dead };
   if ("board_ok" in s) row.board_ok = !!s.board_ok;
   if ("gen" in s && GEN_ON()) row.gen = genOf(s);
-  if ("realms" in s && S.staff.some(x => "realms" in x)) row.realms = s.realms && s.realms.length ? s.realms : null;
+  if ("realms" in s && S.staff.some(x => "realms" in x)) row.realms = Array.isArray(s.realms) ? s.realms : null;
   return api.saveStaff(row, { original: x.original, grade: x.grade, risk: x.risk, ink: x.ink });
 }
 function bindPcodes() {
@@ -6785,8 +6788,8 @@ function staffEditor(s) {
       <div class="mk-picks">${MARKS.map(([k, l]) => `<label class="ck mk-pick"><input type="checkbox" data-mark="${k}" ${(s.marks || []).includes(k) ? "checked" : ""}> ${l}</label>`).join("")}<label class="ck mk-pick dead"><input type="checkbox" id="s_dead" ${s.dead ? "checked" : ""}> 사망 도장</label></div>
       <p class="note">여러 개를 함께 고를 수 있습니다. 사망 도장을 찍으면 사진이 회색으로 바뀝니다. 아래 미리보기에 바로 반영됩니다.</p>
       <label class="ck bd-allow"><input type="checkbox" id="s_board" ${s.board_ok ? "checked" : ""}> 사망 · 실종이어도 자기 진영 게시판 · 캔버스 이용 허용 <small class="note">(체크하지 않으면 사망 · 실종 대원은 자기 진영은 보기만 하고, 쓰는 곳은 저편)</small></label>
-      <div class="f realm-pick"><span>볼 수 있는 게시판 · 캔버스 <small class="note">(여러 개 고를 수 있습니다. 자기 진영은 늘 포함. 방랑자는 여기서 고른 진영에 쓰고 그릴 수도 있습니다)</small></span>
-        <div class="row">${REALMS.map(([k, l]) => { const base = realmOwn(Object.assign({}, s, { realms: [] })).includes(k) || (isGone(s) && realmLive(Object.assign({}, s, { realms: [] })).includes(k)); return `<label class="ck"><input type="checkbox" data-realm="${k}" ${base ? "checked disabled" : (s.realms || []).includes(k) ? "checked" : ""}> ${l}${base ? " <small class=\"note\">(기본)</small>" : ""}</label>`; }).join("")}</div></div>
+      <div class="f realm-pick"><span>볼 수 있는 게시판 · 캔버스 <small class="note">(여러 개 고를 수 있습니다. 처음엔 자기 진영이 골라져 있고, 빼면 자기 진영도 보이지 않습니다. 글 · 그림은 원래 쓸 수 있는 진영 가운데 체크된 곳에서만. 방랑자는 여기서 고른 진영에 쓰고 그릴 수도 있습니다)</small></span>
+        <div class="row">${REALMS.map(([k, l]) => { const def = realmDefView(Object.assign({}, s, { realms: null })).includes(k), on = realmView(s).includes(k); return `<label class="ck"><input type="checkbox" data-realm="${k}" ${on ? "checked" : ""}> ${l}${def ? " <small class=\"note\">(기본)</small>" : ""}</label>`; }).join("")}</div></div>
       <div class="mk-prev" id="mkPrev" aria-label="상태 미리보기"></div></div>
     <div class="hr-sec"><div class="hr-sh"><span>07</span>침식 관리 (비공개)</div>
       <div class="grid2"><label class="f"><span>현실 기록 등급</span><select class="i" id="s_grade">${["A", "B", "C", "D"].map(g => `<option ${g === x.grade ? "selected" : ""}>${g}</option>`).join("")}</select></label>
@@ -6812,7 +6815,8 @@ function bindStaffEditor(arg) {
     if (S.staff.some(t => t.code === code && (!s0 || t.id !== s0.id))) return alertHr("e_", "이미 쓰고 있는 사번입니다.");
     const s = { _explicit: true, id: s0 && s0.id, code, gen: r.gen || 2, dept: r.dept, rank: r.rank, sort: +$("s_sort").value || 0, photo_url: r.photo_url || "", stats: r.stats, marks: [...document.querySelectorAll("[data-mark]:checked")].map(c => c.dataset.mark), dead: $("s_dead").checked };
     { const bo = !!($("s_board") && $("s_board").checked); if (bo || (s0 && s0.board_ok)) s.board_ok = bo; }
-    if (document.querySelector("[data-realm]")) s.realms = [...document.querySelectorAll("[data-realm]:checked:not(:disabled)")].map(c => c.dataset.realm);
+    if (document.querySelector("[data-realm]")) { const pick = REALM_KEYS.filter(k => document.querySelector(`[data-realm="${k}"]:checked`)), def = realmDefView(Object.assign({}, s, { realms: null }));
+      s.realms = pick.length === def.length && pick.every(k => def.includes(k)) ? null : pick; }
     const x = { original: r.orig, grade: $("s_grade").value, risk: false, ink: Math.max(0, Math.min(ERO_MAX, +$("s_ink").value || 0)) };
     const pass = $("s_pass").value;
     act(btn, async () => { const id = await saveStaffRow(s, x); if (pass) await api.setPass(id, pass); location.hash = "#/admin/staff"; });
