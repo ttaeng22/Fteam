@@ -4785,6 +4785,8 @@ const STATS = [["str", "근력"], ["con", "건강"], ["siz", "크기"], ["dex", 
 /* 생년월일: 19980411 · 1998.4.11 · 1998 4 11 · 1998/04/11 모두 1998-04-11로 맞춤 (모바일 숫자 자판에 - 가 없어서) */
 const normBirth = v => { v = String(v || "").trim(); if (!v) return ""; let m = v.match(/^(\d{4})(\d{2})(\d{2})$/) || v.match(/^(\d{4})\D+(\d{1,2})\D+(\d{1,2})\D*$/);
   return m ? `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}` : v; };
+/* 사원증 이름 글자 수: 띄어쓰기는 1개까지 세지 않음 */
+const badgeLen = v => { const c = [...String(v || "").trim()]; const sp = c.filter(x => x === " ").length; return c.length - Math.min(sp, 1); };
 const STAT_TOTAL = 730, STAT_MAX = 100, STAT_MIN = 10, STAT_SOFT = 90;
 const ATEAM = "A팀 전근";
 const HUNTER = "죄악 사냥꾼", STAT_HUNTER = 750;
@@ -6177,7 +6179,7 @@ function hrForm(P, v = {}, mode = "apply", extra = {}) {
       <div class="hr-photo"><label class="ph-box" for="${P}photo"><img id="${P}phimg" alt="" ${okPhoto(extra.photo) ? `src="${h(extra.photo)}"` : "hidden"}><span id="${P}phtx" ${okPhoto(extra.photo) ? "hidden" : ""}>사진<br>3 × 4<br><small>눌러서 올리기</small></span></label><input type="file" id="${P}photo" accept="image/*" hidden><button type="button" class="ph-del" id="${P}phdel" ${okPhoto(extra.photo) ? "" : "hidden"}>사진 지우기</button></div>
       <div class="hr-grid">
         ${hrRow("성명" + req, `<input class="i" id="${P}name" value="${val("name")}" placeholder="${ph || "홍길동"}" ${mode === "apply" ? "required" : ""}>`)}
-        ${hrRow("사원증 표시 이름", `<input class="i" id="${P}badge" value="${val("badge_name")}" maxlength="6" placeholder="${ph || "6자 이내 · 비우면 성명 그대로"}"><small class="note hr-hint" id="${P}badgeHint">${edit ? "" : "성명이 6자를 넘으면 사원증에 이 이름이 대신 보입니다. 6자를 넘는 성명은 꼭 적어 주세요."}</small>`)}
+        ${hrRow("사원증 표시 이름", `<input class="i" id="${P}badge" value="${val("badge_name")}" maxlength="7" placeholder="${ph || "6자 이내(띄어쓰기 1개 가능) · 비우면 성명 그대로"}"><small class="note hr-hint" id="${P}badgeHint">${edit ? "" : "성명이 6자를 넘으면 사원증에 이 이름이 대신 보입니다. 6자를 넘는 성명은 꼭 적어 주세요. (띄어쓰기 1개는 세지 않습니다)"}</small>`)}
         ${hrRow("성별", `<input class="i" id="${P}gender" value="${val("gender")}" maxlength="30" placeholder="${ph || "자유롭게 적어 주세요 (예: 여성, 남성, 불명)"}">`)}
         ${hrRow("생년월일", `<div class="hr-inline"><input class="i" id="${P}birth" value="${unkB ? "" : val("birth")}" placeholder="${ph || "19980411 또는 1998-04-11"}" inputmode="numeric" ${unkB ? "disabled" : ""}><label class="ck"><input type="checkbox" id="${P}bunk" ${unkB ? "checked" : ""}> 불명</label><span class="hr-age mono" id="${P}agev"></span></div>`)}
         ${hrRow("나이", `<div class="hr-inline"><input class="i" id="${P}age" value="${v.age && v.age !== "불명" ? val("age") : ""}" placeholder="숫자" inputmode="numeric" ${v.age === "불명" ? "disabled" : ""}><label class="ck"><input type="checkbox" id="${P}aunk" ${v.age === "불명" ? "checked" : ""}> 불명</label></div>`, `hr-agerow" id="${P}agerow" ${unkB ? "" : "hidden"} data-x="`)}
@@ -6242,8 +6244,8 @@ function readHr(P, mode = "apply") {
   const edit = mode === "edit", o = {}, err = [];
   const put = (k, v) => { if (v !== "" && v != null) o[k] = v; else if (!edit) o[k] = ""; };
   put("name", g("name")); put("badge_name", g("badge"));
-  if (g("badge") && [...g("badge")].length > 6) err.push("사원증 표시 이름은 6자 이내로 적어 주세요.");
-  if (!edit && [...(o.name || "")].length > 6 && !o.badge_name) err.push("성명이 6자를 넘습니다. 사원증 표시 이름(6자 이내)을 적어 주세요."); put("gender", g("gender")); put("catch", g("catch")); put("quote", g("quote")); put("look", g("look"));
+  if (g("badge") && badgeLen(g("badge")) > 6) err.push("사원증 표시 이름은 6자 이내로 적어 주세요. (띄어쓰기는 1개까지 세지 않습니다)");
+  if (!edit && badgeLen(o.name) > 6 && !o.badge_name) err.push("성명이 6자를 넘습니다. 사원증 표시 이름(6자 이내 · 띄어쓰기 1개 가능)을 적어 주세요."); put("gender", g("gender")); put("catch", g("catch")); put("quote", g("quote")); put("look", g("look"));
   if ($("bunk").checked) { o.birth = "불명"; o.age = $("aunk").checked ? "불명" : g("age"); }
   else { const b = normBirth(g("birth")); if (b && !/^\d{4}-\d{2}-\d{2}$/.test(b)) err.push("생년월일은 19980411처럼 숫자 8자리나 1998-04-11 형식으로 적거나, 불명에 체크해 주세요."); put("birth", b); if (!edit) o.age = ""; }
   put("height", g("height")); if ($("wavg").checked) { const d = g("weight").replace(/\s|kg/gi, "");
