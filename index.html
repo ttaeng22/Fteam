@@ -2161,6 +2161,9 @@ textarea.hw-in{min-height:28px;line-height:1.6}
 .rel-pick{display:flex;flex-direction:column;gap:6px;min-width:0}
 .rel-row .rel-note{grid-column:1/-1}
 @media(max-width:600px){.rel-row{grid-template-columns:minmax(0,1fr) auto}.rel-row .rel-pick:nth-child(2){grid-column:1/2}.rel-row [data-rel-del]{grid-row:1;grid-column:2}}
+/* 인사 기록 순서: 번호 입력 */
+.ordn{width:42px!important;min-width:0;padding:4px 2px!important;text-align:center;font-size:13px;-moz-appearance:textfield}
+.ordn::-webkit-inner-spin-button,.ordn::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 
 </style>
 </head>
@@ -6702,8 +6705,8 @@ function admStaff(arg) {
   <div id="mBox"></div>
   <div class="row pc-bar"><button type="button" class="btn sm ghost" id="pcToggle">${showCodes ? "접속 코드 가리기" : "접속 코드 보기"}</button><span class="note">코드를 누르면 복사됩니다. 미기록은 이 기능 전에 정한 코드라, 대원이 다음에 한 번 접속하거나 관리자가 새 코드를 정하면 나타납니다.</span></div>
   <form id="stTbl" class="tbl st-tbl ${showCodes ? "pc-on" : ""}" onsubmit="return false"><table><thead><tr><th>순서</th><th>사번</th><th>성명(원문)</th><th>기수</th><th>부서</th><th>직급</th><th>등급</th><th>퍼블</th><th>접속 코드</th><th>침식치</th><th>단계</th><th>상태</th><th></th></tr></thead><tbody>
-  ${staffSorted().map((s, i, arr) => { const x = secOf(s.id); const stt = [...(s.marks || []).map(k => (MARKS.find(m => m[0] === k) || [, k])[1]), s.dead ? "사망" : ""].filter(Boolean).join(", "); return `<tr data-row="${h(s.id)}"><td class="ord"><button type="button" class="ordb" data-mv="${h(s.id)}" data-dir="-1" ${i ? "" : "disabled"} aria-label="위로">▲</button><button type="button" class="ordb" data-mv="${h(s.id)}" data-dir="1" ${i < arr.length - 1 ? "" : "disabled"} aria-label="아래로">▼</button></td><td class="mono">${h(s.code)}</td><td>${h(x.original.name)}</td><td class="gen-cell">${GEN_ON() ? `<span class="gsw" role="group" aria-label="${h(s.code)} 기수">${[1, 2].map(n => `<button type="button" data-gset="${h(s.id)}" data-g="${n}" class="${genHas(s, n) ? "on" : ""}" aria-pressed="${genHas(s, n)}">${n}기</button>`).join("")}</span>` : genLabel(s)}</td><td>${h(DEPT[s.dept] || "")}</td><td>${realRank(s) === ATEAM ? `연구원 <span class="pill y" title="공개 표시는 연구원, 능력치 한도 ${STAT_TOTAL + 20}">A팀</span>` : h(s.rank)}</td><td>${h(x.grade)}</td><td>${h(x.original.pub || "")}</td><td>${codeCell(codeOf(x))}</td><td class="ero-cell"><button type="button" class="ordb" data-eb="${h(s.id)}" data-d="-1" aria-label="침식치 1 내리기">−</button><input class="i ero-in mono" type="number" min="0" max="${ERO_MAX}" value="${x.ink}" data-ero="${h(s.id)}" aria-label="${h(s.code)} 침식치"><button type="button" class="ordb" data-eb="${h(s.id)}" data-d="1" aria-label="침식치 1 올리기">+</button></td><td data-erol="${h(s.id)}">${h(eroLabel(x.ink))}</td><td>${h(stt) || "—"}</td><td class="nowrap"><a href="#/admin/staff/${h(s.id)}">편집</a> · <a href="#/admin/dm/${encodeURIComponent("s:" + s.id)}">쪽지</a></td></tr>`; }).join("") || '<tr><td colspan="13" class="note">등록된 대원이 없습니다.</td></tr>'}
-  </tbody></table></form><p class="note">▲▼로 인사 기록부에 보이는 순서를 바꿉니다. 기수는 1기/2기를 누르면 바로 저장됩니다. 침식치는 칸에 숫자를 적거나 −/+를 누르면 바로 저장되고, 프로필 번짐도 함께 바뀝니다.</p><p class="note">침식치는 0~${ERO_MAX}입니다. 침식치 4마다 프로필 항목이 하나씩 번지고, ${ERO_CURE}는 완치선, ${ERO_MAX}에서는 실종 도장이 자동으로 찍힙니다. 아침 갱신에서 대원마다 그날의 증가(등급 A 1 · B 2 · C 3 · D 4 + 심도 + 사건)와 닻(최대 ${ANCHOR_MAX}, 그날 증가분까지만)을 넣으면 됩니다. 이 정보는 관리자에게만 보입니다.</p>`;
+  ${staffSorted().map((s, i, arr) => { const x = secOf(s.id); const stt = [...(s.marks || []).map(k => (MARKS.find(m => m[0] === k) || [, k])[1]), s.dead ? "사망" : ""].filter(Boolean).join(", "); return `<tr data-row="${h(s.id)}"><td class="ord"><input class="i mono ordn" type="number" inputmode="numeric" min="1" max="${arr.length}" value="${i + 1}" data-ord="${h(s.id)}" aria-label="${h(s.code)} 순서"></td><td class="mono">${h(s.code)}</td><td>${h(x.original.name)}</td><td class="gen-cell">${GEN_ON() ? `<span class="gsw" role="group" aria-label="${h(s.code)} 기수">${[1, 2].map(n => `<button type="button" data-gset="${h(s.id)}" data-g="${n}" class="${genHas(s, n) ? "on" : ""}" aria-pressed="${genHas(s, n)}">${n}기</button>`).join("")}</span>` : genLabel(s)}</td><td>${h(DEPT[s.dept] || "")}</td><td>${realRank(s) === ATEAM ? `연구원 <span class="pill y" title="공개 표시는 연구원, 능력치 한도 ${STAT_TOTAL + 20}">A팀</span>` : h(s.rank)}</td><td>${h(x.grade)}</td><td>${h(x.original.pub || "")}</td><td>${codeCell(codeOf(x))}</td><td class="ero-cell"><button type="button" class="ordb" data-eb="${h(s.id)}" data-d="-1" aria-label="침식치 1 내리기">−</button><input class="i ero-in mono" type="number" min="0" max="${ERO_MAX}" value="${x.ink}" data-ero="${h(s.id)}" aria-label="${h(s.code)} 침식치"><button type="button" class="ordb" data-eb="${h(s.id)}" data-d="1" aria-label="침식치 1 올리기">+</button></td><td data-erol="${h(s.id)}">${h(eroLabel(x.ink))}</td><td>${h(stt) || "—"}</td><td class="nowrap"><a href="#/admin/staff/${h(s.id)}">편집</a> · <a href="#/admin/dm/${encodeURIComponent("s:" + s.id)}">쪽지</a></td></tr>`; }).join("") || '<tr><td colspan="13" class="note">등록된 대원이 없습니다.</td></tr>'}
+  </tbody></table></form><p class="note">순서 칸에 번호를 적고 Enter(또는 칸 밖을 누르기)하면 그 자리로 옮겨지고, 나머지는 한 칸씩 밀립니다. 기수는 1기/2기를 누르면 바로 저장됩니다. 침식치는 칸에 숫자를 적거나 −/+를 누르면 바로 저장되고, 프로필 번짐도 함께 바뀝니다.</p><p class="note">침식치는 0~${ERO_MAX}입니다. 침식치 4마다 프로필 항목이 하나씩 번지고, ${ERO_CURE}는 완치선, ${ERO_MAX}에서는 실종 도장이 자동으로 찍힙니다. 아침 갱신에서 대원마다 그날의 증가(등급 A 1 · B 2 · C 3 · D 4 + 심도 + 사건)와 닻(최대 ${ANCHOR_MAX}, 그날 증가분까지만)을 넣으면 됩니다. 이 정보는 관리자에게만 보입니다.</p>`;
 }
 async function saveStaffRow(s, x) {
   x = Object.assign({}, x, { ink: Math.max(0, Math.min(ERO_MAX, x.ink | 0)) });
@@ -6726,11 +6729,17 @@ function bindStaffAdm(arg) {
   bindPcodes();
   if (arg) return bindStaffEditor(arg);
   { const g = document.getElementById("pcToggle"); if (g) g.onclick = () => { showCodes = !showCodes; document.getElementById("stTbl").classList.toggle("pc-on", showCodes); g.textContent = showCodes ? "접속 코드 가리기" : "접속 코드 보기"; }; }
-  document.querySelectorAll("[data-mv]").forEach(b => b.onclick = () => {
-    const list = staffSorted(), i = list.findIndex(x => x.id === b.dataset.mv), j = i + +b.dataset.dir; if (i < 0 || j < 0 || j >= list.length) return;
-    [list[i], list[j]] = [list[j], list[i]];
-    const ch = list.map((x, k) => [x.id, (k + 1) * 10]).filter(([id, so]) => (+(S.staff.find(y => y.id === id) || {}).sort || 0) !== so);
-    act(b, () => api.setSorts(ch));
+  document.querySelectorAll("[data-ord]").forEach(b => {
+    const go = () => {
+      const list = staffSorted(), i = list.findIndex(x => x.id === b.dataset.ord); if (i < 0) return;
+      let j = Math.round(+b.value); if (!b.value.trim() || !isFinite(j)) { b.value = i + 1; return; }
+      j = Math.max(1, Math.min(list.length, j)) - 1; if (j === i) { b.value = i + 1; return; }
+      const [it] = list.splice(i, 1); list.splice(j, 0, it);
+      const ch = list.map((x, k) => [x.id, (k + 1) * 10]).filter(([id, so]) => (+(S.staff.find(y => y.id === id) || {}).sort || 0) !== so);
+      act(b, () => api.setSorts(ch));
+    };
+    b.onchange = go; b.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); b.blur(); } };
+    b.onfocus = () => b.select();
   });
   document.querySelectorAll("[data-gset]").forEach(b => b.onclick = () => {
     const s = S.staff.find(y => y.id === b.dataset.gset), n = +b.dataset.g; if (!s) return;
