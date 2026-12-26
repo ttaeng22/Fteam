@@ -4849,7 +4849,7 @@ const TPL = {
   level: [["code", "문서 번호"], ["doctitle", "규정명"], ["summary", "개요", "text", 1], ["environment", "환경"], ["hazards", "위험 요소"], ["protocol", "생존 지침", "list"], ["entities", "출현 엔티티"], ["resources", "자원"], ["entrances", "진입 경로"], ["exits", "이탈 경로"], ["remarks", "비고", "text", 1], ["tags", "난이도 키워드 (쉼표로 구분)"], ["image", "사진 주소 (https://…)"], ["image_cap", "사진 설명"]],
   entity: [["code", "문서 번호"], ["doctitle", "규정명"], ["habitat", "출현 레벨"], ["appearance", "외형"], ["behavior", "행동"], ["protocol", "대응 지침", "list"], ["weakness", "유효 수단"], ["remarks", "비고", "text", 1], ["tags", "위험도 키워드 (쉼표로 구분)"], ["image", "사진 주소 (https://…)"], ["image_cap", "사진 설명"]]
 };
-const ERR = { NOT_GONE: "사망 · 실종 처리된 대원만 들어올 수 있습니다.", staff_dept_check: "서버에 update_v22_dept_none.sql을 먼저 실행해야 부서를 NONE으로 저장할 수 있습니다.", BAD_HOOK: "디스코드 웹후크 주소가 아닙니다.", GONE: "사망 · 실종 처리된 대원은 게시판을 이용할 수 없습니다.", TOO_FAST: "조금 뒤에 다시 올려 주세요. (글 30초, 댓글 5초 간격)", EMPTY: "내용을 적어 주세요.", NOT_MINE: "본인이 쓴 것만 지울 수 있습니다.", NOT_FOUND: "글을 찾을 수 없습니다. 지워졌거나 숨겨진 글입니다.", AUTH: "사번 또는 접속 코드가 맞지 않습니다.", LOCKED: "실패가 반복되어 5분간 접속이 잠겼습니다.", NO_RIGHT: "이 종류의 지침서를 요청할 권한이 없습니다.", NO_GUIDE: "대상 문서를 찾을 수 없습니다.", TOO_MANY: "심사 대기 중인 요청이 너무 많습니다. 결과를 기다려 주세요.", TOO_LONG: "내용이 너무 깁니다.", NOT_PENDING: "이미 처리된 요청입니다.", APP_DONE: "이미 심사가 끝난 신청서라 고칠 수 없습니다.", NOT_ADMIN: "관리자 권한이 없습니다.", SHORT_PASS: "접속 코드는 4자 이상이어야 합니다.", NO_NAME: "성명은 반드시 적어야 합니다." };
+const ERR = { DUP_GUIDE: "같은 번호의 지침서가 이미 게시돼 있습니다. 이 요청은 반려하고 갱신 요청으로 다시 받아 주세요.", guides_slug_key: "같은 주소의 지침서가 이미 있습니다. update_v32_decide_merge.sql을 실행했는지 확인해 주세요.", NOT_GONE: "사망 · 실종 처리된 대원만 들어올 수 있습니다.", staff_dept_check: "서버에 update_v22_dept_none.sql을 먼저 실행해야 부서를 NONE으로 저장할 수 있습니다.", BAD_HOOK: "디스코드 웹후크 주소가 아닙니다.", GONE: "사망 · 실종 처리된 대원은 게시판을 이용할 수 없습니다.", TOO_FAST: "조금 뒤에 다시 올려 주세요. (글 30초, 댓글 5초 간격)", EMPTY: "내용을 적어 주세요.", NOT_MINE: "본인이 쓴 것만 지울 수 있습니다.", NOT_FOUND: "글을 찾을 수 없습니다. 지워졌거나 숨겨진 글입니다.", AUTH: "사번 또는 접속 코드가 맞지 않습니다.", LOCKED: "실패가 반복되어 5분간 접속이 잠겼습니다.", NO_RIGHT: "이 종류의 지침서를 요청할 권한이 없습니다.", NO_GUIDE: "대상 문서를 찾을 수 없습니다.", TOO_MANY: "심사 대기 중인 요청이 너무 많습니다. 결과를 기다려 주세요.", TOO_LONG: "내용이 너무 깁니다.", NOT_PENDING: "이미 처리된 요청입니다.", APP_DONE: "이미 심사가 끝난 신청서라 고칠 수 없습니다.", NOT_ADMIN: "관리자 권한이 없습니다.", SHORT_PASS: "접속 코드는 4자 이상이어야 합니다.", NO_NAME: "성명은 반드시 적어야 합니다." };
 const errMsg = e => { const m = String(e && e.message || e); for (const k in ERR) if (m.includes(k)) return ERR[k]; return "처리하지 못했습니다: " + m; };
 
 /* ---------- 번짐 ---------- */
@@ -5066,7 +5066,11 @@ const api = {
       r.status = ok ? "approved" : "rejected"; r.admin_note = note; r.decided_at = new Date().toISOString();
       if (ok && r.kind !== "profile") {
         const p = override || r.payload;
-        if (r.action === "new") D.guides.push({ id: D.id(), kind: r.kind, slug: p.slug || r.kind + "-" + D.id(), num: p.num || "", title: p.title || "(제목 없음)", subtitle: p.subtitle || "", class: p.class || "", status: "published", body: p.body || {}, version: 1, sort: 999, updated_at: r.decided_at, updated_by: r.staff_code });
+        const nn = x => String(x || "").replace(/\s+/g, "").toLowerCase();
+        const same = r.action === "new" ? D.guides.find(x => (p.slug && x.slug === p.slug) || (p.num && x.kind === r.kind && nn(x.num) === nn(p.num))) : null;
+        if (same && same.status === "published") { r.status = "pending"; r.decided_at = null; throw new Error("DUP_GUIDE"); }
+        if (same) Object.assign(same, { num: p.num || same.num, title: p.title || same.title, subtitle: p.subtitle || same.subtitle, class: p.class || same.class, body: Object.assign({}, same.body, p.body || {}), version: (same.version || 1) + 1, status: "published", updated_at: r.decided_at });
+        else if (r.action === "new") D.guides.push({ id: D.id(), kind: r.kind, slug: p.slug || r.kind + "-" + D.id(), num: p.num || "", title: p.title || "(제목 없음)", subtitle: p.subtitle || "", class: p.class || "", status: "published", body: p.body || {}, version: 1, sort: 999, updated_at: r.decided_at, updated_by: r.staff_code });
         else { const g = D.guides.find(x => x.id === r.guide_id); Object.assign(g, { title: p.title || g.title, subtitle: p.subtitle ?? g.subtitle, class: p.class || g.class, body: Object.assign({}, g.body, p.body || {}), version: g.version + 1, status: "published", updated_at: r.decided_at, updated_by: r.staff_code }); }
       }
       return;
@@ -5878,7 +5882,7 @@ function pageGuides(kind) {
   const title = kind === "level" ? "확보 완료 레벨 지침서" : "엔티티 대응서";
   const ds = drawersOf(kind);
   return `<div class="sec-head"><div><span class="kick">${kind === "level" ? "LEVEL FILES" : "ENTITY FILES"}</span><h2>${title}</h2></div>
-    <input class="i" id="gq" placeholder="번호·이름 검색" autocomplete="off" style="max-width:260px"></div>
+    <div class="row" style="gap:8px;align-items:center">${S.admin ? `<a class="btn sm" href="#/admin/guides/new-${kind}">새 ${kind === "level" ? "지침서" : "대응서"} 작성</a>` : `<a class="btn sm ghost" href="#/request/new-${kind}" title="권한이 있는 부서만 요청할 수 있습니다">새 ${kind === "level" ? "지침서" : "대응서"} 등록 요청</a>`}<input class="i" id="gq" placeholder="번호·이름 검색" autocomplete="off" style="max-width:260px"></div></div>
   ${kind === "level" ? `<div class="cfilter" role="group" aria-label="등급으로 보기">${CLASS_FILTERS.map(([k, l]) => { const ci = classInfo(k === "all" || k === "etc" ? "" : (/^\d$/.test(k) ? "Class " + k : k)); const n = k === "all" ? pub("level").length : pub("level").filter(g => classMatch(g, k)).length; return n || k === "all" ? `<button type="button" class="cfb ${k === classFilter ? "on" : ""}" data-cf="${k}" style="--cc:${k === "all" || k === "etc" ? "var(--y)" : ci.bg};--ci:${k === "all" || k === "etc" ? "#111" : ci.ink}"><i></i>${h(l)}<small class="mono">${n}</small></button>` : ""; }).join("")}</div>` : ""}
   ${ds.length ? `<div class="cabinet"><div class="cab-main"><div class="drawer-picks" role="tablist">${ds.map((d, i) => `<button type="button" role="tab" class="dpick" data-d="${i}"><span class="dp-slot">${h(d.lab)}</span><span class="dp-n mono">${d.items.length}</span></button>`).join("")}</div>
     <div class="drawer" id="drawer"></div></div><aside class="peek" id="peek" aria-live="polite"></aside></div>` : `<p class="empty">게시된 문서가 없습니다.</p>`}`;
@@ -6430,7 +6434,8 @@ function pageRequest(target) {
     </div>`;
   const r = S.runner, kinds = r.rights, kinds2 = [...r.rights, "profile"];
   const tg = target && S.guides.find(g => g.id === target);
-  const kind = target === "profile" ? "profile" : tg ? tg.kind : kinds2[0];
+  const nk = /^new-(level|entity)$/.test(target || "") ? target.slice(4) : null;
+  const kind = target === "profile" ? "profile" : tg ? tg.kind : nk && kinds2.includes(nk) ? nk : kinds2[0];
   const priv = [["A1", "LEVEL", kinds.includes("level")], ["A2", "ENTITY", kinds.includes("entity")], ["A3", "READ", true], ["A4", "ADMIN", false]];
   return `<div class="sec-head"><div><span class="kick">DATA TRANSFER</span><h2>지침서 갱신 요청</h2></div><button class="btn ghost sm" id="rout" type="button">접속 종료</button></div>
   <div class="req-grid">
@@ -6448,7 +6453,7 @@ function pageRequest(target) {
       <form class="form" id="rf2">
         <fieldset class="fs" data-s="0"><legend><span class="mono">01</span> TARGET · 대상</legend>
           <div class="grid2"><label class="f"><span>문서 종류</span><select class="i" id="rkind">${kinds2.map(k => `<option value="${k}" ${k === kind ? "selected" : ""}>${KIND[k]}</option>`).join("")}</select></label>
-          <label class="f" id="ractWrap"><span>요청 유형</span><select class="i" id="ract"><option value="update" ${tg ? "selected" : ""}>기존 문서 갱신</option><option value="new">신규 등록</option></select></label></div>
+          <label class="f" id="ractWrap"><span>요청 유형</span><select class="i" id="ract"><option value="update" ${tg ? "selected" : ""}>기존 문서 갱신</option><option value="new" ${nk && kinds.includes(nk) ? "selected" : ""}>신규 등록</option></select></label></div>
           <label class="f" id="rtgWrap"><span>대상 문서</span><select class="i" id="rtg"></select></label></fieldset>
         <fieldset class="fs" data-s="1" id="fsHead"><legend><span class="mono">02</span> HEADER · 표기</legend>
           <div class="grid2"><label class="f"><span>번호 표기 <b>예: Level 46 / Entity 10</b></span><input class="i" id="rnum"></label><label class="f"><span>등급</span><input class="i" id="rclass" placeholder="Class 1"></label>
@@ -6484,7 +6489,7 @@ function bindRequest(target) {
       catch (x) { err.textContent = errMsg(x); err.hidden = false; lf.classList.remove("shake"); void lf.offsetWidth; lf.classList.add("shake"); } };
     return;
   }
-  if (target === "profile") target = null;
+  if (target === "profile" || /^new-/.test(target || "")) target = null;
   document.getElementById("rout").onclick = () => { S.runner = null; S.cred = null; store.set("async_runner", null); setWho(); render(); };
   loadMine();
   const f = document.getElementById("rf2"); if (!f) return;
@@ -6534,7 +6539,8 @@ function bindRequest(target) {
     const payload = { body };
     for (const k in head) if (!g || head[k] !== (g[k] || "")) payload[k] = head[k];
     const fail = t => { m.textContent = t; m.className = "msg err"; m.hidden = false; f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); };
-    if (act === "new") { if (!head.title) return fail("신규 등록에는 국문 명칭이 필요합니다."); payload.slug = (kind === "level" && /level\s*([\d.]+)/i.test(head.num)) ? window.SEED.levelSlug(head.num.match(/([\d.]+)/)[1]) : ""; }
+    if (act === "new") { if (!head.title) return fail("신규 등록에는 국문 명칭이 필요합니다."); if (!head.num) return fail("신규 등록에는 번호 표기가 필요합니다. (예: Level 46 / Entity 10)");
+      { const same = pub(kind).find(g => (g.num || "").replace(/\s+/g, "").toLowerCase() === head.num.replace(/\s+/g, "").toLowerCase()); if (same) return fail(`${same.num} 문서가 이미 있습니다. 요청 유형을 '기존 문서 갱신'으로 바꿔 주세요.`); } payload.slug = (kind === "level" && /level\s*([\d.]+)/i.test(head.num)) ? window.SEED.levelSlug(head.num.match(/([\d.]+)/)[1]) : ""; }
     if (g && Object.keys(payload).length === 1 && !Object.keys(body).length) return fail("바뀐 내용이 없습니다.");
     const reason = $("rreason").value.trim(); if (!reason) return;
     const btn = f.querySelector("button[type=submit]"); btn.disabled = true;
@@ -6644,7 +6650,7 @@ function admRequests() {
     const g = r.guide_id && S.guides.find(x => x.id === r.guide_id), rows = diffRows(r);
     const target = r.kind === "profile" ? `${r.staff_code} 인사 기록 수정` : r.action === "new" ? `${r.payload.num || ""} ${r.payload.title || ""}` : g ? `${g.num} ${g.title}` : "(삭제된 문서)";
     return `<div class="req" style="margin-bottom:12px"><div class="row"><b class="mono">${h(r.staff_code)}</b><span class="pill">${KIND[r.kind]}</span><span class="pill">${r.action === "new" ? "신규" : "갱신"}</span>${st(r.status)}<span class="note">${fmtDate(r.created_at)}</span></div>
-      <h3>${h(target)}</h3><p class="note" style="margin:0">근거: ${h(r.reason)}</p>
+      <h3>${h(target)}</h3><p class="note" style="margin:0">근거: ${h(r.reason)}</p>${(() => { if (r.action !== "new" || r.status !== "pending") return ""; const nn = x => String(x || "").replace(/\s+/g, "").toLowerCase(); const same = S.guides.find(x => x.kind === r.kind && ((r.payload.slug && x.slug === r.payload.slug) || (r.payload.num && nn(x.num) === nn(r.payload.num)))); return !same ? "" : same.status === "published" ? `<p class="msg err" style="margin:6px 0 0">${h(same.num)} 문서가 이미 게시돼 있어 승인할 수 없습니다. 반려하고 갱신 요청으로 다시 받아 주세요.</p>` : `<p class="msg" style="margin:6px 0 0">같은 번호의 ${same.status === "draft" ? "초안" : "보관 문서"}(${h(same.num)} ${h(same.title)})가 있습니다. 승인하면 그 문서에 요청 내용이 덧씌워져 게시됩니다. 바뀌기 전 내용은 지침서 기록에 남습니다.</p>`; })()}
       <div class="diff"><div class="h">항목</div><div class="h">현재</div><div class="h">제안</div>${rows.map(([k, lab, a, b, t]) => `<div class="h k">${h(lab)}</div><div>${t === "photo" ? (okPhoto(a) ? `<img class="diff-ph" src="${h(a)}" alt="">` : "—") : h(a) || "—"}</div><div class="chg">${t === "photo" ? (okPhoto(b) ? `<img class="diff-ph" src="${h(b)}" alt="">` : "") : t === "ro" || r.status !== "pending" ? h(b) || "(비움)" : `<textarea class="i" data-k="${t}:${k}" rows="${String(b).split("\n").length + 1}">${h(b)}</textarea>`}</div>`).join("")}</div>
       ${r.status === "pending" ? `<div class="row"><input class="i" data-note="${h(r.id)}" placeholder="요청자에게 보일 메모" style="max-width:420px"><button class="btn sm" data-ok="${h(r.id)}" type="button">${r.kind === "profile" ? "승인 · 반영" : "승인 · 게시"}</button><button class="btn sm red" data-no="${h(r.id)}" type="button">반려</button></div><p class="note" style="margin:0">${r.kind === "profile" ? "승인하면 제안 내용이 인사 기록에 반영됩니다. 세부 수정은 반영 후 인사 기록 탭에서 할 수 있습니다." : "제안 칸을 고치면 고친 내용으로 게시됩니다."}</p>` : r.admin_note ? `<p class="note">메모: ${h(r.admin_note)}</p>` : ""}</div>`;
   }).join("");
@@ -6863,7 +6869,7 @@ function bindStSel(k, fn) { document.querySelectorAll(`[data-${k}]`).forEach(sel
   try { await fn(sel.getAttribute(`data-${k}`), sel.value); await refresh(); sel.disabled = false; flash(sel); } catch (x) { sel.disabled = false; alertBox(errMsg(x)); } }); }
 const flash = el => { el.classList.remove("saved"); void el.offsetWidth; el.classList.add("saved"); };
 function admGuides(arg) {
-  if (arg) return guideEditor(arg === "new" ? null : S.guides.find(g => g.id === arg));
+  if (arg) return guideEditor(/^new(-level|-entity)?$/.test(arg) ? (arg.length > 3 ? { kind: arg.slice(4) } : null) : S.guides.find(g => g.id === arg));
   const all = [...S.guides].sort((a, b) => a.kind.localeCompare(b.kind) || a.sort - b.sort);
   const drafts = all.filter(g => g.status === "draft").length;
   return `<div class="row" style="margin-bottom:14px"><a class="btn sm" href="#/admin/guides/new">새 문서</a><span class="pill d">초안 ${drafts}</span></div>
@@ -6898,7 +6904,7 @@ function bindFxToolbar(form) {
     ta.setRangeText(ins, a, z, "select"); ta.focus(); ta.dispatchEvent(new Event("input", { bubbles: true })); }; });
 }
 function guideEditor(g) {
-  g = g || { kind: "level", slug: "", num: "", title: "", subtitle: "", class: "", status: "draft", sort: 0, body: {} };
+  g = Object.assign({ kind: "level", slug: "", num: "", title: "", subtitle: "", class: "", status: "draft", sort: 0, body: {} }, g || {});
   return frame(`<span class="lab">${g.id ? "문서 편집" : "새 문서"}</span>
   <form class="form" id="gf" style="margin-top:16px">
     <div class="grid2"><label class="f"><span>종류</span><select class="i" id="g_kind">${Object.entries(KIND).map(([k, v]) => `<option value="${k}" ${k === g.kind ? "selected" : ""}>${v}</option>`).join("")}</select></label>
@@ -6916,7 +6922,7 @@ function guideEditor(g) {
 }
 function bindGuideAdm(arg) {
   if (!arg) return bindStSel("gst", (id, v) => api.setGuideStatus(id, v));
-  const $ = id => document.getElementById(id), g0 = arg === "new" ? null : S.guides.find(g => g.id === arg);
+  const $ = id => document.getElementById(id), g0 = /^new(-level|-entity)?$/.test(arg) ? null : S.guides.find(g => g.id === arg);
   const prev = () => { if (!$("g_kind") || !$("g_prev")) return; const kind = $("g_kind").value, body = {}; for (const [k] of TPL[kind]) { const el = $("b_" + k); if (el && el.value.trim()) body[k] = el.value.trim(); }
     const g = { kind, slug: $("g_slug").value.trim(), num: $("g_num").value, title: $("g_title").value, class: $("g_class").value, body };
     $("g_prev").innerHTML = (body.code || body.doctitle ? `<div class="gd-docid"><span class="mono">S.I.L.T. · ${h(body.code || "")}</span><b>${h(body.doctitle || "")}</b></div>` : "") + DOC_SECS[kind].map(([id, ko, en, keys]) => `<section class="gd-sec"><h2 class="gd-h"><span class="gd-ic" aria-hidden="true">${SEC_ICON[id]}</span>${ko}<small>${en}</small></h2>${secBody(kind, g, keys)}</section>`).join(""); efWatch($("g_prev")); };
