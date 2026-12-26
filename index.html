@@ -2223,6 +2223,11 @@ body:has(.g-fab) .toasts{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 #nav a .ndot{margin-left:6px;vertical-align:3px}
 .dpick .ndot{position:absolute;right:7px;top:7px}
 
+.ftag.own{font-family:"IBM Plex Sans KR",sans-serif;letter-spacing:0}
+.ftag.c-red{background:#e8322a;color:#fff}.ftag.c-blue{background:#1f5fbf;color:#fff}.ftag.c-yellow{background:#f5d415;color:#111}.ftag.c-green{background:#1f7f5c;color:#fff}.ftag.c-black{background:#111;color:#fff;box-shadow:inset 0 0 0 1px #777}
+.flagbox .row{gap:8px;flex-wrap:wrap;align-items:center}
+.flagbox .row .i{width:auto;flex:0 1 auto;min-width:0;max-width:100%}
+
 </style>
 </head>
 <body>
@@ -4885,7 +4890,7 @@ const TPL = {
   level: [["code", "문서 번호"], ["doctitle", "규정명"], ["summary", "개요", "text", 1], ["environment", "환경"], ["hazards", "위험 요소"], ["protocol", "생존 지침", "list"], ["entities", "출현 엔티티"], ["resources", "자원"], ["entrances", "진입 경로"], ["exits", "이탈 경로"], ["remarks", "비고", "text", 1], ["tags", "난이도 키워드 (쉼표로 구분)"], ["image", "사진 주소 (https://…)"], ["image_cap", "사진 설명"]],
   entity: [["code", "문서 번호"], ["doctitle", "규정명"], ["habitat", "출현 레벨"], ["appearance", "외형"], ["behavior", "행동"], ["protocol", "대응 지침", "list"], ["weakness", "유효 수단"], ["remarks", "비고", "text", 1], ["tags", "위험도 키워드 (쉼표로 구분)"], ["image", "사진 주소 (https://…)"], ["image_cap", "사진 설명"]]
 };
-const ERR = { DUP_GUIDE: "같은 번호의 지침서가 이미 게시돼 있습니다. 이 요청은 반려하고 갱신 요청으로 다시 받아 주세요.", guides_slug_key: "같은 주소의 지침서가 이미 있습니다. update_v32_decide_merge.sql을 실행했는지 확인해 주세요.", NOT_GONE: "사망 · 실종 처리된 대원만 들어올 수 있습니다.", staff_dept_check: "서버에 update_v22_dept_none.sql을 먼저 실행해야 부서를 NONE으로 저장할 수 있습니다.", BAD_HOOK: "디스코드 웹후크 주소가 아닙니다.", GONE: "사망 · 실종 처리된 대원은 게시판을 이용할 수 없습니다.", TOO_FAST: "조금 뒤에 다시 올려 주세요. (글 30초, 댓글 5초 간격)", EMPTY: "내용을 적어 주세요.", NOT_MINE: "본인이 쓴 것만 지울 수 있습니다.", NOT_FOUND: "글을 찾을 수 없습니다. 지워졌거나 숨겨진 글입니다.", AUTH: "사번 또는 접속 코드가 맞지 않습니다.", LOCKED: "실패가 반복되어 5분간 접속이 잠겼습니다.", NO_RIGHT: "이 종류의 지침서를 요청할 권한이 없습니다.", NO_GUIDE: "대상 문서를 찾을 수 없습니다.", TOO_MANY: "심사 대기 중인 요청이 너무 많습니다. 결과를 기다려 주세요.", TOO_LONG: "내용이 너무 깁니다.", NOT_PENDING: "이미 처리된 요청입니다.", APP_DONE: "이미 심사가 끝난 신청서라 고칠 수 없습니다.", NOT_ADMIN: "관리자 권한이 없습니다.", SHORT_PASS: "접속 코드는 4자 이상이어야 합니다.", NO_NAME: "성명은 반드시 적어야 합니다." };
+const ERR = { "'flag' column": "서버에 update_v38_guide_flag.sql을 먼저 실행해야 태그를 직접 달 수 있습니다.", DUP_GUIDE: "같은 번호의 지침서가 이미 게시돼 있습니다. 이 요청은 반려하고 갱신 요청으로 다시 받아 주세요.", guides_slug_key: "같은 주소의 지침서가 이미 있습니다. update_v32_decide_merge.sql을 실행했는지 확인해 주세요.", NOT_GONE: "사망 · 실종 처리된 대원만 들어올 수 있습니다.", staff_dept_check: "서버에 update_v22_dept_none.sql을 먼저 실행해야 부서를 NONE으로 저장할 수 있습니다.", BAD_HOOK: "디스코드 웹후크 주소가 아닙니다.", GONE: "사망 · 실종 처리된 대원은 게시판을 이용할 수 없습니다.", TOO_FAST: "조금 뒤에 다시 올려 주세요. (글 30초, 댓글 5초 간격)", EMPTY: "내용을 적어 주세요.", NOT_MINE: "본인이 쓴 것만 지울 수 있습니다.", NOT_FOUND: "글을 찾을 수 없습니다. 지워졌거나 숨겨진 글입니다.", AUTH: "사번 또는 접속 코드가 맞지 않습니다.", LOCKED: "실패가 반복되어 5분간 접속이 잠겼습니다.", NO_RIGHT: "이 종류의 지침서를 요청할 권한이 없습니다.", NO_GUIDE: "대상 문서를 찾을 수 없습니다.", TOO_MANY: "심사 대기 중인 요청이 너무 많습니다. 결과를 기다려 주세요.", TOO_LONG: "내용이 너무 깁니다.", NOT_PENDING: "이미 처리된 요청입니다.", APP_DONE: "이미 심사가 끝난 신청서라 고칠 수 없습니다.", NOT_ADMIN: "관리자 권한이 없습니다.", SHORT_PASS: "접속 코드는 4자 이상이어야 합니다.", NO_NAME: "성명은 반드시 적어야 합니다." };
 const errMsg = e => { const m = String(e && e.message || e); for (const k in ERR) if (m.includes(k)) return ERR[k]; return "처리하지 못했습니다: " + m; };
 
 /* ---------- 번짐 ---------- */
@@ -5140,6 +5145,7 @@ const api = {
     await q(sb.from("guides").update(Object.assign(now, { updated_at: new Date().toISOString(), updated_by: "관리자" })).eq("id", id));
   },
   async deleteGuide(id) { if (DEMO) { D.guides = D.guides.filter(x => x.id !== id); return; } await q(sb.from("guides").delete().eq("id", id)); },
+  async setGuideFlag(slug, flag) { if (DEMO) { const g = D.guides.find(x => x.slug === slug); if (g) g.flag = flag; return; } await q(sb.from("guides").update({ flag }).eq("slug", slug)); },
   async setGuideStatus(id, status) { if (DEMO) { const g = D.guides.find(x => x.id === id); if (g) { const was = g.status; g.status = status; if (was !== status) demoAutoRoutes(g); } return; } await q(sb.from("guides").update({ status }).eq("id", id)); },
   async updateRoute(id, r) { if (DEMO) { const x = D.routes.find(y => y.id === id); if (x) Object.assign(x, r); return; } await q(sb.from("routes").update(r).eq("id", id)); },
   async addRoute(r) { if (DEMO) { r.id = Date.now(); D.routes.push(r); return; } r = Object.assign({}, r); if (!r.id) delete r.id; await q(sb.from("routes").insert(r)); },
@@ -5925,9 +5931,17 @@ function pageStaffDetail(code, over) {
 
 /* ---------- 새 문서 · 갱신 표시(24시간) ---------- */
 const FRESH_MS = 24 * 3600 * 1000;
+/* 관리자가 직접 단 태그(guides.flag): { k: new|mod|text|off, text, c: 색, at: 단 시각, until: 끝나는 시각(없으면 계속) } */
+const FLAG_COL = [["red", "빨강"], ["blue", "파랑"], ["yellow", "노랑"], ["green", "초록"], ["black", "검정"]];
+const FLAG_DUR = [["24", "24시간"], ["72", "3일"], ["168", "7일"], ["0", "직접 지울 때까지"]];
+const flagOn = g => { const f = g && g.flag; return f && f.k && (!f.until || Date.parse(f.until) > Date.now()) ? f : null; };
 const freshOf = g => { if (!g || g.status !== "published") return null; const now = Date.now(), at = x => { const t = x ? Date.parse(x) : NaN; return isFinite(t) && now - t < FRESH_MS ? t : 0; };
-  const n = at(g.published_at), m = at(g.modified_at); return n ? { k: "new", t: Math.max(n, m) } : m ? { k: "mod", t: m } : null; };
-const freshTag = g => { const f = freshOf(g); return f ? `<span class="ftag ${f.k}" title="${f.k === "new" ? "24시간 안에 새로 게시된 문서" : "24시간 안에 내용이 바뀐 문서"}">${f.k === "new" ? "NEW" : "MODIFIED"}</span>` : ""; };
+  const f = flagOn(g), ft = f ? Date.parse(f.at) || 0 : 0; if (f && f.k !== "off") return { k: f.k, text: f.text, c: f.c, t: at(f.at), own: true };
+  const cut = t => t > ft ? t : 0, n = cut(at(g.published_at)), m = cut(at(g.modified_at)); return n ? { k: "new", t: Math.max(n, m) } : m ? { k: "mod", t: m } : null; };
+const freshDot = g => { const f = freshOf(g); return !!(f && f.t); };
+const freshTag = g => { const f = freshOf(g); if (!f) return ""; if (f.k === "text") return `<span class="ftag own c-${FLAG_COL.some(([k]) => k === f.c) ? f.c : "red"}">${h(String(f.text || "").slice(0, 12))}</span>`;
+  return `<span class="ftag ${f.k}"${f.own ? "" : ` title="${f.k === "new" ? "24시간 안에 새로 게시된 문서" : "24시간 안에 내용이 바뀐 문서"}"`}>${f.k === "new" ? "NEW" : "MODIFIED"}</span>`; };
+const mkFlag = (k, hours, text, c) => { if (!k) return null; const f = { k, at: new Date().toISOString() }; if (+hours > 0 && k !== "off") f.until = new Date(Date.now() + hours * 36e5).toISOString(); if (k === "text") { f.text = String(text || "").trim().slice(0, 12); f.c = c || "red"; } return f; };
 /* 위쪽 메뉴의 빨간 점: 목록을 열어 보면 사라지고, 그 뒤에 또 바뀌면 다시 켜짐(브라우저마다 기억) */
 function freshDots(r, sub) {
   for (const [page, kind] of [["levels", "level"], ["entities", "entity"]]) {
@@ -5957,7 +5971,7 @@ function pageGuides(kind) {
   return `<div class="sec-head"><div><span class="kick">${kind === "level" ? "LEVEL FILES" : "ENTITY FILES"}</span><h2>${title}</h2></div>
     <div class="row" style="gap:8px;align-items:center"><input class="i" id="gq" placeholder="번호·이름 검색" autocomplete="off" style="max-width:260px"></div></div>${S.admin ? `<a class="btn g-fab" href="#/admin/guides/new-${kind}">새 ${kind === "level" ? "지침서" : "대응서"} 작성</a>` : `<a class="btn g-fab" href="#/request/new-${kind}" title="권한이 있는 부서만 요청할 수 있습니다">새 ${kind === "level" ? "지침서" : "대응서"} 등록 요청</a>`}
   ${kind === "level" ? `<div class="cfilter" role="group" aria-label="등급으로 보기">${CLASS_FILTERS.map(([k, l]) => { const ci = classInfo(k === "all" || k === "etc" ? "" : (/^\d$/.test(k) ? "Class " + k : k)); const n = k === "all" ? pub("level").length : pub("level").filter(g => classMatch(g, k)).length; return n || k === "all" ? `<button type="button" class="cfb ${k === classFilter ? "on" : ""}" data-cf="${k}" style="--cc:${k === "all" || k === "etc" ? "var(--y)" : ci.bg};--ci:${k === "all" || k === "etc" ? "#111" : ci.ink}"><i></i>${h(l)}<small class="mono">${n}</small></button>` : ""; }).join("")}</div>` : ""}
-  ${ds.length ? `<div class="cabinet"><div class="cab-main"><div class="drawer-picks" role="tablist">${ds.map((d, i) => `<button type="button" role="tab" class="dpick" data-d="${i}"><span class="dp-slot">${h(d.lab)}</span><span class="dp-n mono">${d.items.length}</span>${d.items.some(freshOf) ? `<i class="ndot" role="img" aria-label="새 문서 있음"></i>` : ""}</button>`).join("")}</div>
+  ${ds.length ? `<div class="cabinet"><div class="cab-main"><div class="drawer-picks" role="tablist">${ds.map((d, i) => `<button type="button" role="tab" class="dpick" data-d="${i}"><span class="dp-slot">${h(d.lab)}</span><span class="dp-n mono">${d.items.length}</span>${d.items.some(freshDot) ? `<i class="ndot" role="img" aria-label="새 문서 있음"></i>` : ""}</button>`).join("")}</div>
     <div class="drawer" id="drawer"></div></div><aside class="peek" id="peek" aria-live="polite"></aside></div>` : `<p class="empty">게시된 문서가 없습니다.</p>`}`;
 }
 function classMatch(g, k) { const ci = classInfo(g.class).k; return k === "all" ? true : k === "etc" ? !["0", "1", "2", "3", "4", "5", "DEADZONE", "HABITABLE"].includes(ci) : ci === k; }
@@ -6968,13 +6982,23 @@ const stSel = (k, id, v) => `<select class="stsel st-${h(v || "published")}" dat
 function bindStSel(k, fn) { document.querySelectorAll(`[data-${k}]`).forEach(sel => sel.onchange = async () => { sel.disabled = true; sel.className = "stsel st-" + sel.value;
   try { await fn(sel.getAttribute(`data-${k}`), sel.value); await refresh(); sel.disabled = false; flash(sel); } catch (x) { sel.disabled = false; alertBox(errMsg(x)); } }); }
 const flash = el => { el.classList.remove("saved"); void el.offsetWidth; el.classList.add("saved"); };
+/* 관리자 태그 고르기: 목록에서는 빠르게(24시간), 편집 화면에서는 글자 · 색 · 기간까지 */
+const FLAG_OPT = [["", "자동"], ["new", "NEW"], ["mod", "MODIFIED"], ["off", "표시 안 함"]];
+const flagSel = g => { const f = flagOn(g), k = f ? f.k : ""; return `<select class="stsel st-${k ? "published" : "draft"}" data-gfl="${h(g.slug)}" aria-label="${h(g.num)} 태그">${FLAG_OPT.map(([v, l]) => `<option value="${v}" ${v === k ? "selected" : ""}>${l}</option>`).join("")}${k === "text" ? `<option value="text" selected>${h(f.text)}</option>` : ""}</select>`; };
+const flagDur = f => f && f.k !== "off" ? (f.until ? String((FLAG_DUR.find(([v]) => +v && Math.abs((Date.parse(f.until) - Date.parse(f.at)) / 36e5 - v) < 1) || ["24"])[0]) : "0") : "24";
+function flagBox(g) { const f = flagOn(g) || {}, k = f.k || "";
+  return `<div class="f flagbox"><span>표시 태그 <b>(지침서 이름 옆에 붙음)</b></span><div class="row">
+    <select class="i" id="fl_k" aria-label="태그 종류">${[...FLAG_OPT, ["text", "직접 입력"]].map(([v, l]) => `<option value="${v}" ${v === k ? "selected" : ""}>${v === "" ? "자동 (게시 · 수정 뒤 24시간)" : l}</option>`).join("")}</select>
+    <input class="i" id="fl_t" maxlength="12" placeholder="태그 글자 (12자까지)" aria-label="태그 글자" value="${h(f.text || "")}"><select class="i" id="fl_c" aria-label="태그 색">${FLAG_COL.map(([v, l]) => `<option value="${v}" ${v === (f.c || "red") ? "selected" : ""}>${l}</option>`).join("")}</select>
+    <select class="i" id="fl_d" aria-label="표시 기간">${FLAG_DUR.map(([v, l]) => `<option value="${v}" ${v === flagDur(f.k ? f : null) ? "selected" : ""}>${l}</option>`).join("")}</select><span id="fl_p"></span></div>
+    <small class="note">${f.until ? `지금 태그는 ${h(fmtDate(f.until))}에 끝나고 자동으로 돌아갑니다. ` : ""}기간은 저장한 때부터 셉니다. 초안에 달아 두면 게시한 뒤에 보입니다. '표시 안 함'은 지금 붙은 자동 태그를 떼며, 다음에 또 고치면 다시 붙습니다.</small></div>`; }
 function admGuides(arg) {
   if (arg) return guideEditor(/^new(-level|-entity)?$/.test(arg) ? (arg.length > 3 ? { kind: arg.slice(4) } : null) : S.guides.find(g => g.id === arg));
   const all = [...S.guides].sort((a, b) => a.kind.localeCompare(b.kind) || a.sort - b.sort);
   const drafts = all.filter(g => g.status === "draft").length;
   return `<div class="row" style="margin-bottom:14px"><a class="btn sm" href="#/admin/guides/new">새 문서</a><span class="pill d">초안 ${drafts}</span></div>
-  <div class="tbl"><table><thead><tr><th>종류</th><th>번호</th><th>명칭</th><th>등급</th><th>상태</th><th>판</th><th></th></tr></thead><tbody>
-  ${all.map(g => `<tr><td>${g.kind === "level" ? "레벨" : "엔티티"}</td><td class="mono">${h(g.num)}</td><td>${h(g.title)}</td><td>${h(g.class)}</td><td>${stSel("gst", g.id, g.status)}</td><td>${g.version}</td><td><a href="#/admin/guides/${h(g.id)}">편집</a></td></tr>`).join("")}</tbody></table></div>`;
+  <div class="tbl"><table><thead><tr><th>종류</th><th>번호</th><th>명칭</th><th>등급</th><th>상태</th><th>태그</th><th>판</th><th></th></tr></thead><tbody>
+  ${all.map(g => `<tr><td>${g.kind === "level" ? "레벨" : "엔티티"}</td><td class="mono">${h(g.num)}</td><td>${h(g.title)}</td><td>${h(g.class)}</td><td>${stSel("gst", g.id, g.status)}</td><td>${flagSel(g)}</td><td>${g.version}</td><td><a href="#/admin/guides/${h(g.id)}">편집</a></td></tr>`).join("")}</tbody></table></div>`;
 }
 const FX_GROUPS = [["글자 효과", [["초점흐림", "초점 흐림"], ["검열", "검열"], ["깜빡임", "깜빡임"], ["글꼴뒤바뀜", "글꼴 뒤바뀜"], ["글리치", "글리치"], ["가면", "가면 (진짜 문구)"], ["글자바뀜", "글자 바뀜"], ["네온", "네온"], ["픽셀깨짐", "픽셀 깨짐"], ["글자뒤섞임", "글자 뒤섞임"], ["흔들림", "흔들림"], ["페이드", "페이드 인/아웃"], ["타이핑", "타이핑"], ["물결", "물결"]]],
   ["색 효과", [["노이즈", "노이즈 (컬러)"], ["흑백노이즈", "노이즈 (흑백)"], ["무지개", "무지개 색"], ["색바뀜", "색 바뀜 (스크롤)"]]],
@@ -7014,6 +7038,7 @@ function guideEditor(g) {
     <label class="f"><span>번호 표기</span><input class="i" id="g_num" value="${h(g.num)}"></label><label class="f"><span>등급</span><input class="i" id="g_class" value="${h(g.class)}"></label>
     <label class="f"><span>국문 명칭</span><input class="i" id="g_title" value="${h(g.title)}" required></label><label class="f"><span>원제</span><input class="i" id="g_sub" value="${h(g.subtitle)}"></label></div>
     <label class="f"><span>위키 주소 <b>(비우면 번호로 자동 연결 · 제목 링크와 로드맵 우클릭에 함께 적용)</b></span><input class="i" id="g_wiki" value="${h((S.wiki || {})[g.slug] || "")}" placeholder="${h(g.slug ? wikiUrl({ ...g, slug: g.slug }, g.slug) : "https://backrooms-wiki.wikidot.com/…")}"></label>
+    ${flagBox(g)}
     ${fxToolbar()}
     <div id="g_body" class="form">${fieldInputs(g.kind, g.body || {})}</div>
     <div class="fx-prev"><div class="fxp-h"><span class="lab">미리보기</span><small class="note">편집 중인 내용이 실제 지침서 모양으로 보입니다.</small></div><div class="gd-paper fxp-paper" id="g_prev"></div></div>
@@ -7038,11 +7063,15 @@ async function loadHist(g) {
   });
 }
 function bindGuideAdm(arg) {
-  if (!arg) return bindStSel("gst", (id, v) => api.setGuideStatus(id, v));
+  if (!arg) { bindStSel("gst", (id, v) => api.setGuideStatus(id, v)); return bindStSel("gfl", (sl, v) => v === "text" ? null : api.setGuideFlag(sl, mkFlag(v, 24))); }
   const $ = id => document.getElementById(id), g0 = /^new(-level|-entity)?$/.test(arg) ? null : S.guides.find(g => g.id === arg);
   const prev = () => { if (!$("g_kind") || !$("g_prev")) return; const kind = $("g_kind").value, body = {}; for (const [k] of TPL[kind]) { const el = $("b_" + k); if (el && el.value.trim()) body[k] = el.value.trim(); }
     const g = { kind, slug: $("g_slug").value.trim(), num: $("g_num").value, title: $("g_title").value, class: $("g_class").value, body };
     $("g_prev").innerHTML = (body.code || body.doctitle ? `<div class="gd-docid"><span class="mono">S.I.L.T. · ${h(body.code || "")}</span><b>${h(body.doctitle || "")}</b></div>` : "") + DOC_SECS[kind].map(([id, ko, en, keys]) => `<section class="gd-sec"><h2 class="gd-h"><span class="gd-ic" aria-hidden="true">${SEC_ICON[id]}</span>${ko}<small>${en}</small></h2>${secBody(kind, g, keys)}</section>`).join(""); efWatch($("g_prev")); };
+  const flVal = () => { const k = $("fl_k").value; return [k, k === "text" ? $("fl_t").value.trim() : "", k === "text" ? $("fl_c").value : "", k && k !== "off" ? $("fl_d").value : ""].join("|"); };
+  const flUi = () => { const k = $("fl_k").value; $("fl_t").hidden = $("fl_c").hidden = k !== "text"; $("fl_d").hidden = !k || k === "off";
+    $("fl_p").innerHTML = k && k !== "off" && (k !== "text" || $("fl_t").value.trim()) ? freshTag({ status: "published", flag: mkFlag(k, 1, $("fl_t").value, $("fl_c").value) }) : ""; };
+  ["fl_k", "fl_t", "fl_c"].forEach(id => $(id).addEventListener("input", flUi)); flUi(); const fl0 = flVal();
   let pt = 0; $("gf").addEventListener("input", () => { clearTimeout(pt); pt = setTimeout(prev, 250); }); prev();
   bindFxToolbar($("gf"));
   if (g0 && $("ghistList")) loadHist(g0);
@@ -7051,7 +7080,9 @@ function bindGuideAdm(arg) {
     for (const [k] of TPL[kind]) { const v = $("b_" + k).value.trim(); if (v) body[k] = v; }
     const g = { id: g0 && g0.id, kind, slug: $("g_slug").value.trim(), status: $("g_status").value, sort: +$("g_sort").value || 0, num: $("g_num").value.trim(), class: $("g_class").value.trim(), title: $("g_title").value.trim(), subtitle: $("g_sub").value.trim(), body };
     const wv = $("g_wiki").value.trim(); if (wv && !/^https:\/\//.test(wv)) { alertBox("위키 주소는 https:// 로 시작해야 합니다."); return; }
-    act(e.submitter || $("gf").querySelector("button"), async () => { await api.saveGuide(g);
+    const flc = flVal() !== fl0; if (flc && $("fl_k").value === "text" && !$("fl_t").value.trim()) { alertBox("태그 글자를 적어 주세요."); return; }
+    const flag = flc ? mkFlag($("fl_k").value, +$("fl_d").value, $("fl_t").value, $("fl_c").value) : null;
+    act(e.submitter || $("gf").querySelector("button"), async () => { await api.saveGuide(g); if (flc) await api.setGuideFlag(g.slug, flag);
       const map = Object.assign({}, S.wiki || {}), old = map[g.slug] || ""; if (wv !== old) { if (wv) map[g.slug] = wv; else delete map[g.slug]; await api.setSetting("wiki", map); S.wiki = map; }
       location.hash = "#/admin/guides"; });
   };
