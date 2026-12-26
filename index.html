@@ -4853,7 +4853,12 @@ const ERR = { NOT_GONE: "사망 · 실종 처리된 대원만 들어올 수 있�
 const errMsg = e => { const m = String(e && e.message || e); for (const k in ERR) if (m.includes(k)) return ERR[k]; return "처리하지 못했습니다: " + m; };
 
 /* ---------- 번짐 ---------- */
-const lvl = (k, ink) => { const i = SMUDGE.indexOf(k); if (i < 0) return 0; const v = Math.max(0, Math.min(2, ink - 2 * i)); return k === "name" ? Math.min(1, v) : v; };
+/* 번지는 순서: 대원마다 사번으로 정해지는 무작위 순서(날마다 바뀌지 않고 그대로 쌓임). 성명은 늘 마지막 */
+const smudgeOrder = code => { const rest = SMUDGE.filter(k => k !== "name"); if (!code) return SMUDGE;
+  let x = fnv("order" + code); const r = () => (x = Math.imul(x ^ (x >>> 15), 2246822507) >>> 0) / 4294967296;
+  for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+  return rest.concat("name"); };
+const lvl = (k, ink, code) => { const i = smudgeOrder(code).indexOf(k); if (i < 0) return 0; const v = Math.max(0, Math.min(2, ink - 2 * i)); return k === "name" ? Math.min(1, v) : v; };
 const fnv = s => { let x = 2166136261; for (const c of s) { x ^= c.codePointAt(0); x = Math.imul(x, 16777619) >>> 0; } return x; };
 const smear = (t, l, seed) => { if (!l || !t) return t || ""; const rate = l === 1 ? (seed.endsWith("name") ? .34 : .42) : .84; return [...t].map((c, i) => /\s/.test(c) ? c : (fnv(seed + ":" + i + ":" + c) % 1000) / 1000 < rate ? "▒" : c).join(""); };
 function calcAge(b) {
@@ -4877,7 +4882,7 @@ function displayOf(o) {
 function publicOf(orig, ero, code) {
   const ink = Math.min(MAXINK, Math.floor(Math.max(0, +ero || 0) / 2));
   const d = displayOf(orig), fields = {}; let unreadable = 0;
-  for (const [k] of FIELDS) { const v = d[k] || ""; const l = v && v !== "─" ? lvl(k, ink) : 0; fields[k] = { t: smear(v, l, code + k), l }; if (l >= 2) unreadable++; }
+  for (const [k] of FIELDS) { const v = d[k] || ""; const l = v && v !== "─" ? lvl(k, ink, code) : 0; fields[k] = { t: smear(v, l, code + k), l }; if (l >= 2) unreadable++; }
   if (d.badge) fields.badge = { t: smear(d.badge, fields.name.l, code + "badgename"), l: fields.name.l };
   return { fields, unreadable };
 }
@@ -6729,7 +6734,7 @@ const staffSorted = () => [...S.staff].sort((a, b) => (+a.sort || 0) - (+b.sort 
 function admStaff(arg) {
   if (arg) return staffEditor(arg === "new" ? null : S.staff.find(s => s.id === arg));
   const undo = S.adm.undo && S.adm.undo.prev;
-  return `<div class="row" style="margin-bottom:14px"><span class="pill y">현재 DAY ${S.day.day}</span><button class="btn sm" id="mPrev" type="button">아침 갱신 미리보기</button>${undo ? `<button class="btn sm ghost" id="mUndo" type="button">DAY ${S.adm.undo.day}로 되돌리기</button>` : ""}<a class="btn sm ghost" href="#/admin/staff/new">대원 추가</a></div>
+  return `<div class="row" style="margin-bottom:14px"><span class="pill y">현재 DAY ${S.day.day}</span><button class="btn sm" id="mPrev" type="button">아침 갱신 미리보기</button>${undo ? `<button class="btn sm ghost" id="mUndo" type="button">DAY ${S.adm.undo.day}로 되돌리기</button>` : ""}<a class="btn sm ghost" href="#/admin/staff/new">대원 추가</a><button class="btn sm ghost" id="mReink" type="button" title="침식치는 그대로 두고, 번진 항목을 대원마다 무작위 순서로 다시 계산합니다">번짐 다시 계산</button></div>
   <div id="mBox"></div>
   <div class="row pc-bar"><button type="button" class="btn sm ghost" id="pcToggle">${showCodes ? "접속 코드 가리기" : "접속 코드 보기"}</button><span class="note">코드를 누르면 복사됩니다. 미기록은 이 기능 전에 정한 코드라, 대원이 다음에 한 번 접속하거나 관리자가 새 코드를 정하면 나타납니다.</span></div>
   <form id="stTbl" class="tbl st-tbl ${showCodes ? "pc-on" : ""}" onsubmit="return false"><table><thead><tr><th>순서</th><th>사번</th><th>성명(원문)</th><th>기수</th><th>부서</th><th>직급</th><th>등급</th><th>퍼블</th><th>접속 코드</th><th>침식치</th><th>단계</th><th>상태</th><th></th></tr></thead><tbody>
@@ -6780,6 +6785,9 @@ function bindStaffAdm(arg) {
   document.querySelectorAll("[data-ero]").forEach(inp => { inp.oninput = () => { const l = document.querySelector(`[data-erol="${inp.dataset.ero}"]`); if (l) l.textContent = eroLabel(Math.max(0, Math.min(ERO_MAX, +inp.value || 0))); };
     inp.onchange = () => eroSave(inp.dataset.ero, inp.value, inp); inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); inp.blur(); } }; });
   document.querySelectorAll("[data-eb]").forEach(b => b.onclick = () => { const x = secOf(b.dataset.eb); eroSave(b.dataset.eb, x.ink + +b.dataset.d, b); });
+  const rk = document.getElementById("mReink"); if (rk) rk.onclick = () => act(rk, async () => {
+    for (const s of S.staff) { if (isOut(s)) continue; const x = secOf(s.id); if (!x || !x.original) continue; await saveStaffRow(s, x); }
+  });
   document.getElementById("mPrev").onclick = () => {
     const p = plan();
     const num = (k, i, v, mx) => `<input class="i ero-in" type="number" min="0" max="${mx}" value="${v}" data-${k}="${i}" aria-label="${k === "up" ? "증가" : "닻"}">`;
