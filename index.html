@@ -2186,6 +2186,13 @@ textarea.hw-in{min-height:28px;line-height:1.6}
 .snapcard .snaplan{position:relative!important;left:auto!important;top:auto!important;transform:none!important}
 .snapcard .snaplan>.strap{position:relative!important;left:auto!important;transform:none!important}
 .snapcard .snaplan>.idc3{margin-top:-14px!important}
+/* 신규 등록 요청 ↔ 같은 번호 초안 비교 */
+.diff.diff4{grid-template-columns:minmax(0,110px) minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr)}
+.diff4 .eq{color:var(--dim)}
+.diff4 .was{background:#1a1a17;color:#d7d3c4}
+.diff4 .fin textarea{width:100%;font-size:13.5px}
+.fin-pick{gap:6px;margin-top:6px}
+@media(max-width:820px){.diff.diff4{grid-template-columns:minmax(0,1fr)}.diff4 .h:not(.k){display:none}.diff4>div:not(.h)::before{display:block;font-size:11px;color:var(--dim);margin-bottom:2px}.diff4 .was::before{content:"초안"}.diff4 .chg::before{content:"요청"}.diff4 .fin::before{content:"최종"}}
 
 </style>
 </head>
@@ -6644,18 +6651,34 @@ function diffRows(r) {
   for (const [k, lab] of TPL[r.kind]) if (p.body && k in p.body) rows.push([k, lab, g ? (g.body || {})[k] || "" : "", p.body[k], "body"]);
   return rows;
 }
+/* 신규 등록 요청과 같은 번호의 문서(초안 · 보관 · 게시) */
+const sameGuideOf = r => { if (r.kind === "profile" || r.action !== "new") return null; const p = r.payload || {}, nn = x => String(x || "").replace(/\s+/g, "").toLowerCase();
+  return S.guides.find(x => x.kind === r.kind && ((p.slug && x.slug === p.slug) || (p.num && nn(x.num) === nn(p.num)))) || null; };
+/* 초안과 비교: 항목 | 초안 | 요청 | 최종(고칠 수 있음, 요청 내용이 있으면 요청, 없으면 초안으로 채움) */
+function mergeDiff(r, g) {
+  const p = r.payload || {}, pb = p.body || {}, gb = g.body || {}, rows = [];
+  const heads = [["num", "번호"], ["title", "국문 명칭"], ["subtitle", "원제"], ["class", "등급"]];
+  for (const [k, lab] of heads) rows.push(["head", k, lab, g[k] || "", k in p ? p[k] : null]);
+  for (const [k, lab] of TPL[r.kind]) rows.push(["body", k, lab, gb[k] || "", k in pb ? pb[k] : null]);
+  const vis = rows.filter(([, , , a, b]) => String(a).trim() || String(b == null ? "" : b).trim());
+  const nDiff = vis.filter(([, , , a, b]) => b != null && String(b).trim() !== String(a).trim()).length;
+  return `<p class="note" style="margin:8px 0 4px">다른 곳 <b>${nDiff}</b>곳 · 노란 줄이 초안과 요청이 다른 항목입니다. 최종 칸을 정리한 뒤 승인하면, 최종 칸 내용으로 그 ${g.status === "draft" ? "초안" : "보관 문서"} 자리에 게시됩니다.</p>
+    <div class="diff diff4"><div class="h">항목</div><div class="h">초안</div><div class="h">요청</div><div class="h">최종</div>${vis.map(([t, k, lab, a, b]) => { const dif = b != null && String(b).trim() !== String(a).trim(), fin = b != null && String(b).trim() ? b : a;
+      return `<div class="h k">${h(lab)}</div><div class="${dif ? "was" : "eq"}">${h(a) || "—"}</div><div class="${dif ? "chg" : "eq"}">${b == null ? `<span class="note">(요청에 없음)</span>` : h(b) || "(비움)"}</div><div class="fin"><textarea class="i" data-k="${t}:${k}" rows="${Math.min(14, String(fin).split("\n").length + 1)}">${h(fin)}</textarea>${dif ? `<span class="row fin-pick"><button type="button" class="btn sm ghost" data-pick="a">초안 쓰기</button><button type="button" class="btn sm ghost" data-pick="b">요청 쓰기</button></span><template data-a>${h(a)}</template><template data-b>${h(b)}</template>` : ""}</div>`; }).join("")}</div>`;
+}
 function admRequests() {
   const list = S.adm.requests; if (!list.length) return `<p class="empty">들어온 요청이 없습니다.</p>`;
   return list.map(r => {
     const g = r.guide_id && S.guides.find(x => x.id === r.guide_id), rows = diffRows(r);
     const target = r.kind === "profile" ? `${r.staff_code} 인사 기록 수정` : r.action === "new" ? `${r.payload.num || ""} ${r.payload.title || ""}` : g ? `${g.num} ${g.title}` : "(삭제된 문서)";
     return `<div class="req" style="margin-bottom:12px"><div class="row"><b class="mono">${h(r.staff_code)}</b><span class="pill">${KIND[r.kind]}</span><span class="pill">${r.action === "new" ? "신규" : "갱신"}</span>${st(r.status)}<span class="note">${fmtDate(r.created_at)}</span></div>
-      <h3>${h(target)}</h3><p class="note" style="margin:0">근거: ${h(r.reason)}</p>${(() => { if (r.action !== "new" || r.status !== "pending") return ""; const nn = x => String(x || "").replace(/\s+/g, "").toLowerCase(); const same = S.guides.find(x => x.kind === r.kind && ((r.payload.slug && x.slug === r.payload.slug) || (r.payload.num && nn(x.num) === nn(r.payload.num)))); return !same ? "" : same.status === "published" ? `<p class="msg err" style="margin:6px 0 0">${h(same.num)} 문서가 이미 게시돼 있어 승인할 수 없습니다. 반려하고 갱신 요청으로 다시 받아 주세요.</p>` : `<p class="msg" style="margin:6px 0 0">같은 번호의 ${same.status === "draft" ? "초안" : "보관 문서"}(${h(same.num)} ${h(same.title)})가 있습니다. 승인하면 그 문서에 요청 내용이 덧씌워져 게시됩니다. 바뀌기 전 내용은 지침서 기록에 남습니다.</p>`; })()}
-      <div class="diff"><div class="h">항목</div><div class="h">현재</div><div class="h">제안</div>${rows.map(([k, lab, a, b, t]) => `<div class="h k">${h(lab)}</div><div>${t === "photo" ? (okPhoto(a) ? `<img class="diff-ph" src="${h(a)}" alt="">` : "—") : h(a) || "—"}</div><div class="chg">${t === "photo" ? (okPhoto(b) ? `<img class="diff-ph" src="${h(b)}" alt="">` : "") : t === "ro" || r.status !== "pending" ? h(b) || "(비움)" : `<textarea class="i" data-k="${t}:${k}" rows="${String(b).split("\n").length + 1}">${h(b)}</textarea>`}</div>`).join("")}</div>
+      <h3>${h(target)}</h3><p class="note" style="margin:0">근거: ${h(r.reason)}</p>${(() => { if (r.status !== "pending") return ""; const same = sameGuideOf(r); return !same ? "" : same.status === "published" ? `<p class="msg err" style="margin:6px 0 0">${h(same.num)} 문서가 이미 게시돼 있어 승인할 수 없습니다. 반려하고 갱신 요청으로 다시 받아 주세요.</p>` : `<p class="msg" style="margin:6px 0 0">같은 번호의 ${same.status === "draft" ? "초안이" : "보관 문서가"} 있습니다(${h(same.num)} ${h(same.title)}). 아래에서 비교해 최종 내용을 정리해 주세요.</p>`; })()}
+      ${(() => { const sg = r.status === "pending" ? sameGuideOf(r) : null; return sg && sg.status !== "published" ? mergeDiff(r, sg) : ""; })() || `<div class="diff"><div class="h">항목</div><div class="h">현재</div><div class="h">제안</div>${rows.map(([k, lab, a, b, t]) => `<div class="h k">${h(lab)}</div><div>${t === "photo" ? (okPhoto(a) ? `<img class="diff-ph" src="${h(a)}" alt="">` : "—") : h(a) || "—"}</div><div class="chg">${t === "photo" ? (okPhoto(b) ? `<img class="diff-ph" src="${h(b)}" alt="">` : "") : t === "ro" || r.status !== "pending" ? h(b) || "(비움)" : `<textarea class="i" data-k="${t}:${k}" rows="${String(b).split("\n").length + 1}">${h(b)}</textarea>`}</div>`).join("")}</div>`}
       ${r.status === "pending" ? `<div class="row"><input class="i" data-note="${h(r.id)}" placeholder="요청자에게 보일 메모" style="max-width:420px"><button class="btn sm" data-ok="${h(r.id)}" type="button">${r.kind === "profile" ? "승인 · 반영" : "승인 · 게시"}</button><button class="btn sm red" data-no="${h(r.id)}" type="button">반려</button></div><p class="note" style="margin:0">${r.kind === "profile" ? "승인하면 제안 내용이 인사 기록에 반영됩니다. 세부 수정은 반영 후 인사 기록 탭에서 할 수 있습니다." : "제안 칸을 고치면 고친 내용으로 게시됩니다."}</p>` : r.admin_note ? `<p class="note">메모: ${h(r.admin_note)}</p>` : ""}</div>`;
   }).join("");
 }
 function bindReq() {
+  document.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => { const fin = b.closest(".fin"), ta = fin.querySelector("textarea"), tp = fin.querySelector(`template[data-${b.dataset.pick}]`); ta.value = tp.content.textContent; ta.rows = Math.min(14, ta.value.split("\n").length + 1); });
   document.querySelectorAll("[data-ok],[data-no]").forEach(b => b.onclick = () => {
     const id = b.dataset.ok || b.dataset.no, ok = !!b.dataset.ok, box = b.closest(".req");
     const note = box.querySelector("[data-note]").value.trim();
