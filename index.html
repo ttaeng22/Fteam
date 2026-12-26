@@ -5929,21 +5929,28 @@ function pageStaffDetail(code, over) {
   </div>`;
 }
 
-/* ---------- 새 문서 · 갱신 표시(24시간) ---------- */
-const FRESH_MS = 24 * 3600 * 1000;
+/* ---------- 새 문서 · 갱신 표시(열어 볼 때까지) ---------- */
+/* 이 시각 이전에 게시 · 갱신된 문서는 새 문서로 치지 않음 */
+const FRESH_FROM = Date.parse("2026-12-26T00:00:00Z");
+/* 읽은 문서: 주소 → 마지막으로 본 변경 시각. 브라우저마다 기억하고, 저장이 막힌 곳에서는 새로고침 전까지만 */
+let GREAD = null;
+const gRead = () => { if (!GREAD) { try { GREAD = JSON.parse(localStorage.getItem("silt.gread") || "{}") || {}; } catch (x) { GREAD = {}; } } return GREAD; };
+const stampOf = x => { const t = x ? Date.parse(x) : NaN; return isFinite(t) ? t : 0; };
+const markRead = g => { if (!g || g.status !== "published") return; const t = Math.max(stampOf(g.published_at), stampOf(g.modified_at), stampOf(g.flag && g.flag.at)); if (t < FRESH_FROM || (gRead()[g.slug] || 0) >= t) return; gRead()[g.slug] = t; try { localStorage.setItem("silt.gread", JSON.stringify(GREAD)); } catch (x) {} };
 /* 관리자가 직접 단 태그(guides.flag): { k: new|mod|text|off, text, c: 색, at: 단 시각, until: 끝나는 시각(없으면 계속) } */
 const FLAG_COL = [["red", "빨강"], ["blue", "파랑"], ["yellow", "노랑"], ["green", "초록"], ["black", "검정"]];
 const FLAG_DUR = [["24", "24시간"], ["72", "3일"], ["168", "7일"], ["0", "직접 지울 때까지"]];
 const flagOn = g => { const f = g && g.flag; return f && f.k && (!f.until || Date.parse(f.until) > Date.now()) ? f : null; };
-const freshOf = g => { if (!g || g.status !== "published") return null; const now = Date.now(), at = x => { const t = x ? Date.parse(x) : NaN; return isFinite(t) && now - t < FRESH_MS ? t : 0; };
-  const f = flagOn(g), ft = f ? Date.parse(f.at) || 0 : 0; if (f && f.k !== "off") return { k: f.k, text: f.text, c: f.c, t: at(f.at), own: true };
-  const cut = t => t > ft ? t : 0, n = cut(at(g.published_at)), m = cut(at(g.modified_at)); return n ? { k: "new", t: Math.max(n, m) } : m ? { k: "mod", t: m } : null; };
+const freshOf = g => { if (!g || g.status !== "published") return null; const rd = gRead()[g.slug] || 0, un = x => { const t = stampOf(x); return t >= FRESH_FROM && t > rd ? t : 0; };
+  const f = flagOn(g), ft = f ? stampOf(f.at) : 0; if (f && (f.k === "text" || (f.k !== "off" && un(f.at)))) return { k: f.k, text: f.text, c: f.c, t: un(f.at), own: true };
+  const cut = t => t > ft ? t : 0, n = cut(un(g.published_at)), m = cut(un(g.modified_at)); return n ? { k: "new", t: Math.max(n, m) } : m ? { k: "mod", t: m } : null; };
 const freshDot = g => { const f = freshOf(g); return !!(f && f.t); };
 const freshTag = g => { const f = freshOf(g); if (!f) return ""; if (f.k === "text") return `<span class="ftag own c-${FLAG_COL.some(([k]) => k === f.c) ? f.c : "red"}">${h(String(f.text || "").slice(0, 12))}</span>`;
-  return `<span class="ftag ${f.k}"${f.own ? "" : ` title="${f.k === "new" ? "24시간 안에 새로 게시된 문서" : "24시간 안에 대원의 갱신이 반영된 문서"}"`}>${f.k === "new" ? "NEW" : "MODIFIED"}</span>`; };
-const mkFlag = (k, hours, text, c) => { if (!k) return null; const f = { k, at: new Date().toISOString() }; if (+hours > 0 && k !== "off") f.until = new Date(Date.now() + hours * 36e5).toISOString(); if (k === "text") { f.text = String(text || "").trim().slice(0, 12); f.c = c || "red"; } return f; };
+  return `<span class="ftag ${f.k}"${f.own ? "" : ` title="${f.k === "new" ? "아직 열어 보지 않은 새 문서" : "마지막으로 본 뒤 대원의 갱신이 반영된 문서"}"`}>${f.k === "new" ? "NEW" : "MODIFIED"}</span>`; };
+const mkFlag = (k, hours, text, c) => { if (!k) return null; const f = { k, at: new Date().toISOString() }; if (+hours > 0 && k === "text") f.until = new Date(Date.now() + hours * 36e5).toISOString(); if (k === "text") { f.text = String(text || "").trim().slice(0, 12); f.c = c || "red"; } return f; };
 /* 위쪽 메뉴의 빨간 점: 목록을 열어 보면 사라지고, 그 뒤에 또 바뀌면 다시 켜짐(브라우저마다 기억) */
 function freshDots(r, sub) {
+  if (sub && (r === "levels" || r === "entities")) markRead(bySlug(sub));
   for (const [page, kind] of [["levels", "level"], ["entities", "entity"]]) {
     const a = document.querySelector(`#nav a[data-r="${page}"]`); if (!a) continue;
     const last = Math.max(0, ...pub(kind).map(g => (freshOf(g) || { t: 0 }).t)), key = "silt.gseen." + kind;
@@ -6982,16 +6989,16 @@ const stSel = (k, id, v) => `<select class="stsel st-${h(v || "published")}" dat
 function bindStSel(k, fn) { document.querySelectorAll(`[data-${k}]`).forEach(sel => sel.onchange = async () => { sel.disabled = true; sel.className = "stsel st-" + sel.value;
   try { await fn(sel.getAttribute(`data-${k}`), sel.value); await refresh(); sel.disabled = false; flash(sel); } catch (x) { sel.disabled = false; alertBox(errMsg(x)); } }); }
 const flash = el => { el.classList.remove("saved"); void el.offsetWidth; el.classList.add("saved"); };
-/* 관리자 태그 고르기: 목록에서는 빠르게(24시간), 편집 화면에서는 글자 · 색 · 기간까지 */
+/* 관리자 태그 고르기: 목록에서는 빠르게, 편집 화면에서는 글자 · 색 · 기간까지 */
 const FLAG_OPT = [["", "자동"], ["new", "NEW"], ["mod", "MODIFIED"], ["off", "표시 안 함"]];
 const flagSel = g => { const f = flagOn(g), k = f ? f.k : ""; return `<select class="stsel st-${k ? "published" : "draft"}" data-gfl="${h(g.slug)}" aria-label="${h(g.num)} 태그">${FLAG_OPT.map(([v, l]) => `<option value="${v}" ${v === k ? "selected" : ""}>${l}</option>`).join("")}${k === "text" ? `<option value="text" selected>${h(f.text)}</option>` : ""}</select>`; };
-const flagDur = f => f && f.k !== "off" ? (f.until ? String((FLAG_DUR.find(([v]) => +v && Math.abs((Date.parse(f.until) - Date.parse(f.at)) / 36e5 - v) < 1) || ["24"])[0]) : "0") : "24";
+const flagDur = f => f && f.k === "text" ? (f.until ? String((FLAG_DUR.find(([v]) => +v && Math.abs((Date.parse(f.until) - Date.parse(f.at)) / 36e5 - v) < 1) || ["24"])[0]) : "0") : "24";
 function flagBox(g) { const f = flagOn(g) || {}, k = f.k || "";
   return `<div class="f flagbox"><span>표시 태그 <b>(지침서 이름 옆에 붙음)</b></span><div class="row">
-    <select class="i" id="fl_k" aria-label="태그 종류">${[...FLAG_OPT, ["text", "직접 입력"]].map(([v, l]) => `<option value="${v}" ${v === k ? "selected" : ""}>${v === "" ? "자동 (새 게시 · 대원 갱신 뒤 24시간)" : l}</option>`).join("")}</select>
+    <select class="i" id="fl_k" aria-label="태그 종류">${[...FLAG_OPT, ["text", "직접 입력"]].map(([v, l]) => `<option value="${v}" ${v === k ? "selected" : ""}>${v === "" ? "자동 (새 게시 · 대원 갱신)" : l}</option>`).join("")}</select>
     <input class="i" id="fl_t" maxlength="12" placeholder="태그 글자 (12자까지)" aria-label="태그 글자" value="${h(f.text || "")}"><select class="i" id="fl_c" aria-label="태그 색">${FLAG_COL.map(([v, l]) => `<option value="${v}" ${v === (f.c || "red") ? "selected" : ""}>${l}</option>`).join("")}</select>
     <select class="i" id="fl_d" aria-label="표시 기간">${FLAG_DUR.map(([v, l]) => `<option value="${v}" ${v === flagDur(f.k ? f : null) ? "selected" : ""}>${l}</option>`).join("")}</select><span id="fl_p"></span></div>
-    <small class="note">${f.until ? `지금 태그는 ${h(fmtDate(f.until))}에 끝나고 자동으로 돌아갑니다. ` : ""}기간은 저장한 때부터 셉니다. 초안에 달아 두면 게시한 뒤에 보입니다. '표시 안 함'은 지금 붙은 자동 태그를 떼며, 다음에 대원의 갱신 요청을 승인하면 다시 붙습니다.</small></div>`; }
+    <small class="note">${f.until ? `지금 태그는 ${h(fmtDate(f.until))}에 끝나고 자동으로 돌아갑니다. ` : ""}NEW와 MODIFIED는 보는 사람이 문서를 한 번 열면 그 사람에게서 사라집니다. 직접 입력한 태그는 열어 봐도 정한 기간까지 남으며, 기간은 저장한 때부터 셉니다. 초안에 달아 두면 게시한 뒤에 보입니다. '표시 안 함'은 지금 붙은 자동 태그를 떼며, 다음에 대원의 갱신 요청을 승인하면 다시 붙습니다.</small></div>`; }
 function admGuides(arg) {
   if (arg) return guideEditor(/^new(-level|-entity)?$/.test(arg) ? (arg.length > 3 ? { kind: arg.slice(4) } : null) : S.guides.find(g => g.id === arg));
   const all = [...S.guides].sort((a, b) => a.kind.localeCompare(b.kind) || a.sort - b.sort);
@@ -7063,14 +7070,14 @@ async function loadHist(g) {
   });
 }
 function bindGuideAdm(arg) {
-  if (!arg) { bindStSel("gst", (id, v) => api.setGuideStatus(id, v)); return bindStSel("gfl", (sl, v) => v === "text" ? null : api.setGuideFlag(sl, mkFlag(v, 24))); }
+  if (!arg) { bindStSel("gst", (id, v) => api.setGuideStatus(id, v)); return bindStSel("gfl", (sl, v) => v === "text" ? null : api.setGuideFlag(sl, mkFlag(v))); }
   const $ = id => document.getElementById(id), g0 = /^new(-level|-entity)?$/.test(arg) ? null : S.guides.find(g => g.id === arg);
   const prev = () => { if (!$("g_kind") || !$("g_prev")) return; const kind = $("g_kind").value, body = {}; for (const [k] of TPL[kind]) { const el = $("b_" + k); if (el && el.value.trim()) body[k] = el.value.trim(); }
     const g = { kind, slug: $("g_slug").value.trim(), num: $("g_num").value, title: $("g_title").value, class: $("g_class").value, body };
     $("g_prev").innerHTML = (body.code || body.doctitle ? `<div class="gd-docid"><span class="mono">S.I.L.T. · ${h(body.code || "")}</span><b>${h(body.doctitle || "")}</b></div>` : "") + DOC_SECS[kind].map(([id, ko, en, keys]) => `<section class="gd-sec"><h2 class="gd-h"><span class="gd-ic" aria-hidden="true">${SEC_ICON[id]}</span>${ko}<small>${en}</small></h2>${secBody(kind, g, keys)}</section>`).join(""); efWatch($("g_prev")); };
-  const flVal = () => { const k = $("fl_k").value; return [k, k === "text" ? $("fl_t").value.trim() : "", k === "text" ? $("fl_c").value : "", k && k !== "off" ? $("fl_d").value : ""].join("|"); };
-  const flUi = () => { const k = $("fl_k").value; $("fl_t").hidden = $("fl_c").hidden = k !== "text"; $("fl_d").hidden = !k || k === "off";
-    $("fl_p").innerHTML = k && k !== "off" && (k !== "text" || $("fl_t").value.trim()) ? freshTag({ status: "published", flag: mkFlag(k, 1, $("fl_t").value, $("fl_c").value) }) : ""; };
+  const flVal = () => { const k = $("fl_k").value; return [k, k === "text" ? $("fl_t").value.trim() : "", k === "text" ? $("fl_c").value : "", k === "text" ? $("fl_d").value : ""].join("|"); };
+  const flUi = () => { const k = $("fl_k").value; $("fl_t").hidden = $("fl_c").hidden = k !== "text"; $("fl_d").hidden = k !== "text";
+    $("fl_p").innerHTML = k && k !== "off" && (k !== "text" || $("fl_t").value.trim()) ? freshTag({ slug: "", status: "published", flag: mkFlag(k, 1, $("fl_t").value, $("fl_c").value) }) : ""; };
   ["fl_k", "fl_t", "fl_c"].forEach(id => $(id).addEventListener("input", flUi)); flUi(); const fl0 = flVal();
   let pt = 0; $("gf").addEventListener("input", () => { clearTimeout(pt); pt = setTimeout(prev, 250); }); prev();
   bindFxToolbar($("gf"));
