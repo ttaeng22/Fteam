@@ -2215,6 +2215,14 @@ body:has(.g-fab) .toasts{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .map-dr .note{font-weight:400}
 .lg.dr{border-top:2px dotted #9a978e}
 
+/* 새 문서 · 갱신 표시 */
+.ftag{display:inline-block;margin-left:8px;padding:2px 6px 1px;font:700 10.5px/1.35 "IBM Plex Mono",monospace;letter-spacing:.05em;vertical-align:2px;white-space:nowrap}
+.ftag.new{background:#e8322a;color:#fff}
+.ftag.mod{background:#1f5fbf;color:#fff}
+.ndot{display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:#e8322a;box-shadow:0 0 0 2px rgba(232,50,42,.28)}
+#nav a .ndot{margin-left:6px;vertical-align:3px}
+.dpick .ndot{position:absolute;right:7px;top:7px}
+
 </style>
 </head>
 <body>
@@ -5915,6 +5923,22 @@ function pageStaffDetail(code, over) {
   </div>`;
 }
 
+/* ---------- 새 문서 · 갱신 표시(24시간) ---------- */
+const FRESH_MS = 24 * 3600 * 1000;
+const freshOf = g => { if (!g || g.status !== "published") return null; const now = Date.now(), at = x => { const t = x ? Date.parse(x) : NaN; return isFinite(t) && now - t < FRESH_MS ? t : 0; };
+  const n = at(g.published_at), m = at(g.modified_at); return n ? { k: "new", t: Math.max(n, m) } : m ? { k: "mod", t: m } : null; };
+const freshTag = g => { const f = freshOf(g); return f ? `<span class="ftag ${f.k}" title="${f.k === "new" ? "24시간 안에 새로 게시된 문서" : "24시간 안에 내용이 바뀐 문서"}">${f.k === "new" ? "NEW" : "MODIFIED"}</span>` : ""; };
+/* 위쪽 메뉴의 빨간 점: 목록을 열어 보면 사라지고, 그 뒤에 또 바뀌면 다시 켜짐(브라우저마다 기억) */
+function freshDots(r, sub) {
+  for (const [page, kind] of [["levels", "level"], ["entities", "entity"]]) {
+    const a = document.querySelector(`#nav a[data-r="${page}"]`); if (!a) continue;
+    const last = Math.max(0, ...pub(kind).map(g => (freshOf(g) || { t: 0 }).t)), key = "silt.gseen." + kind;
+    let seen = 0; try { seen = +localStorage.getItem(key) || 0; } catch (x) {}
+    if (r === page && !sub && last > seen) { seen = last; try { localStorage.setItem(key, String(last)); } catch (x) {} }
+    let d = a.querySelector(".ndot"); if (last > seen) { if (!d) { d = document.createElement("i"); d.className = "ndot"; d.setAttribute("role", "img"); d.setAttribute("aria-label", "새 문서 있음"); a.appendChild(d); } } else if (d) d.remove();
+  }
+}
+
 /* ---------- 페이지: 지침서 (서랍) ---------- */
 const plainText = v => String(v || "").replace(/\[\/?[가-힣]{1,6}(?:[ =][^\]]*)?\]/g, "").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (a, t, l) => l || t).replace(/^(?:~(?!\d)|[#>])\s?/gm, "").replace(/(\s)~(?=[^\s\d~])/g, "$1");
 const CLASS_FILTERS = [["all", "전체"], ["0", "Class 0"], ["1", "Class 1"], ["2", "Class 2"], ["3", "Class 3"], ["4", "Class 4"], ["5", "Class 5"], ["DEADZONE", "Deadzone"], ["HABITABLE", "Habitable"], ["etc", "기타"]];
@@ -5933,13 +5957,13 @@ function pageGuides(kind) {
   return `<div class="sec-head"><div><span class="kick">${kind === "level" ? "LEVEL FILES" : "ENTITY FILES"}</span><h2>${title}</h2></div>
     <div class="row" style="gap:8px;align-items:center"><input class="i" id="gq" placeholder="번호·이름 검색" autocomplete="off" style="max-width:260px"></div></div>${S.admin ? `<a class="btn g-fab" href="#/admin/guides/new-${kind}">새 ${kind === "level" ? "지침서" : "대응서"} 작성</a>` : `<a class="btn g-fab" href="#/request/new-${kind}" title="권한이 있는 부서만 요청할 수 있습니다">새 ${kind === "level" ? "지침서" : "대응서"} 등록 요청</a>`}
   ${kind === "level" ? `<div class="cfilter" role="group" aria-label="등급으로 보기">${CLASS_FILTERS.map(([k, l]) => { const ci = classInfo(k === "all" || k === "etc" ? "" : (/^\d$/.test(k) ? "Class " + k : k)); const n = k === "all" ? pub("level").length : pub("level").filter(g => classMatch(g, k)).length; return n || k === "all" ? `<button type="button" class="cfb ${k === classFilter ? "on" : ""}" data-cf="${k}" style="--cc:${k === "all" || k === "etc" ? "var(--y)" : ci.bg};--ci:${k === "all" || k === "etc" ? "#111" : ci.ink}"><i></i>${h(l)}<small class="mono">${n}</small></button>` : ""; }).join("")}</div>` : ""}
-  ${ds.length ? `<div class="cabinet"><div class="cab-main"><div class="drawer-picks" role="tablist">${ds.map((d, i) => `<button type="button" role="tab" class="dpick" data-d="${i}"><span class="dp-slot">${h(d.lab)}</span><span class="dp-n mono">${d.items.length}</span></button>`).join("")}</div>
+  ${ds.length ? `<div class="cabinet"><div class="cab-main"><div class="drawer-picks" role="tablist">${ds.map((d, i) => `<button type="button" role="tab" class="dpick" data-d="${i}"><span class="dp-slot">${h(d.lab)}</span><span class="dp-n mono">${d.items.length}</span>${d.items.some(freshOf) ? `<i class="ndot" role="img" aria-label="새 문서 있음"></i>` : ""}</button>`).join("")}</div>
     <div class="drawer" id="drawer"></div></div><aside class="peek" id="peek" aria-live="polite"></aside></div>` : `<p class="empty">게시된 문서가 없습니다.</p>`}`;
 }
 function classMatch(g, k) { const ci = classInfo(g.class).k; return k === "all" ? true : k === "etc" ? !["0", "1", "2", "3", "4", "5", "DEADZONE", "HABITABLE"].includes(ci) : ci === k; }
 function peekHtml(g, kind) {
   const b = g.body || {}; const sum = plainText(b.summary || b.behavior || b.appearance || "본문 작성 대기 중인 문서입니다.");
-  return `<div class="pk-sheet"><div class="pk-title"><span>${h(g.num || "FILE")}</span><span>${h(g.title)}</span></div><div class="pk-sub">${h(g.subtitle)}</div>
+  return `<div class="pk-sheet"><div class="pk-title"><span>${h(g.num || "FILE")}</span><span>${h(g.title)}</span></div><div class="pk-sub">${h(g.subtitle)}${freshTag(g)}</div>
     ${okPhoto(b.image) ? `<img class="pk-img" src="${h(b.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<div class="pk-row ${okPhoto(b.image) ? "solo" : ""}"><div class="pk-box" style="--cc:${classInfo(g.class).bg};--ci:${classInfo(g.class).ink}"><small>CLASS</small><b>${h(g.class || "미정")}</b></div>${okPhoto(b.image) ? "" : `<div class="pk-x" aria-hidden="true"></div>`}</div>
     <p class="pk-sum">${h(String(sum).slice(0, 150))}${String(sum).length > 150 ? "…" : ""}</p>
     <table class="pk-tbl"><tr><th>열람</th><td>클릭하여 열기</td></tr></table></div>`;
@@ -5950,7 +5974,7 @@ function bindGuides(kind) {
   const base = kind === "level" ? "levels" : "entities";
   const show = (items, label) => {
     dr.classList.remove("open"); void dr.offsetWidth;
-    dr.innerHTML = `<div class="files">${items.map((g, i) => `<a class="file p${i % 3}" href="#/${base}/${encodeURIComponent(g.slug)}" data-id="${h(g.id)}" style="--i:${i}"><span class="ftab">${h(g.num || g.title)}</span><span class="fsheet"><span>${h(g.title)}</span><small class="fcl" style="--cc:${classInfo(g.class).bg};--ci:${classInfo(g.class).ink}">${h(g.class)}</small></span></a>`).join("") || `<p class="note" style="padding:20px">해당하는 파일이 없습니다.</p>`}</div>
+    dr.innerHTML = `<div class="files">${items.map((g, i) => `<a class="file p${i % 3}" href="#/${base}/${encodeURIComponent(g.slug)}" data-id="${h(g.id)}" style="--i:${i}"><span class="ftab">${h(g.num || g.title)}</span><span class="fsheet"><span>${h(g.title)}${freshTag(g)}</span><small class="fcl" style="--cc:${classInfo(g.class).bg};--ci:${classInfo(g.class).ink}">${h(g.class)}</small></span></a>`).join("") || `<p class="note" style="padding:20px">해당하는 파일이 없습니다.</p>`}</div>
       <div class="dfront"><span class="dlabel">${h(label)}</span><span class="handle"><i></i><i></i><i></i></span></div>`;
     requestAnimationFrame(() => dr.classList.add("open"));
     const set = el => { const g = S.guides.find(x => x.id === el.dataset.id); if (g && peek) { peek.innerHTML = peekHtml(g, kind); peek.classList.remove("pop"); void peek.offsetWidth; peek.classList.add("pop"); } };
@@ -6107,7 +6131,7 @@ function pageGuideDetail(kind, slug) {
   const can = S.runner && S.runner.rights.includes(kind), secs = DOC_SECS[kind];
   return `<p><a href="${back}" class="back">← ${KIND[kind]}</a></p>
   <div class="gdoc ${isCorrupt(g) ? "gd-corrupt" : ""}">
-    <header class="gd-head"><div class="gd-ttl"><span class="gd-num mono">${h(g.num || KIND[kind])}${g.status !== "published" ? " · " + STATUS[g.status][0] : ""}</span>
+    <header class="gd-head"><div class="gd-ttl"><span class="gd-num mono">${h(g.num || KIND[kind])}${g.status !== "published" ? " · " + STATUS[g.status][0] : ""}${freshTag(g)}</span>
       <h1><a class="wiki" href="${h(wikiUrl(g, g.slug))}" target="_blank" rel="noopener" title="위키에서 열기">${h(g.title)}<span class="wk" aria-hidden="true">↗</span></a></h1><div class="gd-en">${h(g.subtitle)}</div>
 </div>
       ${classBadge(g, kind)}</header>
@@ -7575,6 +7599,7 @@ function render(quiet) {
   const sx = r === "staff" && a && S.staff.find(x => x.code === a); document.documentElement.classList.toggle("acc-blue", !!(sx && sx.dept === "argos") || (r === "canvas" && cvBoardOf(a) === "argos") || (r === "board" && (a === "argos" || (!a && defRealm() === "argos"))));
   app.innerHTML = html; app.className = "wrap pg-" + (r || "home") + (RM || quiet === "silent" ? "" : " enter");
   [...app.children].forEach((c, i) => c.style.setProperty("--n", i));
+  freshDots(r, a);
   bind(); efWatch(app); pfxInit(app); try { scrollTabs(); } catch (x) {}
   if (RM) app.querySelectorAll(".ef-type .efc,.ef-typew .efc").forEach(c => c.classList.add("on"));
   app.querySelectorAll("h1, h2").forEach(el => { if (!el.children.length) scramble(el); });
