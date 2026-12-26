@@ -2203,6 +2203,12 @@ textarea.hw-in{min-height:28px;line-height:1.6}
 .ghl details[open] summary::before{content:"▾"}
 .ghl .diff{margin-top:10px}
 
+/* 새 지침서 · 대응서 버튼: 목록을 내려도 화면 오른쪽 아래에 붙어 있음 */
+.btn.g-fab{position:fixed;right:max(22px,env(safe-area-inset-right,0px));bottom:calc(42px + env(safe-area-inset-bottom,0px));z-index:40;filter:drop-shadow(0 4px 10px rgba(0,0,0,.65))}
+body:has(.g-fab) #app{padding-bottom:110px}
+body:has(.g-fab) .toasts{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+@media(max-width:600px){.btn.g-fab{right:max(14px,env(safe-area-inset-right,0px));bottom:calc(36px + env(safe-area-inset-bottom,0px))}}
+
 </style>
 </head>
 <body>
@@ -5904,7 +5910,7 @@ function pageStaffDetail(code, over) {
 }
 
 /* ---------- 페이지: 지침서 (서랍) ---------- */
-const plainText = v => String(v || "").replace(/\[\/?[가-힣]{1,6}(?:[ =][^\]]*)?\]/g, "").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (a, t, l) => l || t).replace(/^[~#>]\s?/gm, "");
+const plainText = v => String(v || "").replace(/\[\/?[가-힣]{1,6}(?:[ =][^\]]*)?\]/g, "").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (a, t, l) => l || t).replace(/^(?:~(?!\d)|[#>])\s?/gm, "").replace(/(\s)~(?=[^\s\d~])/g, "$1");
 const CLASS_FILTERS = [["all", "전체"], ["0", "Class 0"], ["1", "Class 1"], ["2", "Class 2"], ["3", "Class 3"], ["4", "Class 4"], ["5", "Class 5"], ["DEADZONE", "Deadzone"], ["HABITABLE", "Habitable"], ["etc", "기타"]];
 let classFilter = "all";
 function drawersOf(kind) {
@@ -5919,7 +5925,7 @@ function pageGuides(kind) {
   const title = kind === "level" ? "확보 완료 레벨 지침서" : "엔티티 대응서";
   const ds = drawersOf(kind);
   return `<div class="sec-head"><div><span class="kick">${kind === "level" ? "LEVEL FILES" : "ENTITY FILES"}</span><h2>${title}</h2></div>
-    <div class="row" style="gap:8px;align-items:center">${S.admin ? `<a class="btn sm" href="#/admin/guides/new-${kind}">새 ${kind === "level" ? "지침서" : "대응서"} 작성</a>` : `<a class="btn sm ghost" href="#/request/new-${kind}" title="권한이 있는 부서만 요청할 수 있습니다">새 ${kind === "level" ? "지침서" : "대응서"} 등록 요청</a>`}<input class="i" id="gq" placeholder="번호·이름 검색" autocomplete="off" style="max-width:260px"></div></div>
+    <div class="row" style="gap:8px;align-items:center"><input class="i" id="gq" placeholder="번호·이름 검색" autocomplete="off" style="max-width:260px"></div></div>${S.admin ? `<a class="btn g-fab" href="#/admin/guides/new-${kind}">새 ${kind === "level" ? "지침서" : "대응서"} 작성</a>` : `<a class="btn g-fab" href="#/request/new-${kind}" title="권한이 있는 부서만 요청할 수 있습니다">새 ${kind === "level" ? "지침서" : "대응서"} 등록 요청</a>`}
   ${kind === "level" ? `<div class="cfilter" role="group" aria-label="등급으로 보기">${CLASS_FILTERS.map(([k, l]) => { const ci = classInfo(k === "all" || k === "etc" ? "" : (/^\d$/.test(k) ? "Class " + k : k)); const n = k === "all" ? pub("level").length : pub("level").filter(g => classMatch(g, k)).length; return n || k === "all" ? `<button type="button" class="cfb ${k === classFilter ? "on" : ""}" data-cf="${k}" style="--cc:${k === "all" || k === "etc" ? "var(--y)" : ci.bg};--ci:${k === "all" || k === "etc" ? "#111" : ci.ink}"><i></i>${h(l)}<small class="mono">${n}</small></button>` : ""; }).join("")}</div>` : ""}
   ${ds.length ? `<div class="cabinet"><div class="cab-main"><div class="drawer-picks" role="tablist">${ds.map((d, i) => `<button type="button" role="tab" class="dpick" data-d="${i}"><span class="dp-slot">${h(d.lab)}</span><span class="dp-n mono">${d.items.length}</span></button>`).join("")}</div>
     <div class="drawer" id="drawer"></div></div><aside class="peek" id="peek" aria-live="polite"></aside></div>` : `<p class="empty">게시된 문서가 없습니다.</p>`}`;
@@ -5930,7 +5936,7 @@ function peekHtml(g, kind) {
   return `<div class="pk-sheet"><div class="pk-title"><span>${h(g.num || "FILE")}</span><span>${h(g.title)}</span></div><div class="pk-sub">${h(g.subtitle)}</div>
     ${okPhoto(b.image) ? `<img class="pk-img" src="${h(b.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<div class="pk-row ${okPhoto(b.image) ? "solo" : ""}"><div class="pk-box" style="--cc:${classInfo(g.class).bg};--ci:${classInfo(g.class).ink}"><small>CLASS</small><b>${h(g.class || "미정")}</b></div>${okPhoto(b.image) ? "" : `<div class="pk-x" aria-hidden="true"></div>`}</div>
     <p class="pk-sum">${h(String(sum).slice(0, 150))}${String(sum).length > 150 ? "…" : ""}</p>
-    <table class="pk-tbl"><tr><th>판</th><td>제 ${h(g.version)}판</td></tr><tr><th>갱신</th><td>${h(g.updated_by || "관리자")}</td></tr><tr><th>열람</th><td>클릭하여 열기</td></tr></table></div>`;
+    <table class="pk-tbl"><tr><th>열람</th><td>클릭하여 열기</td></tr></table></div>`;
 }
 function bindGuides(kind) {
   const dr = document.getElementById("drawer"); if (!dr) return;
@@ -6038,8 +6044,8 @@ function autoLinks(html) {
 }
 function richLine(line) {
   let l = String(line), pre = "", wrap = "";
-  if (l[0] === "#") { wrap = "fx-gl"; l = l.slice(1).trim(); } else if (l[0] === "~") { wrap = "fx-scr"; l = l.slice(1).trim(); }
-  let tail = ""; const ti = l.indexOf("~"); if (ti > 0) { tail = l.slice(ti + 1).trim(); l = l.slice(0, ti); }
+  if (l[0] === "#") { wrap = "fx-gl"; l = l.slice(1).trim(); } else if (/^~(?!\d)/.test(l)) { wrap = "fx-scr"; l = l.slice(1).trim(); }
+  let tail = ""; const ti = l.search(TAIL_RE) + 1; if (ti > 0) { tail = l.slice(ti + 1).trim(); l = l.slice(0, ti); }
   const fmt = x => {
     let t = h(x);
     t = t.replace(/■+/g, m => `\u0001${m}\u0002`).replace(/\u0002([^\u0001\u0002]{1,3}?)\u0001/g, "\u0002<b class=\"wh\">$1</b>\u0001").replace(/\u0002([^\u0001\u0002<]{1,3})$/, "\u0002<b class=\"wh\">$1</b>").replace(/\u0001/g, '<span class="rd">').replace(/\u0002/g, "</span>");
@@ -6053,13 +6059,15 @@ function richLine(line) {
   return out;
 }
 const rich = v => String(v).split("\n").map(richLine).join("\n");
-const isCorrupt = g => Object.entries(g.body || {}).some(([k, v]) => k !== "image" && /■|(^|\n)[~#]|~|\[(글리치|검열|픽셀깨짐|노이즈|흑백노이즈|가면)[\] =]/.test(String(v)));
+/* 문장 중간의 손글씨는 "띄어쓰기 + ~ + 글자"일 때만. 30~40도, 30 ~ 40도, 6~8시간 같은 범위 표시는 그대로 둠 */
+const TAIL_RE = /\s~(?=[^\s\d~])/;
+const isCorrupt = g => Object.entries(g.body || {}).some(([k, v]) => k !== "image" && /■|(^|\n)(?:#|~(?!\d))|\s~(?=[^\s\d~])|\[(글리치|검열|픽셀깨짐|노이즈|흑백노이즈|가면)[\] =]/.test(String(v)));
 function protoItems(v) {
   const items = [];
   for (const raw of String(v).split("\n")) {
     const line = raw.trim(); if (!line) continue;
     if (line.startsWith(">") && items.length) { items[items.length - 1].sub.push(line.replace(/^>\s?/, "")); continue; }
-    const mark = line[0] === "~" ? "scr" : line[0] === "#" ? "gl" : "";
+    const mark = /^~(?!\d)/.test(line) ? "scr" : line[0] === "#" ? "gl" : "";
     const body = mark ? line.slice(1).trim() : line;
     const m = body.match(/^(?:지침|대응)\s*(\d+)\.\s*(.*)$/);
     if (!m && mark === "scr" && items.length) { items[items.length - 1].sub.push(line); continue; }
@@ -6073,7 +6081,7 @@ function secBody(kind, g, keys) {
   const parts = keys.filter(k => b[k] && String(b[k]).trim());
   if (!parts.length) return fig + `<p class="gd-empty">기록 없음 · 권한이 있는 부서의 갱신 요청을 기다립니다.</p>`;
   return fig + parts.map(k => { const [, l, type] = lab[k]; const v = String(b[k]);
-    if (type === "list") return `<div class="gd-item"><h4>${l}</h4><ol class="subs">${protoItems(v).map((it, i) => { const t = richLine((it.mark === "gl" ? "#" : it.mark === "scr" ? "~" : "") + it.text);
+    if (type === "list") return `<div class="gd-item"><h4>${l}</h4><ol class="subs">${protoItems(v).map((it, i) => { const t = richLine((it.mark === "gl" ? "#" : it.mark === "scr" ? "~ " : "") + it.text);
       return `<li class="${i === 0 ? "hl" : ""} ${it.mark ? "fx-" + it.mark : ""}"><b class="mono">${h(it.no || String(i + 1).padStart(2, "0"))}</b><span><span class="gp-t">${t}</span>${it.sub.map(x => `<small class="gp-d">${richLine(x)}</small>`).join("")}</span></li>`; }).join("")}</ol></div>`;
     return `<div class="gd-item"><h4>${l}</h4><p>${rich(v)}</p></div>`; }).join("");
 }
@@ -6095,8 +6103,7 @@ function pageGuideDetail(kind, slug) {
       ${classBadge(g, kind)}</header>
     <div class="gd-body">
       <article class="gd-paper">${g.body && (g.body.code || g.body.doctitle) ? `<div class="gd-docid"><span class="mono">S.I.L.T. · ${kind === "level" ? "현장 지침" : "개체 대응"} ${h(g.body.code || "")}</span><b>${h(g.body.doctitle || "")}</b></div>` : ""}${secs.map(([id, ko, en, keys]) => `<section class="gd-sec" id="sec-${id}" data-sec="${id}"><h2 class="gd-h"><span class="gd-ic" aria-hidden="true">${SEC_ICON[id]}</span>${ko}<small>${en}</small></h2>${secBody(kind, g, keys)}</section>`).join("")}
-        <footer class="gd-foot"><span class="mono note">제 ${h(g.version)}판 · 최종 갱신 ${h(g.updated_by || "관리자")} · ${fmtDate(g.updated_at)}</span>
-          <span class="row">${can ? `<a class="btn sm" href="#/request/${h(g.id)}">갱신 요청</a>` : ""}${S.admin ? `<a class="btn sm ghost" href="#/admin/guides/${h(g.id)}">직접 편집</a>` : ""}</span></footer></article>
+        ${can || S.admin ? `<footer class="gd-foot" style="justify-content:flex-end"><span class="row">${can ? `<a class="btn sm" href="#/request/${h(g.id)}">갱신 요청</a>` : ""}${S.admin ? `<a class="btn sm ghost" href="#/admin/guides/${h(g.id)}">직접 편집</a>` : ""}</span></footer>` : ""}</article>
       <nav class="gd-marks" aria-label="문서 바로가기">${secs.map(([id, ko], i) => `<button type="button" class="bm" data-go="${id}" style="--k:${i}"><span class="bm-ic" aria-hidden="true">${SEC_ICON[id]}</span><span>${ko}</span></button>`).join("")}</nav>
     </div></div>`;
 }
