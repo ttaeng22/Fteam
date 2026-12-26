@@ -4840,9 +4840,7 @@ DEPT.none = "NONE"; DEPT.argos = "아르고스의 눈"; DEPT.wanderer = "방랑�
 const RIGHTS = { field: ["level"], stabil: ["level"], entity: ["entity"], command: ["level", "entity"], medical: [], none: [], argos: [], wanderer: [] };
 const KIND = { level: "레벨 지침서", entity: "엔티티 대응서", profile: "인사 기록" };
 const FIELDS = [["catch", "캐치프레이즈"], ["quote", "한 마디"], ["name", "성명"], ["gender", "성별"], ["birth", "생년월일"], ["age", "나이"], ["look", "외관"], ["hw", "키 · 몸무게"], ["persona", "성격"], ["persona_note", "성격 부가 설명"], ["traits", "특징"], ["items", "소지품"], ["rel", "주변 관계"]];
-const SMUDGE = ["rel", "items", "traits", "persona_note", "hw", "look", "age", "birth", "gender", "persona", "quote", "catch", "name"];
-const MAXINK = 2 * (SMUDGE.length - 1) + 1;
-/* 침식치 0~50: 번진 항목 수 = 침식치 ÷ 4, 25 = 완치선, 50 = 퇴적(실종 도장) */
+/* 침식치 0~50: 48에서 성명을 뺀 모든 낱말이 가려지고, 50에서 성명까지 번짐. 25 = 완치선, 50 = 퇴적(실종 도장) */
 const ERO_MAX = 50, ERO_CURE = 25, ANCHOR_MAX = 3;
 const ERO_BASE = { A: 1, B: 2, C: 3, D: 4 };
 const eroStage = e => e >= 50 ? 5 : e >= 35 ? 4 : e >= 20 ? 3 : e >= 10 ? 2 : e >= 1 ? 1 : 0;
@@ -4894,14 +4892,19 @@ const ERR = { "'flag' column": "서버에 update_v38_guide_flag.sql을 먼저 �
 const errMsg = e => { const m = String(e && e.message || e); for (const k in ERR) if (m.includes(k)) return ERR[k]; return "처리하지 못했습니다: " + m; };
 
 /* ---------- 번짐 ---------- */
-/* 번지는 순서: 대원마다 사번으로 정해지는 무작위 순서(날마다 바뀌지 않고 그대로 쌓임). 성명은 늘 마지막 */
-const smudgeOrder = code => { const rest = SMUDGE.filter(k => k !== "name"); if (!code) return SMUDGE;
-  let x = fnv("order" + code); const r = () => (x = Math.imul(x ^ (x >>> 15), 2246822507) >>> 0) / 4294967296;
-  for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
-  return rest.concat("name"); };
-const lvl = (k, ink, code) => { const i = smudgeOrder(code).indexOf(k); if (i < 0) return 0; const v = Math.max(0, Math.min(2, ink - 2 * i)); return k === "name" ? Math.min(1, v) : v; };
+/* 침식치가 오를수록 프로필 전체에서 낱말이 하나씩 무작위로 가려짐. 한 번 가려진 낱말은 침식치가 내려가기 전까지 그대로 있고, 성명은 맨 마지막 */
+const WORD_FULL = 48;
+const isWord = w => /[0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ\u3040-\u30ff\u4e00-\u9fff]/.test(w);
 const fnv = s => { let x = 2166136261; for (const c of s) { x ^= c.codePointAt(0); x = Math.imul(x, 16777619) >>> 0; } return x; };
-const smear = (t, l, seed) => { if (!l || !t) return t || ""; const rate = l === 1 ? (seed.endsWith("name") ? .34 : .42) : .84; return [...t].map((c, i) => /\s/.test(c) ? c : (fnv(seed + ":" + i + ":" + c) % 1000) / 1000 < rate ? "▒" : c).join(""); };
+const smearName = (t, seed) => { const c = [...String(t || "")], v = c.map((ch, i) => /\s/.test(ch) ? 2000 : fnv(seed + ":" + i + ":" + ch) % 1000), low = Math.min(...v); return c.map((ch, i) => v[i] < 340 || (v[i] === low && low < 1000) ? "▒" : ch).join(""); };
+/* 가릴 낱말 고르기: 낱말마다 사번 · 항목 · 낱말로 정해지는 무작위 값을 매겨 작은 것부터 가림 */
+function wordMask(d, ero, code) {
+  const all = []; for (const [k] of FIELDS) { if (k === "name") continue; const seen = {};
+    String(d[k] || "").split(/(\s+)/).forEach((w, i) => { if (!isWord(w)) return; const n = seen[w] = (seen[w] || 0) + 1; let x = fnv(code + "|" + k + "|" + w + "|" + n); x = Math.imul(x ^ (x >>> 15), 2246822507) >>> 0; x = Math.imul(x ^ (x >>> 13), 3266489909) >>> 0; x = (x ^ (x >>> 16)) >>> 0; all.push([x, k, i]); }); }
+  all.sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : a[2] - b[2]));
+  const e = Math.max(0, +ero || 0), cnt = e <= 0 ? 0 : Math.min(all.length, Math.max(1, Math.round(all.length * e / WORD_FULL)));
+  return { hit: new Set(all.slice(0, cnt).map(a => a[1] + ":" + a[2])), total: all.reduce((m, a) => (m[a[1]] = (m[a[1]] || 0) + 1, m), {}) };
+}
 function calcAge(b) {
   const m = String(b || "").match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return null;
   const n = new Date(); let a = n.getFullYear() - +m[1]; if (n.getMonth() + 1 < +m[2] || (n.getMonth() + 1 === +m[2] && n.getDate() < +m[3])) a--; return a >= 0 ? a : null;
@@ -4921,10 +4924,12 @@ function displayOf(o) {
   return d;
 }
 function publicOf(orig, ero, code) {
-  const ink = Math.min(MAXINK, Math.floor(Math.max(0, +ero || 0) / 2));
-  const d = displayOf(orig), fields = {}; let unreadable = 0;
-  for (const [k] of FIELDS) { const v = d[k] || ""; const l = v && v !== "─" ? lvl(k, ink, code) : 0; fields[k] = { t: smear(v, l, code + k), l }; if (l >= 2) unreadable++; }
-  if (d.badge) fields.badge = { t: smear(d.badge, fields.name.l, code + "badgename"), l: fields.name.l };
+  const d = displayOf(orig), fields = {}, M = wordMask(d, ero, code), nm = +ero >= ERO_MAX ? 1 : 0; let unreadable = 0;
+  for (const [k] of FIELDS) { const v = d[k] || "";
+    if (k === "name") { fields.name = { t: nm ? smearName(v, code + "name") : v, l: v ? nm : 0 }; continue; }
+    let n = 0; const t = v.split(/(\s+)/).map((w, i) => { if (!M.hit.has(k + ":" + i)) return w; n++; return "▒".repeat(Math.min([...w].length, 12)); }).join("");
+    const l = !n ? 0 : n >= M.total[k] ? 2 : 1; fields[k] = { t, l }; if (l === 2) unreadable++; }
+  if (d.badge) fields.badge = { t: nm ? smearName(d.badge, code + "badgename") : d.badge, l: nm };
   return { fields, unreadable };
 }
 const inkBox = t => h(t).replace(/▒+/g, m => { const k = fnv(m + t.length + (inkBox.n = (inkBox.n || 0) + 1)); return `<span class="blk" style="--bd:-${(k % 900) / 1000}s;--gd:-${(k % 4700) / 1000}s;--gl:${(3.2 + (k % 2600) / 1000).toFixed(2)}s" aria-label="판독 불가">${m}</span>`; });
@@ -6861,12 +6866,12 @@ const staffSorted = () => [...S.staff].sort((a, b) => (+a.sort || 0) - (+b.sort 
 function admStaff(arg) {
   if (arg) return staffEditor(arg === "new" ? null : S.staff.find(s => s.id === arg));
   const undo = S.adm.undo && S.adm.undo.prev;
-  return `<div class="row" style="margin-bottom:14px"><span class="pill y">현재 DAY ${S.day.day}</span><button class="btn sm" id="mPrev" type="button">아침 갱신 미리보기</button>${undo ? `<button class="btn sm ghost" id="mUndo" type="button">DAY ${S.adm.undo.day}로 되돌리기</button>` : ""}<a class="btn sm ghost" href="#/admin/staff/new">대원 추가</a><button class="btn sm ghost" id="mReink" type="button" title="침식치는 그대로 두고, 번진 항목을 대원마다 무작위 순서로 다시 계산합니다">번짐 다시 계산</button></div>
+  return `<div class="row" style="margin-bottom:14px"><span class="pill y">현재 DAY ${S.day.day}</span><button class="btn sm" id="mPrev" type="button">아침 갱신 미리보기</button>${undo ? `<button class="btn sm ghost" id="mUndo" type="button">DAY ${S.adm.undo.day}로 되돌리기</button>` : ""}<a class="btn sm ghost" href="#/admin/staff/new">대원 추가</a><button class="btn sm ghost" id="mReink" type="button" title="침식치는 그대로 두고, 가려질 낱말을 모든 대원의 프로필에서 다시 계산합니다">번짐 다시 계산</button></div>
   <div id="mBox"></div>
   <div class="row pc-bar"><button type="button" class="btn sm ghost" id="pcToggle">${showCodes ? "접속 코드 가리기" : "접속 코드 보기"}</button><span class="note">코드를 누르면 복사됩니다. 미기록은 이 기능 전에 정한 코드라, 대원이 다음에 한 번 접속하거나 관리자가 새 코드를 정하면 나타납니다.</span></div>
   <form id="stTbl" class="tbl st-tbl ${showCodes ? "pc-on" : ""}" onsubmit="return false"><table><thead><tr><th>순서</th><th>사번</th><th>성명(원문)</th><th>기수</th><th>부서</th><th>직급</th><th>등급</th><th>퍼블</th><th>접속 코드</th><th>침식치</th><th>단계</th><th>상태</th><th></th></tr></thead><tbody>
   ${staffSorted().map((s, i, arr) => { const x = secOf(s.id); const stt = [...(s.marks || []).map(k => (MARKS.find(m => m[0] === k) || [, k])[1]), s.dead ? "사망" : ""].filter(Boolean).join(", "); return `<tr data-row="${h(s.id)}"><td class="ord"><input class="i mono ordn" type="number" inputmode="numeric" min="1" max="${arr.length}" value="${i + 1}" data-ord="${h(s.id)}" aria-label="${h(s.code)} 순서"></td><td class="mono">${h(s.code)}</td><td>${h(x.original.name)}</td><td class="gen-cell">${GEN_ON() ? `<span class="gsw" role="group" aria-label="${h(s.code)} 기수">${[1, 2].map(n => `<button type="button" data-gset="${h(s.id)}" data-g="${n}" class="${genHas(s, n) ? "on" : ""}" aria-pressed="${genHas(s, n)}">${n}기</button>`).join("")}</span>` : genLabel(s)}</td><td>${h(DEPT[s.dept] || "")}</td><td>${realRank(s) === ATEAM ? `연구원 <span class="pill y" title="공개 표시는 연구원, 능력치 한도 ${STAT_TOTAL + 20}">A팀</span>` : h(s.rank)}</td><td>${h(x.grade)}</td><td>${h(x.original.pub || "")}</td><td>${codeCell(codeOf(x))}</td><td class="ero-cell"><button type="button" class="ordb" data-eb="${h(s.id)}" data-d="-1" aria-label="침식치 1 내리기">−</button><input class="i ero-in mono" type="number" min="0" max="${ERO_MAX}" value="${x.ink}" data-ero="${h(s.id)}" aria-label="${h(s.code)} 침식치"><button type="button" class="ordb" data-eb="${h(s.id)}" data-d="1" aria-label="침식치 1 올리기">+</button></td><td data-erol="${h(s.id)}">${h(eroLabel(x.ink))}</td><td>${h(stt) || "—"}</td><td class="nowrap"><a href="#/admin/staff/${h(s.id)}">편집</a> · <a href="#/admin/dm/${encodeURIComponent("s:" + s.id)}">쪽지</a></td></tr>`; }).join("") || '<tr><td colspan="13" class="note">등록된 대원이 없습니다.</td></tr>'}
-  </tbody></table></form><p class="note">순서 칸에 번호를 적고 Enter(또는 칸 밖을 누르기)하면 그 자리로 옮겨지고, 나머지는 한 칸씩 밀립니다. 기수는 1기/2기를 누르면 바로 저장됩니다. 침식치는 칸에 숫자를 적거나 −/+를 누르면 바로 저장되고, 프로필 번짐도 함께 바뀝니다.</p><p class="note">침식치는 0~${ERO_MAX}입니다. 침식치 4마다 프로필 항목이 하나씩 번지고, ${ERO_CURE}는 완치선, ${ERO_MAX}에서는 실종 도장이 자동으로 찍힙니다. 아침 갱신에서 대원마다 그날의 증가(등급 A 1 · B 2 · C 3 · D 4 + 심도 + 사건)와 닻(최대 ${ANCHOR_MAX}, 그날 증가분까지만)을 넣으면 됩니다. 이 정보는 관리자에게만 보입니다.</p>`;
+  </tbody></table></form><p class="note">순서 칸에 번호를 적고 Enter(또는 칸 밖을 누르기)하면 그 자리로 옮겨지고, 나머지는 한 칸씩 밀립니다. 기수는 1기/2기를 누르면 바로 저장됩니다. 침식치는 칸에 숫자를 적거나 −/+를 누르면 바로 저장되고, 프로필 번짐도 함께 바뀝니다.</p><p class="note">침식치는 0~${ERO_MAX}입니다. 오를수록 프로필 전체에서 낱말이 하나씩 무작위로 가려지고(성명은 맨 마지막), ${ERO_CURE}는 완치선, ${ERO_MAX}에서는 실종 도장이 자동으로 찍힙니다. 아침 갱신에서 대원마다 그날의 증가(등급 A 1 · B 2 · C 3 · D 4 + 심도 + 사건)와 닻(최대 ${ANCHOR_MAX}, 그날 증가분까지만)을 넣으면 됩니다. 이 정보는 관리자에게만 보입니다.</p>`;
 }
 async function saveStaffRow(s, x) {
   x = Object.assign({}, x, { ink: Math.max(0, Math.min(ERO_MAX, x.ink | 0)) });
@@ -6956,7 +6961,7 @@ function staffEditor(s) {
       <label class="f"><span>침식치 (0~${ERO_MAX}) <b id="s_ero_lab">${h(eroLabel(x.ink))}</b></span><input class="i" id="s_ink" type="number" min="0" max="${ERO_MAX}" value="${x.ink}"></label>
       <label class="f"><span>새 접속 코드 <b>(비우면 유지)</b></span><input class="i" id="s_pass" autocomplete="new-password"></label>
       ${s.id ? `<div class="f"><span>현재 접속 코드</span><div class="pc-cur pc-on">${codeCell(codeOf(x))}</div></div>` : ""}
-      <p class="note" style="align-self:end;margin:0">침식치 4마다 항목 하나가 번집니다. ${ERO_CURE} = 완치선, ${ERO_MAX} = 실종 도장 자동.</p></div></div>
+      <p class="note" style="align-self:end;margin:0">오를수록 프로필의 낱말이 무작위로 가려지고, 성명은 맨 마지막에 번집니다. ${ERO_CURE} = 완치선, ${ERO_MAX} = 실종 도장 자동.</p></div></div>
     <div class="row"><button class="btn" type="submit">저장</button><a class="btn ghost" href="#/admin/staff">취소</a>${s.id ? `<button class="btn red" type="button" id="sdel">삭제</button>` : ""}</div>
   </form></section>`;
 }
