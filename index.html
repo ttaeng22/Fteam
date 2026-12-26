@@ -2193,6 +2193,15 @@ textarea.hw-in{min-height:28px;line-height:1.6}
 .diff4 .fin textarea{width:100%;font-size:13.5px}
 .fin-pick{gap:6px;margin-top:6px}
 @media(max-width:820px){.diff.diff4{grid-template-columns:minmax(0,1fr)}.diff4 .h:not(.k){display:none}.diff4>div:not(.h)::before{display:block;font-size:11px;color:var(--dim);margin-bottom:2px}.diff4 .was::before{content:"초안"}.diff4 .chg::before{content:"요청"}.diff4 .fin::before{content:"최종"}}
+/* 지침서 이전 판 */
+.ghist{margin-top:22px;padding-top:16px;border-top:1px dashed var(--faint)}
+.ghl{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ghl details{border:1px solid var(--faint);padding:8px 12px;background:#0f0f0e}
+.ghl summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;cursor:pointer;list-style:none}
+.ghl summary::-webkit-details-marker{display:none}
+.ghl summary::before{content:"▸";color:var(--y)}
+.ghl details[open] summary::before{content:"▾"}
+.ghl .diff{margin-top:10px}
 
 </style>
 </head>
@@ -5076,6 +5085,9 @@ const api = {
         const nn = x => String(x || "").replace(/\s+/g, "").toLowerCase();
         const same = r.action === "new" ? D.guides.find(x => (p.slug && x.slug === p.slug) || (p.num && x.kind === r.kind && nn(x.num) === nn(p.num))) : null;
         if (same && same.status === "published") { r.status = "pending"; r.decided_at = null; throw new Error("DUP_GUIDE"); }
+        const keep = x => x && (D.hist = D.hist || []).push({ id: Date.now() + Math.random(), guide_id: x.id, version: x.version || 1, title: x.title, class: x.class, body: JSON.parse(JSON.stringify(x.body || {})), changed_at: new Date().toISOString(), request_id: r.id });
+        if (same) keep(same);
+        if (r.action !== "new") keep(D.guides.find(x => x.id === r.guide_id));
         if (same) Object.assign(same, { num: p.num || same.num, title: p.title || same.title, subtitle: p.subtitle || same.subtitle, class: p.class || same.class, body: Object.assign({}, same.body, p.body || {}), version: (same.version || 1) + 1, status: "published", updated_at: r.decided_at });
         else if (r.action === "new") D.guides.push({ id: D.id(), kind: r.kind, slug: p.slug || r.kind + "-" + D.id(), num: p.num || "", title: p.title || "(제목 없음)", subtitle: p.subtitle || "", class: p.class || "", status: "published", body: p.body || {}, version: 1, sort: 999, updated_at: r.decided_at, updated_by: r.staff_code });
         else { const g = D.guides.find(x => x.id === r.guide_id); Object.assign(g, { title: p.title || g.title, subtitle: p.subtitle ?? g.subtitle, class: p.class || g.class, body: Object.assign({}, g.body, p.body || {}), version: g.version + 1, status: "published", updated_at: r.decided_at, updated_by: r.staff_code }); }
@@ -5085,9 +5097,27 @@ const api = {
     await q(sb.rpc("admin_decide", { p_req: id, p_ok: ok, p_note: note, p_override: override || null }));
   },
   async saveGuide(g) {
-    if (DEMO) { if (!g.id) { g.id = D.id(); g.version = 1; D.guides.push(g); } else { const i = D.guides.findIndex(x => x.id === g.id); D.guides[i] = Object.assign({}, D.guides[i], g); } return; }
+    /* 직접 편집도 내용(명칭 · 등급 · 본문)이 바뀌면 이전 판을 기록에 남기고 판 번호를 올림 */
+    const old = g.id && S.guides.find(x => x.id === g.id);
+    const changed = old && (old.title !== g.title || (old.class || "") !== (g.class || "") || JSON.stringify(old.body || {}) !== JSON.stringify(g.body || {}));
+    if (changed) g.version = (old.version || 1) + 1;
+    if (DEMO) { if (changed) (D.hist = D.hist || []).push({ id: Date.now(), guide_id: old.id, version: old.version || 1, title: old.title, class: old.class, body: JSON.parse(JSON.stringify(old.body || {})), changed_at: new Date().toISOString(), request_id: null });
+      if (!g.id) { g.id = D.id(); g.version = 1; D.guides.push(g); } else { const i = D.guides.findIndex(x => x.id === g.id); D.guides[i] = Object.assign({}, D.guides[i], g); } return; }
     g.updated_at = new Date().toISOString(); g.updated_by = "관리자";
+    if (changed) await q(sb.from("guide_history").insert({ guide_id: old.id, version: old.version || 1, title: old.title, class: old.class, body: old.body || {} }));
     if (!g.id) delete g.id; await q(sb.from("guides").upsert(g));
+  },
+  async guideHistory(id) {
+    if (DEMO) return (D.hist || []).filter(x => x.guide_id === id).sort((a, b) => b.version - a.version || b.id - a.id);
+    return await q(sb.from("guide_history").select("*").eq("guide_id", id).order("version", { ascending: false }).order("id", { ascending: false }).limit(100));
+  },
+  async restoreGuide(id, hrow) {
+    const cur = S.guides.find(x => x.id === id); if (!cur) throw new Error("NO_GUIDE");
+    const now = { title: hrow.title || cur.title, class: hrow.class == null ? cur.class : hrow.class, body: hrow.body || {}, version: (cur.version || 1) + 1 };
+    if (DEMO) { (D.hist = D.hist || []).push({ id: Date.now(), guide_id: id, version: cur.version || 1, title: cur.title, class: cur.class, body: JSON.parse(JSON.stringify(cur.body || {})), changed_at: new Date().toISOString(), request_id: null });
+      Object.assign(D.guides.find(x => x.id === id), now, { updated_at: new Date().toISOString() }); return; }
+    await q(sb.from("guide_history").insert({ guide_id: id, version: cur.version || 1, title: cur.title, class: cur.class, body: cur.body || {} }));
+    await q(sb.from("guides").update(Object.assign(now, { updated_at: new Date().toISOString(), updated_by: "관리자" })).eq("id", id));
   },
   async deleteGuide(id) { if (DEMO) { D.guides = D.guides.filter(x => x.id !== id); return; } await q(sb.from("guides").delete().eq("id", id)); },
   async setGuideStatus(id, status) { if (DEMO) { const g = D.guides.find(x => x.id === id); if (g) g.status = status; return; } await q(sb.from("guides").update({ status }).eq("id", id)); },
@@ -6941,7 +6971,24 @@ function guideEditor(g) {
     <div id="g_body" class="form">${fieldInputs(g.kind, g.body || {})}</div>
     <div class="fx-prev"><div class="fxp-h"><span class="lab">미리보기</span><small class="note">편집 중인 내용이 실제 지침서 모양으로 보입니다.</small></div><div class="gd-paper fxp-paper" id="g_prev"></div></div>
     <div class="row"><button class="btn" type="submit">저장</button><a class="btn ghost" href="#/admin/guides">취소</a>${g.id ? `<button class="btn red" type="button" id="gdel">삭제</button>` : ""}</div>
-  </form>`);
+  </form>
+  ${g.id ? `<section class="ghist" id="ghist"><div class="row" style="justify-content:space-between;align-items:baseline"><span class="lab">이전 판</span><small class="note">관리자만 볼 수 있습니다. 지금 판은 ${h(g.version || 1)}판입니다.</small></div><div id="ghistList"><p class="note">불러오는 중…</p></div></section>` : ""}`);
+}
+/* 문서 이전 판: 판마다 바뀐 항목을 지금 판과 비교해 보고, 그 판으로 되돌림(되돌리기 전 판도 기록에 남음) */
+async function loadHist(g) {
+  const box = document.getElementById("ghistList"); if (!box) return;
+  let list; try { list = await api.guideHistory(g.id); } catch (x) { box.innerHTML = `<p class="msg err">${h(errMsg(x))}</p>`; return; }
+  if (!list.length) { box.innerHTML = `<p class="note">아직 남은 이전 판이 없습니다. 갱신 요청을 승인하거나 이 화면에서 내용을 고쳐 저장하면 바뀌기 전 판이 여기에 쌓입니다.</p>`; return; }
+  const labs = Object.fromEntries((TPL[g.kind] || []).map(([k, l]) => [k, l]));
+  const diffOf = hr => { const out = []; if ((hr.title || "") !== (g.title || "")) out.push(["국문 명칭", hr.title, g.title]); if ((hr.class || "") !== (g.class || "")) out.push(["등급", hr.class, g.class]);
+    const a = hr.body || {}, b = g.body || {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) if (String(a[k] || "").trim() !== String(b[k] || "").trim()) out.push([labs[k] || k, a[k], b[k]]); return out; };
+  box.innerHTML = `<ol class="ghl">${list.map((hr, i) => { const d = diffOf(hr); return `<li><details><summary><b class="mono">${h(hr.version)}판</b><span class="note">${h(fmtDate(hr.changed_at))}까지 · ${hr.request_id ? "갱신 요청 승인으로 바뀜" : "관리자가 고침"}</span><span class="pill">${d.length ? `지금과 다른 곳 ${d.length}` : "지금과 같음"}</span></summary>
+      ${d.length ? `<div class="diff"><div class="h">항목</div><div class="h">${h(hr.version)}판</div><div class="h">지금</div>${d.map(([l, a, b]) => `<div class="h k">${h(l)}</div><div class="chg">${h(a || "") || "—"}</div><div>${h(b || "") || "—"}</div>`).join("")}</div>` : ""}
+      <div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-rest="${i}" ${d.length ? "" : "disabled"}>이 판으로 되돌리기</button><small class="note">명칭 · 등급 · 본문이 이 판으로 돌아갑니다. 지금 판도 기록에 남습니다.</small></div></details></li>`; }).join("")}</ol>`;
+  box.querySelectorAll("[data-rest]").forEach(b => b.onclick = () => {
+    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "정말 되돌리기"; return; }
+    act(b, async () => { await api.restoreGuide(g.id, list[+b.dataset.rest]); });
+  });
 }
 function bindGuideAdm(arg) {
   if (!arg) return bindStSel("gst", (id, v) => api.setGuideStatus(id, v));
@@ -6951,6 +6998,7 @@ function bindGuideAdm(arg) {
     $("g_prev").innerHTML = (body.code || body.doctitle ? `<div class="gd-docid"><span class="mono">S.I.L.T. · ${h(body.code || "")}</span><b>${h(body.doctitle || "")}</b></div>` : "") + DOC_SECS[kind].map(([id, ko, en, keys]) => `<section class="gd-sec"><h2 class="gd-h"><span class="gd-ic" aria-hidden="true">${SEC_ICON[id]}</span>${ko}<small>${en}</small></h2>${secBody(kind, g, keys)}</section>`).join(""); efWatch($("g_prev")); };
   let pt = 0; $("gf").addEventListener("input", () => { clearTimeout(pt); pt = setTimeout(prev, 250); }); prev();
   bindFxToolbar($("gf"));
+  if (g0 && $("ghistList")) loadHist(g0);
   $("g_kind").onchange = () => { $("g_body").innerHTML = fieldInputs($("g_kind").value, {}); prev(); };
   $("gf").onsubmit = e => { e.preventDefault(); const kind = $("g_kind").value, body = {};
     for (const [k] of TPL[kind]) { const v = $("b_" + k).value.trim(); if (v) body[k] = v; }
