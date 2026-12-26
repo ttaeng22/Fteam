@@ -2188,7 +2188,7 @@ textarea.hw-in{min-height:28px;line-height:1.6}
 .snapcard .snaplan>.idc3{margin-top:-14px!important}
 /* 신규 등록 요청 ↔ 같은 번호 초안 비교 */
 .diff.diff4{grid-template-columns:minmax(0,110px) minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr)}
-.diff4 .eq{color:var(--dim)}
+.diff4 .d-same{color:var(--dim)}
 .diff4 .was{background:#1a1a17;color:#d7d3c4}
 .diff4 .fin textarea{width:100%;font-size:13.5px}
 .fin-pick{gap:6px;margin-top:6px}
@@ -6703,7 +6703,7 @@ function mergeDiff(r, g) {
   const nDiff = vis.filter(([, , , a, b]) => b != null && String(b).trim() !== String(a).trim()).length;
   return `<p class="note" style="margin:8px 0 4px">다른 곳 <b>${nDiff}</b>곳 · 노란 줄이 초안과 요청이 다른 항목입니다. 최종 칸을 정리한 뒤 승인하면, 최종 칸 내용으로 그 ${g.status === "draft" ? "초안" : "보관 문서"} 자리에 게시됩니다.</p>
     <div class="diff diff4"><div class="h">항목</div><div class="h">초안</div><div class="h">요청</div><div class="h">최종</div>${vis.map(([t, k, lab, a, b]) => { const dif = b != null && String(b).trim() !== String(a).trim(), fin = b != null && String(b).trim() ? b : a;
-      return `<div class="h k">${h(lab)}</div><div class="${dif ? "was" : "eq"}">${h(a) || "—"}</div><div class="${dif ? "chg" : "eq"}">${b == null ? `<span class="note">(요청에 없음)</span>` : h(b) || "(비움)"}</div><div class="fin"><textarea class="i" data-k="${t}:${k}" rows="${Math.min(14, String(fin).split("\n").length + 1)}">${h(fin)}</textarea>${dif ? `<span class="row fin-pick"><button type="button" class="btn sm ghost" data-pick="a">초안 쓰기</button><button type="button" class="btn sm ghost" data-pick="b">요청 쓰기</button></span><template data-a>${h(a)}</template><template data-b>${h(b)}</template>` : ""}</div>`; }).join("")}</div>`;
+      return `<div class="h k">${h(lab)}</div><div class="${dif ? "was" : "d-same"}">${h(a) || "—"}</div><div class="${dif ? "chg" : "d-same"}">${b == null ? `<span class="note">(요청에 없음)</span>` : h(b) || "(비움)"}</div><div class="fin"><textarea class="i" data-k="${t}:${k}" rows="${Math.min(14, String(fin).split("\n").length + 1)}">${h(fin)}</textarea>${dif ? `<span class="row fin-pick"><button type="button" class="btn sm ghost" data-pick="a">초안 쓰기</button><button type="button" class="btn sm ghost" data-pick="b">요청 쓰기</button></span><template data-a>${h(a)}</template><template data-b>${h(b)}</template>` : ""}</div>`; }).join("")}</div>`;
 }
 function admRequests() {
   const list = S.adm.requests; if (!list.length) return `<p class="empty">들어온 요청이 없습니다.</p>`;
