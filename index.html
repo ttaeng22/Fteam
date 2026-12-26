@@ -2209,6 +2209,12 @@ body:has(.g-fab) #app{padding-bottom:110px}
 body:has(.g-fab) .toasts{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 @media(max-width:600px){.btn.g-fab{right:max(14px,env(safe-area-inset-right,0px));bottom:calc(36px + env(safe-area-inset-bottom,0px))}}
 
+/* 로드맵: 관리자 초안 표시 켜기 · 끄기 */
+.map-dr{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid #3a3a36;background:#0f0f0e;cursor:pointer;font-weight:700;white-space:nowrap}
+.map-dr input{accent-color:var(--y);width:17px;height:17px}
+.map-dr .note{font-weight:400}
+.lg.dr{border-top:2px dotted #9a978e}
+
 </style>
 </head>
 <body>
@@ -5108,7 +5114,7 @@ const api = {
     const changed = old && (old.title !== g.title || (old.class || "") !== (g.class || "") || JSON.stringify(old.body || {}) !== JSON.stringify(g.body || {}));
     if (changed) g.version = (old.version || 1) + 1;
     if (DEMO) { if (changed) (D.hist = D.hist || []).push({ id: Date.now(), guide_id: old.id, version: old.version || 1, title: old.title, class: old.class, body: JSON.parse(JSON.stringify(old.body || {})), changed_at: new Date().toISOString(), request_id: null });
-      if (!g.id) { g.id = D.id(); g.version = 1; D.guides.push(g); } else { const i = D.guides.findIndex(x => x.id === g.id); D.guides[i] = Object.assign({}, D.guides[i], g); } return; }
+      if (!g.id) { g.id = D.id(); g.version = 1; D.guides.push(g); } else { const i = D.guides.findIndex(x => x.id === g.id), was = D.guides[i].status; D.guides[i] = Object.assign({}, D.guides[i], g); if (was !== g.status) demoAutoRoutes(D.guides[i]); } return; }
     g.updated_at = new Date().toISOString(); g.updated_by = "관리자";
     if (changed) await q(sb.from("guide_history").insert({ guide_id: old.id, version: old.version || 1, title: old.title, class: old.class, body: old.body || {} }));
     if (!g.id) delete g.id; await q(sb.from("guides").upsert(g));
@@ -5126,7 +5132,7 @@ const api = {
     await q(sb.from("guides").update(Object.assign(now, { updated_at: new Date().toISOString(), updated_by: "관리자" })).eq("id", id));
   },
   async deleteGuide(id) { if (DEMO) { D.guides = D.guides.filter(x => x.id !== id); return; } await q(sb.from("guides").delete().eq("id", id)); },
-  async setGuideStatus(id, status) { if (DEMO) { const g = D.guides.find(x => x.id === id); if (g) g.status = status; return; } await q(sb.from("guides").update({ status }).eq("id", id)); },
+  async setGuideStatus(id, status) { if (DEMO) { const g = D.guides.find(x => x.id === id); if (g) { const was = g.status; g.status = status; if (was !== status) demoAutoRoutes(g); } return; } await q(sb.from("guides").update({ status }).eq("id", id)); },
   async updateRoute(id, r) { if (DEMO) { const x = D.routes.find(y => y.id === id); if (x) Object.assign(x, r); return; } await q(sb.from("routes").update(r).eq("id", id)); },
   async addRoute(r) { if (DEMO) { r.id = Date.now(); D.routes.push(r); return; } r = Object.assign({}, r); if (!r.id) delete r.id; await q(sb.from("routes").insert(r)); },
   async deleteRoute(id) { if (DEMO) { D.routes = D.routes.filter(x => x.id !== id); return; } await q(sb.from("routes").delete().eq("id", id)); },
@@ -6031,6 +6037,8 @@ function linkTarget(raw) {
   m = t.match(/^entity\s*([\w.-]+)$/i); if (m) { const g = S.guides.find(x => x.kind === "entity" && x.slug === "entity-" + m[1].toLowerCase()); return canSee(g) ? `#/entities/${g.slug}` : null; }
   const g = S.guides.find(x => x.title === t || x.num === t); return canSee(g) ? `#/${g.kind === "level" ? "levels" : "entities"}/${g.slug}` : null;
 }
+/* 데모 전용: 실서버에서는 v36의 DB 장치가 같은 일을 함 */
+const demoAutoRoutes = g => { if (g.kind !== "level" || g.status !== "published") return; const ok = x => D.guides.some(y => y.slug === x && y.status === "published"); for (const r of D.routes) if (r.status === "draft" && (r.from_slug === g.slug || r.to_slug === g.slug) && ok(r.from_slug) && ok(r.to_slug)) r.status = "published"; };
 let RICH_SELF = "";
 /* 레벨 전용 개체(속삭임, 관리인 등 흔한 낱말)는 그 레벨 문서 안에서만 자동으로 연결 */
 const linkHere = e => { const m = e.slug.match(/^entity-(.+)-[a-z]$/); return !m || RICH_SELF === "level-" + m[1] || RICH_SELF.startsWith("entity-" + m[1] + "-"); };
@@ -6122,10 +6130,15 @@ function bindGuideDetail(kind, slug) {
 }
 
 /* ---------- 페이지: 로드맵 (지도) ---------- */
-const VR = () => S.routes.filter(r => (r.status || "published") === "published" || (S.admin && r.status === "draft"));
+const VR = () => S.routes.filter(r => (r.status || "published") === "published" || (S.admin && mapDraft() && r.status === "draft"));
+/* 관리자 로드맵의 초안 표시 켜기 · 끄기(이 브라우저에 기억). 끄면 방문자에게 보이는 모습과 같음 */
+let MAPDRAFT = null;
+const mapDraft = () => { if (MAPDRAFT === null) { try { MAPDRAFT = localStorage.getItem("silt.mapdraft") !== "0"; } catch (x) { MAPDRAFT = true; } } return MAPDRAFT; };
+const setMapDraft = v => { MAPDRAFT = v; try { localStorage.setItem("silt.mapdraft", v ? "1" : "0"); } catch (x) {} };
+const mapG = s => { const g = bySlug(s); return g && (g.status === "published" || (S.admin && mapDraft())) ? g : undefined; };
 function nodes() {
   const m = new Map();
-  for (const g of S.guides) if (g.kind === "level") m.set(g.slug, g);
+  for (const g of S.guides) if (g.kind === "level" && mapG(g.slug)) m.set(g.slug, g);
   for (const r of VR()) for (const s of [r.from_slug, r.to_slug]) if (!m.has(s)) m.set(s, null);
   return m;
 }
@@ -6136,7 +6149,7 @@ function mapLayout() {
   const out = new Map(), indeg = new Map(used.map(s => [s, 0])), adj = new Map(used.map(s => [s, []])), und = new Map(used.map(s => [s, []]));
   for (const r of VR()) { indeg.set(r.to_slug, indeg.get(r.to_slug) + 1); adj.get(r.from_slug).push(r.to_slug); und.get(r.from_slug).push(r.to_slug); und.get(r.to_slug).push(r.from_slug); }
   const seen = new Set(); let row = 0, maxL = 0;
-  const sortKey = s => { const g = bySlug(s); return g ? +g.sort : 9999; };
+  const sortKey = s => { const g = mapG(s); return g ? +g.sort : 9999; };
   for (const start of used.sort((a, b) => sortKey(a) - sortKey(b))) {
     if (seen.has(start)) continue;
     const comp = []; const st = [start]; seen.add(start);
@@ -6162,14 +6175,14 @@ function pageRoadmap() {
   const L = mapLayout();
   const contour = Array.from({ length: 9 }, (_, i) => { const y = 40 + i * (L.H / 9); return `<path d="M0 ${y} C ${L.W * .25} ${y - 40 + (i % 3) * 30}, ${L.W * .55} ${y + 50 - (i % 2) * 60}, ${L.W} ${y + 10}"/>`; }).join("");
   const edges = VR().map(r => { const a = L.pos.get(r.from_slug), b = L.pos.get(r.to_slug); if (!a || !b) return ""; const x1 = a.x + 180, y1 = a.y + 34, x2 = b.x, y2 = b.y + 34; return `<g class="edge ${r.canon ? "" : "nc"} ${r.status === "draft" ? "dr" : ""}" data-e="${h(r.from_slug)}>${h(r.to_slug)}"><path d="M${x1} ${y1} C ${x1 + 50} ${y1}, ${x2 - 50} ${y2}, ${x2} ${y2}"/><circle cx="${x2}" cy="${y2}" r="4"/><text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 + 22}" text-anchor="middle">${h(r.method.length > 16 ? r.method.slice(0, 15) + "…" : r.method)}</text></g>`; }).join("");
-  const cards = [...L.pos.entries()].map(([s, p]) => { const g = bySlug(s), ok = g && g.status === "published"; return `<${ok ? "a" : "div"} class="mnode ${ok ? "" : "missing"}" data-n="${h(s)}" ${ok ? `href="#/levels/${encodeURIComponent(s)}"` : ""} style="left:${p.x}px;top:${p.y}px"><b>${h(nodeNum(s, g))}</b><span>${h(g ? g.title : "미확보 구역")}</span><em>${h(g ? g.class || "등급 미정" : "UNSECURED")}</em></${ok ? "a" : "div"}>`; }).join("");
-  return `<div class="sec-head"><div><span class="kick">ROUTE MAP</span><h2>로드맵</h2><p>확인된 레벨 간 이동 경로입니다. 지도의 레벨 카드를 우클릭하면 위키가 새 탭으로 열립니다.</p></div></div>
+  const cards = [...L.pos.entries()].map(([s, p]) => { const g = mapG(s), ok = g && g.status === "published"; return `<${ok ? "a" : "div"} class="mnode ${ok ? "" : "missing"}" data-n="${h(s)}" ${ok ? `href="#/levels/${encodeURIComponent(s)}"` : ""} style="left:${p.x}px;top:${p.y}px"><b>${h(nodeNum(s, g))}</b><span>${h(g ? g.title : "미확보 구역")}</span><em>${h(g ? g.class || "등급 미정" : "UNSECURED")}</em></${ok ? "a" : "div"}>`; }).join("");
+  return `<div class="sec-head"><div><span class="kick">ROUTE MAP</span><h2>로드맵</h2><p>확인된 레벨 간 이동 경로입니다. 지도의 레벨 카드를 우클릭하면 위키가 새 탭으로 열립니다.</p></div>${S.admin ? `<label class="ck map-dr"><input type="checkbox" id="mapDr" ${mapDraft() ? "checked" : ""}> 초안 표시 <small class="note">${S.routes.filter(r => r.status === "draft").length}개 · 관리자에게만 보임</small></label>` : ""}</div>
   <div class="mapwrap">
     <aside class="mside">
       <div class="mtabs"><button type="button" class="mtab on" data-m="0">경로 탐색</button><button type="button" class="mtab" data-m="1">경로 목록</button><button type="button" class="mtab" data-m="2">범례</button></div>
       <div class="mpane" data-p="0"><label class="f"><span>출발</span><select class="i" id="rf">${opts}</select></label><label class="f"><span>도착</span><select class="i" id="rt">${opts}</select></label><button class="btn" id="rgo" type="button">경로 찾기</button><div id="rres"></div></div>
-      <div class="mpane" data-p="1" hidden><ol class="mlist">${VR().map(r => `<li><b>${h(nodeNum(r.from_slug, bySlug(r.from_slug)))} ${r.oneway ? "→" : "↔"} ${h(nodeNum(r.to_slug, bySlug(r.to_slug)))}</b><small>${h(r.method)}${r.canon ? "" : " · 비공식"}</small></li>`).join("") || "<li>등록된 경로가 없습니다.</li>"}</ol></div>
-      <div class="mpane" data-p="2" hidden><ul class="legend"><li><i class="lg solid"></i>확인 경로</li><li><i class="lg dash"></i>비공식 경로</li><li><i class="lg hl"></i>탐색 결과</li><li><i class="lg box"></i>미확보 구역</li></ul></div>
+      <div class="mpane" data-p="1" hidden><ol class="mlist">${VR().map(r => `<li><b>${h(nodeNum(r.from_slug, mapG(r.from_slug)))} ${r.oneway ? "→" : "↔"} ${h(nodeNum(r.to_slug, mapG(r.to_slug)))}</b><small>${h(r.method)}${r.canon ? "" : " · 비공식"}</small></li>`).join("") || "<li>등록된 경로가 없습니다.</li>"}</ol></div>
+      <div class="mpane" data-p="2" hidden><ul class="legend"><li><i class="lg solid"></i>확인 경로</li><li><i class="lg dash"></i>비공식 경로</li>${S.admin ? `<li><i class="lg dr"></i>초안 경로 (관리자만)</li>` : ""}<li><i class="lg hl"></i>탐색 결과</li><li><i class="lg box"></i>미확보 구역</li></ul></div>
     </aside>
     <div class="map" tabindex="0" aria-label="레벨 지도 (드래그로 이동, 휠로 확대·축소)" id="mapView"><div class="map-in" id="mapIn" style="width:${L.W}px;height:${L.H}px">
       <svg viewBox="0 0 ${L.W} ${L.H}" width="${L.W}" height="${L.H}"><g class="contour">${contour}</g>${edges}</svg>${cards}</div>
@@ -6211,6 +6224,7 @@ function bindMapView() {
 }
 function bindRoadmap() {
   bindMapView();
+  const md = document.getElementById("mapDr"); if (md) md.onchange = () => { setMapDraft(md.checked); MAPV.init = false; render("silent"); };
   const rt = document.getElementById("rt"); if (rt.options.length > 1) rt.selectedIndex = 1;
   document.querySelectorAll(".mnode").forEach(n => n.addEventListener("contextmenu", e => { e.preventDefault(); const sl = n.dataset.n; window.open(wikiUrl(bySlug(sl), sl), "_blank", "noopener"); }));
   document.querySelectorAll(".mtab").forEach(b => b.onclick = () => { document.querySelectorAll(".mtab").forEach(x => x.classList.toggle("on", x === b)); document.querySelectorAll(".mpane").forEach(p => p.hidden = p.dataset.p !== b.dataset.m); });
@@ -6225,7 +6239,7 @@ function bindRoadmap() {
     const chain = []; let cur = b; while (prev.get(cur)) { const [x, r] = prev.get(cur); chain.unshift([x, cur, r]); cur = x; }
     const mark = s => { const n = document.querySelector(`.mnode[data-n="${CSS.escape(s)}"]`); if (n) n.classList.add("on"); };
     mark(a); for (const [x, y, r] of chain) { mark(y); const e = document.querySelector(`.edge[data-e="${CSS.escape(r.from_slug + ">" + r.to_slug)}"]`); if (e) e.classList.add("on"); }
-    res.innerHTML = `<ol class="steps"><li><b>${h(nodeNum(a, bySlug(a)))}</b></li>${chain.map(([, y, r]) => `<li><small>${h(r.method)}${r.canon ? "" : " (비공식)"}</small><b>${h(nodeNum(y, bySlug(y)))}</b></li>`).join("")}</ol>`;
+    res.innerHTML = `<ol class="steps"><li><b>${h(nodeNum(a, mapG(a)))}</b></li>${chain.map(([, y, r]) => `<li><small>${h(r.method)}${r.canon ? "" : " (비공식)"}</small><b>${h(nodeNum(y, mapG(y)))}</b></li>`).join("")}</ol>`;
     const mv = document.getElementById("mapView"); if (mv && mv.mapFocus) mv.mapFocus(a);
   };
 }
@@ -7033,7 +7047,7 @@ function admRoutes() {
     <div class="row"><label class="f" style="flex-direction:row;align-items:center;gap:8px"><span>상태</span><select class="i" id="r_st" style="width:auto">${["published", "draft", "archived"].map(x => `<option value="${x}">${STATUS[x][0]}</option>`).join("")}</select></label>
       <label><input type="checkbox" id="r_canon" checked> 확인 경로 (해제 시 비공식·점선)</label><label><input type="checkbox" id="r_one" checked> 일방통행</label>
       <button class="btn sm" type="submit" id="rtGo">추가</button><button class="btn sm ghost" type="button" id="rtCancel" hidden>수정 취소</button></div>
-    <p class="note">초안 경로는 관리자에게만 회색 점선으로 보이고, 보관한 경로는 지도에서 숨겨집니다.</p></form>`) +
+    <p class="note">초안 경로는 관리자에게만 회색 점선으로 보이고, 출발과 도착 레벨이 모두 게시되면 자동으로 게시됩니다. 자동으로 공개되면 안 되는 경로는 보관으로 두세요. 보관한 경로는 지도에서 숨겨집니다.</p></form>`) +
   `<div class="rflt">
     <label class="f"><span>레벨</span><select class="i" id="rf_lv"><option value="">전체 레벨</option>${opt.map(x => `<option value="${h(x)}">${h(nodeLabel(x, bySlug(x)))}${bySlug(x) ? "" : " (미확보)"}</option>`).join("")}</select></label>
     <label class="f"><span>구역</span><select class="i" id="rf_zone"><option value="">전체</option><option value="unsec">미확보 구역이 낀 경로만</option><option value="sec">확보 레벨끼리의 경로만</option></select></label>
