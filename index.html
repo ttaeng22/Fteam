@@ -2228,6 +2228,9 @@ body:has(.g-fab) .toasts{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .flagbox .row{gap:8px;flex-wrap:wrap;align-items:center}
 .flagbox .row .i{width:auto;flex:0 1 auto;min-width:0;max-width:100%}
 
+/* 침식 흔적: 사진의 가로 번짐(색은 그대로) */
+.ero-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+
 </style>
 </head>
 <body>
@@ -4840,7 +4843,7 @@ DEPT.none = "NONE"; DEPT.argos = "아르고스의 눈"; DEPT.wanderer = "방랑�
 const RIGHTS = { field: ["level"], stabil: ["level"], entity: ["entity"], command: ["level", "entity"], medical: [], none: [], argos: [], wanderer: [] };
 const KIND = { level: "레벨 지침서", entity: "엔티티 대응서", profile: "인사 기록" };
 const FIELDS = [["catch", "캐치프레이즈"], ["quote", "한 마디"], ["name", "성명"], ["gender", "성별"], ["birth", "생년월일"], ["age", "나이"], ["look", "외관"], ["hw", "키 · 몸무게"], ["persona", "성격"], ["persona_note", "성격 부가 설명"], ["traits", "특징"], ["items", "소지품"], ["rel", "주변 관계"]];
-/* 침식치 0~50: 48에서 성명을 뺀 모든 낱말이 가려지고, 50에서 성명까지 번짐. 25 = 완치선, 50 = 퇴적(실종 도장) */
+/* 침식치 0~50: 40에서 모든 낱말이 가려지고 성명까지 지워짐. 25 = 완치선, 50 = 퇴적(실종 도장) */
 const ERO_MAX = 50, ERO_CURE = 25, ANCHOR_MAX = 3;
 const ERO_BASE = { A: 1, B: 2, C: 3, D: 4 };
 const eroStage = e => e >= 50 ? 5 : e >= 35 ? 4 : e >= 20 ? 3 : e >= 10 ? 2 : e >= 1 ? 1 : 0;
@@ -4893,10 +4896,10 @@ const errMsg = e => { const m = String(e && e.message || e); for (const k in ERR
 
 /* ---------- 번짐 ---------- */
 /* 침식치가 오를수록 프로필 전체에서 낱말이 하나씩 무작위로 가려짐. 한 번 가려진 낱말은 침식치가 내려가기 전까지 그대로 있고, 성명은 맨 마지막 */
-const WORD_FULL = 48;
+const WORD_FULL = 40, NAME_ERO = 40;
 const isWord = w => /[0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ\u3040-\u30ff\u4e00-\u9fff]/.test(w);
 const fnv = s => { let x = 2166136261; for (const c of s) { x ^= c.codePointAt(0); x = Math.imul(x, 16777619) >>> 0; } return x; };
-const smearName = (t, seed) => { const c = [...String(t || "")], v = c.map((ch, i) => /\s/.test(ch) ? 2000 : fnv(seed + ":" + i + ":" + ch) % 1000), low = Math.min(...v); return c.map((ch, i) => v[i] < 340 || (v[i] === low && low < 1000) ? "▒" : ch).join(""); };
+const eraseName = t => String(t || "").split(/(\s+)/).map(w => /\S/.test(w) ? "▒".repeat(Math.min([...w].length, 12)) : w).join("");
 /* 가릴 낱말 고르기: 낱말마다 사번 · 항목 · 낱말로 정해지는 무작위 값을 매겨 작은 것부터 가림 */
 function wordMask(d, ero, code) {
   const all = []; for (const [k] of FIELDS) { if (k === "name") continue; const seen = {};
@@ -4924,12 +4927,12 @@ function displayOf(o) {
   return d;
 }
 function publicOf(orig, ero, code) {
-  const d = displayOf(orig), fields = {}, M = wordMask(d, ero, code), nm = +ero >= ERO_MAX ? 1 : 0; let unreadable = 0;
+  const d = displayOf(orig), fields = {}, M = wordMask(d, ero, code), nm = +ero >= NAME_ERO ? 2 : 0; let unreadable = 0;
   for (const [k] of FIELDS) { const v = d[k] || "";
-    if (k === "name") { fields.name = { t: nm ? smearName(v, code + "name") : v, l: v ? nm : 0 }; continue; }
+    if (k === "name") { fields.name = { t: nm ? eraseName(v) : v, l: v ? nm : 0 }; continue; }
     let n = 0; const t = v.split(/(\s+)/).map((w, i) => { if (!M.hit.has(k + ":" + i)) return w; n++; return "▒".repeat(Math.min([...w].length, 12)); }).join("");
     const l = !n ? 0 : n >= M.total[k] ? 2 : 1; fields[k] = { t, l }; if (l === 2) unreadable++; }
-  if (d.badge) fields.badge = { t: nm ? smearName(d.badge, code + "badgename") : d.badge, l: nm };
+  if (d.badge) fields.badge = { t: nm ? eraseName(d.badge) : d.badge, l: nm };
   return { fields, unreadable };
 }
 const inkBox = t => h(t).replace(/▒+/g, m => { const k = fnv(m + t.length + (inkBox.n = (inkBox.n || 0) + 1)); return `<span class="blk" style="--bd:-${(k % 900) / 1000}s;--gd:-${(k % 4700) / 1000}s;--gl:${(3.2 + (k % 2600) / 1000).toFixed(2)}s" aria-label="판독 불가">${m}</span>`; });
@@ -5503,7 +5506,7 @@ function bindMemoPost(id) {
 }
 
 /* ---------- PNG 저장 (사원증 · 프로필) ---------- */
-const hasFx = s => !!((s.marks && s.marks.length) || s.dead);
+const hasFx = s => !!((s.marks && s.marks.length) || s.dead || eroVis(s));
 function dlBar(s) {
   const out = isOut(s);
   return `<span class="dlbar" role="group" aria-label="PNG로 저장"><span class="dl-l mono">PNG</span><button type="button" class="dlb" data-dl="card">${out ? "사진 카드" : "사원증"}</button><button type="button" class="dlb" data-dl="page">프로필 전체</button><span class="dl-opt" title="사원증 · 사진 카드 저장에만 적용"><label class="ck"><input type="checkbox" id="dlLogo" checked> 로고</label>${out ? "" : `<label class="ck"><input type="checkbox" id="dlStrap"> 목걸이 줄</label>`}</span>${hasFx(s) ? `<select class="dlv" id="dlv" aria-label="꾸밈"><option value="fx">꾸밈 포함</option><option value="clean">꾸밈 없이</option><option value="both">둘 다</option></select>` : ""}<span class="dl-msg" id="dlMsg" aria-live="polite"></span></span>`;
@@ -5542,7 +5545,7 @@ function bindDl(code) {
     bar.querySelectorAll("button,select").forEach(x => x.disabled = true); msg.textContent = "이미지를 만드는 중…";
     try {
       for (const ver of vers) {
-        const s = ver === "clean" ? Object.assign({}, s0, { marks: [], dead: false }) : s0;
+        const s = ver === "clean" ? Object.assign({}, s0, { marks: [], dead: false, _noEro: true }) : s0;
         const tag = hasFx(s0) ? (ver === "clean" ? "_일반" : "_꾸밈") : "";
         if (kind === "card") { const logo = !document.getElementById("dlLogo") || document.getElementById("dlLogo").checked, strap = !isOut(s) && !!(document.getElementById("dlStrap") || {}).checked;
           const inner = isOut(s) ? outPolaroid(s, 0).replace(/^<a /, "<div ").replace(/<\/a>\s*$/, "</div>") : strap ? `<span class="lan snaplan">${STRAP_HTML}${idCard(s)}</span>` : idCard(s);
@@ -5697,8 +5700,39 @@ function bindHome() {
 }
 
 /* ---------- 페이지: 인사 기록부 (사원증 보드) ---------- */
+/* ---------- 침식이 사진 · 사원증에 남기는 흔적 ----------
+   침식치 숫자는 공개하지 않으므로, 이미 공개된 프로필에서 가려진 낱말의 비율(0~1)로 정도를 정함 */
+const eroVis = s => { if (!s || s._noEro) return 0; const f = s.fields || {}; if (f.name && f.name.l) return 1; let a = 0, b = 0;
+  for (const k in f) { if (k === "name" || k === "badge") continue; for (const w of String((f[k] || {}).t || "").split(/\s+/)) { if (/▒/.test(w)) { a++; b++; } else if (isWord(w)) b++; } }
+  return b ? Math.min(1, a / b) : 0; };
+const eroCv = (s, kind) => { const v = eroVis(s); return v ? `<canvas class="ero-cv on-${kind}" data-ero-k="${h(s.code)}" data-ero-v="${v.toFixed(3)}" data-ero-t="${kind}" aria-hidden="true"></canvas>` : ""; };
+/* 사진: 색은 원래 사진 그대로 두고, 가로 줄 단위로 밀리고 끌려 번지는 변형만 줌. 처음엔 몇 줄만, 정도가 커질수록 전체로 */
+const eroPhoto = s => okPhoto(s.photo_url) ? eroCv(s, "photo") : "";
+const EROC = new Map();
+function eroPaint(c) {
+  const k = c.dataset.eroK, v = Math.pow(Math.min(1, +c.dataset.eroV), 1.2), x = c.getContext("2d"), sd = fnv(k + "photo");
+  const hs = (a, b, z) => { let q = Math.imul(a + 1, 374761393) ^ Math.imul(b + 1, 668265263) ^ Math.imul(z + 1, 2246822519) ^ sd; q = Math.imul(q ^ (q >>> 13), 1274126177); q = Math.imul(q ^ (q >>> 15), 2246822507); return ((q ^ (q >>> 16)) >>> 0) / 4294967296; };
+  const wave = (b, z) => { const i = Math.floor(b), u = b - i, w = u * u * (3 - 2 * u); return hs(i, z, 7) * (1 - w) + hs(i + 1, z, 7) * w; };
+  const cl = q => q < 0 ? 0 : q > 1 ? 1 : q;
+  const W = 360, H = 480, img = c.parentElement && c.parentElement.querySelector("img"); if (!img) return; const key = [k, v, img.src.length, fnv(img.src.slice(-80))].join("|");
+  const paint = src => {
+    c.width = W; c.height = H; c.style.filter = getComputedStyle(img).filter; if (EROC.has(key)) { x.putImageData(EROC.get(key), 0, 0); return; }
+    const t = document.createElement("canvas"); t.width = W; t.height = H; const y = t.getContext("2d", { willReadFrequently: true }), iw = src.naturalWidth, ih = src.naturalHeight, sc = Math.max(W / iw, H / ih); y.drawImage(src, (W - iw * sc) / 2, (H - ih * sc) / 2, iw * sc, ih * sc);
+    const d = y.getImageData(0, 0, W, H).data, im = x.createImageData(W, H), P = [0, 1, 2].map(() => new Float32Array(W + 1));
+    for (let j = 0; j < H; j++) { const o = j * W * 4; for (let i = 0; i < W; i++) for (let n = 0; n < 3; n++) P[n][i + 1] = P[n][i] + d[o + i * 4 + n];
+      /* 줄 묶음마다 시작하는 때가 다름 */
+      const jl = j >> 1, band = wave(j / 34, 1) * .62 + wave(j / 9, 2) * .38, on = cl((v * 1.45 - band * .95) / .5); if (on <= 0) continue;
+      const odd = (j % 4) < 2, amp = on * (.25 + v * .75), R = Math.round(amp * (odd ? 58 : 26) * (.45 + wave(j / 15, 3))), sh = Math.round((wave(j / 26, 4) - .5) * 44 * amp * v + (hs(jl, 0, 6) - .5) * 9 * amp), jit = amp * 26, mix = cl((odd ? .78 : .42) * (.35 + v * .75) * on + .1 * on);
+      for (let i = 0; i < W; i++) { const g = (hs(i >> 1, jl, 5) - .5), q = Math.max(0, Math.min(W - 1, Math.round(i + sh + g * jit * 2 * (.3 + Math.abs(g) * 1.6)))), a = Math.max(0, q - R), b = Math.min(W, q + R + 1), z = o + i * 4, w = o + q * 4;
+        for (let n = 0; n < 3; n++) im.data[z + n] = d[w + n] * (1 - mix) + (P[n][b] - P[n][a]) / (b - a) * mix; im.data[z + 3] = 255 * cl(on * 3); } }
+    x.putImageData(im, 0, 0); EROC.set(key, im); if (EROC.size > 45) EROC.delete(EROC.keys().next().value);
+  };
+  /* 화소를 읽을 수 없는 외부 주소 사진은 한 번 더 허용 요청을 해 보고, 안 되면 원래 사진 그대로 둠 */
+  const go = () => { try { paint(img); } catch (e) { c.width = c.width; if (c.closest(".snap")) return; const t = new Image(); t.crossOrigin = "anonymous"; t.onload = () => { try { paint(t); } catch (e2) { c.width = c.width; } }; t.src = img.src; } };
+  if (!(img.complete && img.naturalWidth)) img.addEventListener("load", go, { once: true }); else go();
+}
 const photo = s => { const m = s.marks || [];
-  return `<div class="photo${m.includes("warp") ? " pw-warp" : ""}${m.includes("noise") ? " pw-noise" : ""}${m.includes("melt") ? " pw-melt" : ""}">${okPhoto(s.photo_url) ? `<img src="${h(s.photo_url)}" alt="">` : "<span>NO PHOTO</span>"}${photoFx(s)}</div>`; };
+  return `<div class="photo${m.includes("warp") ? " pw-warp" : ""}${m.includes("noise") ? " pw-noise" : ""}${m.includes("melt") ? " pw-melt" : ""}">${okPhoto(s.photo_url) ? `<img src="${h(s.photo_url)}" alt="">` : "<span>NO PHOTO</span>"}${eroPhoto(s)}${photoFx(s)}</div>`; };
 /* 상태·부상 효과. 텍스처는 tex/*.webp → CSS 변수 --tx-이름 */
 const mrnd = (s, k) => (fnv((s.code || "x") + ":" + k) % 10000) / 10000;
 function photoFx(s) {
@@ -6871,7 +6905,7 @@ function admStaff(arg) {
   <div class="row pc-bar"><button type="button" class="btn sm ghost" id="pcToggle">${showCodes ? "접속 코드 가리기" : "접속 코드 보기"}</button><span class="note">코드를 누르면 복사됩니다. 미기록은 이 기능 전에 정한 코드라, 대원이 다음에 한 번 접속하거나 관리자가 새 코드를 정하면 나타납니다.</span></div>
   <form id="stTbl" class="tbl st-tbl ${showCodes ? "pc-on" : ""}" onsubmit="return false"><table><thead><tr><th>순서</th><th>사번</th><th>성명(원문)</th><th>기수</th><th>부서</th><th>직급</th><th>등급</th><th>퍼블</th><th>접속 코드</th><th>침식치</th><th>단계</th><th>상태</th><th></th></tr></thead><tbody>
   ${staffSorted().map((s, i, arr) => { const x = secOf(s.id); const stt = [...(s.marks || []).map(k => (MARKS.find(m => m[0] === k) || [, k])[1]), s.dead ? "사망" : ""].filter(Boolean).join(", "); return `<tr data-row="${h(s.id)}"><td class="ord"><input class="i mono ordn" type="number" inputmode="numeric" min="1" max="${arr.length}" value="${i + 1}" data-ord="${h(s.id)}" aria-label="${h(s.code)} 순서"></td><td class="mono">${h(s.code)}</td><td>${h(x.original.name)}</td><td class="gen-cell">${GEN_ON() ? `<span class="gsw" role="group" aria-label="${h(s.code)} 기수">${[1, 2].map(n => `<button type="button" data-gset="${h(s.id)}" data-g="${n}" class="${genHas(s, n) ? "on" : ""}" aria-pressed="${genHas(s, n)}">${n}기</button>`).join("")}</span>` : genLabel(s)}</td><td>${h(DEPT[s.dept] || "")}</td><td>${realRank(s) === ATEAM ? `연구원 <span class="pill y" title="공개 표시는 연구원, 능력치 한도 ${STAT_TOTAL + 20}">A팀</span>` : h(s.rank)}</td><td>${h(x.grade)}</td><td>${h(x.original.pub || "")}</td><td>${codeCell(codeOf(x))}</td><td class="ero-cell"><button type="button" class="ordb" data-eb="${h(s.id)}" data-d="-1" aria-label="침식치 1 내리기">−</button><input class="i ero-in mono" type="number" min="0" max="${ERO_MAX}" value="${x.ink}" data-ero="${h(s.id)}" aria-label="${h(s.code)} 침식치"><button type="button" class="ordb" data-eb="${h(s.id)}" data-d="1" aria-label="침식치 1 올리기">+</button></td><td data-erol="${h(s.id)}">${h(eroLabel(x.ink))}</td><td>${h(stt) || "—"}</td><td class="nowrap"><a href="#/admin/staff/${h(s.id)}">편집</a> · <a href="#/admin/dm/${encodeURIComponent("s:" + s.id)}">쪽지</a></td></tr>`; }).join("") || '<tr><td colspan="13" class="note">등록된 대원이 없습니다.</td></tr>'}
-  </tbody></table></form><p class="note">순서 칸에 번호를 적고 Enter(또는 칸 밖을 누르기)하면 그 자리로 옮겨지고, 나머지는 한 칸씩 밀립니다. 기수는 1기/2기를 누르면 바로 저장됩니다. 침식치는 칸에 숫자를 적거나 −/+를 누르면 바로 저장되고, 프로필 번짐도 함께 바뀝니다.</p><p class="note">침식치는 0~${ERO_MAX}입니다. 오를수록 프로필 전체에서 낱말이 하나씩 무작위로 가려지고(성명은 맨 마지막), ${ERO_CURE}는 완치선, ${ERO_MAX}에서는 실종 도장이 자동으로 찍힙니다. 아침 갱신에서 대원마다 그날의 증가(등급 A 1 · B 2 · C 3 · D 4 + 심도 + 사건)와 닻(최대 ${ANCHOR_MAX}, 그날 증가분까지만)을 넣으면 됩니다. 이 정보는 관리자에게만 보입니다.</p>`;
+  </tbody></table></form><p class="note">순서 칸에 번호를 적고 Enter(또는 칸 밖을 누르기)하면 그 자리로 옮겨지고, 나머지는 한 칸씩 밀립니다. 기수는 1기/2기를 누르면 바로 저장됩니다. 침식치는 칸에 숫자를 적거나 −/+를 누르면 바로 저장되고, 프로필 번짐도 함께 바뀝니다.</p><p class="note">침식치는 0~${ERO_MAX}입니다. 오를수록 프로필 전체에서 낱말이 하나씩 무작위로 가려지고(성명은 맨 마지막인 40에서 지워짐), ${ERO_CURE}는 완치선, ${ERO_MAX}에서는 실종 도장이 자동으로 찍힙니다. 아침 갱신에서 대원마다 그날의 증가(등급 A 1 · B 2 · C 3 · D 4 + 심도 + 사건)와 닻(최대 ${ANCHOR_MAX}, 그날 증가분까지만)을 넣으면 됩니다. 이 정보는 관리자에게만 보입니다.</p>`;
 }
 async function saveStaffRow(s, x) {
   x = Object.assign({}, x, { ink: Math.max(0, Math.min(ERO_MAX, x.ink | 0)) });
@@ -6961,7 +6995,7 @@ function staffEditor(s) {
       <label class="f"><span>침식치 (0~${ERO_MAX}) <b id="s_ero_lab">${h(eroLabel(x.ink))}</b></span><input class="i" id="s_ink" type="number" min="0" max="${ERO_MAX}" value="${x.ink}"></label>
       <label class="f"><span>새 접속 코드 <b>(비우면 유지)</b></span><input class="i" id="s_pass" autocomplete="new-password"></label>
       ${s.id ? `<div class="f"><span>현재 접속 코드</span><div class="pc-cur pc-on">${codeCell(codeOf(x))}</div></div>` : ""}
-      <p class="note" style="align-self:end;margin:0">오를수록 프로필의 낱말이 무작위로 가려지고, 성명은 맨 마지막에 번집니다. ${ERO_CURE} = 완치선, ${ERO_MAX} = 실종 도장 자동.</p></div></div>
+      <p class="note" style="align-self:end;margin:0">오를수록 프로필의 낱말이 무작위로 가려지고, 성명은 맨 마지막인 40에서 지워집니다. ${ERO_CURE} = 완치선, ${ERO_MAX} = 실종 도장 자동.</p></div></div>
     <div class="row"><button class="btn" type="submit">저장</button><a class="btn ghost" href="#/admin/staff">취소</a>${s.id ? `<button class="btn red" type="button" id="sdel">삭제</button>` : ""}</div>
   </form></section>`;
 }
@@ -7294,6 +7328,7 @@ else document.addEventListener("efwatch", () => {});
 const PFX = new Set();
 const pfxIO = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { e.target._vis = e.isIntersecting; }), { rootMargin: "60px" }) : null;
 function pfxInit(root) {
+  (root || document).querySelectorAll("canvas.ero-cv").forEach(c => { if (!c._on) { c._on = 1; eroPaint(c); } });
   (root || document).querySelectorAll("canvas.pfx").forEach(c => { if (c._on) return; c._on = 1; c._vis = !pfxIO; if (pfxIO) pfxIO.observe(c); PFX.add(c);
     const img = c.parentElement.querySelector("img");
     if (c.classList.contains("pfx-melt")) { c.width = 120; c.height = 160; const src = document.createElement("canvas"); src.width = 120; src.height = 160; const x = src.getContext("2d");
