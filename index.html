@@ -6032,13 +6032,15 @@ function linkTarget(raw) {
   const g = S.guides.find(x => x.title === t || x.num === t); return canSee(g) ? `#/${g.kind === "level" ? "levels" : "entities"}/${g.slug}` : null;
 }
 let RICH_SELF = "";
+/* 레벨 전용 개체(속삭임, 관리인 등 흔한 낱말)는 그 레벨 문서 안에서만 자동으로 연결 */
+const linkHere = e => { const m = e.slug.match(/^entity-(.+)-[a-z]$/); return !m || RICH_SELF === "level-" + m[1] || RICH_SELF.startsWith("entity-" + m[1] + "-"); };
 function autoLinks(html) {
   let depth = 0;
   return html.split(/(<[^>]+>)/).map(seg => {
     if (seg[0] === "<") { if (/^<a[\s>]/.test(seg)) depth++; else if (/^<\/a>/.test(seg)) depth--; return seg; }
     if (depth || !seg) return seg;
     seg = seg.replace(/Level ?(\d+(?:\.\d+)?)/g, (all, n) => { const g = bySlug("level-" + n.replace(/\./g, "-")); return g && g.slug !== RICH_SELF && canSee(g) ? `<a class="xl" href="#/levels/${g.slug}">${all}</a>` : all; });
-    for (const e of S.guides) if (e.kind === "entity" && canSee(e) && e.slug !== RICH_SELF && e.title.length > 1 && seg.includes(e.title)) seg = seg.split(e.title).join(`<a class="xl" href="#/entities/${e.slug}">${e.title}</a>`);
+    for (const e of S.guides) if (e.kind === "entity" && canSee(e) && e.slug !== RICH_SELF && e.title.length > 1 && linkHere(e) && seg.includes(e.title)) seg = seg.split(e.title).join(`<a class="xl" href="#/entities/${e.slug}">${e.title}</a>`);
     return seg;
   }).join("");
 }
