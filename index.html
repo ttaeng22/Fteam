@@ -2243,6 +2243,20 @@ body:has(.g-fab) .toasts{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .ero-auto{align-items:center;gap:8px 16px;margin:0 0 14px;padding:10px 14px;border:1px solid var(--faint)}
 .ero-auto label{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 
+/* 경로 탐색: 레벨 빼고 다시 찾기 */
+.rchip{font:inherit;font-size:12px;line-height:1;padding:7px 9px;border:1px solid currentColor;background:none;color:inherit;cursor:pointer;white-space:nowrap}
+.rchip:hover,.rchip[aria-pressed=true]{background:var(--y,#f5d518);border-color:var(--y,#f5d518);color:#111}
+.rchip i{font-style:normal;opacity:.7}
+#rres .steps li[data-st]{grid-template-columns:minmax(0,1fr) auto;column-gap:10px}
+#rres .steps li[data-st] small,#rres .steps li[data-st] b{grid-column:1}
+#rres .steps li[data-st] .rchip{grid-column:2;grid-row:1/3;align-self:center;min-height:34px;padding:7px 12px}
+#rre{margin-top:12px}
+@media(hover:none){.rchip:not([aria-pressed=true]):hover{background:none;border-color:currentColor;color:inherit}}
+#rres .steps li.cut b,#rres .steps li.cut small{text-decoration:line-through;opacity:.45}
+#rre:disabled{opacity:.45;cursor:default}
+.rskip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0 4px;font-size:13px}
+.mnode.skip{opacity:.35}.mnode.skip b{text-decoration:line-through}
+
 </style>
 </head>
 <body>
@@ -6334,20 +6348,33 @@ function bindRoadmap() {
   const rt = document.getElementById("rt"); if (rt.options.length > 1) rt.selectedIndex = 1;
   document.querySelectorAll(".mnode").forEach(n => n.addEventListener("contextmenu", e => { e.preventDefault(); const sl = n.dataset.n; window.open(wikiUrl(bySlug(sl), sl), "_blank", "noopener"); }));
   document.querySelectorAll(".mtab").forEach(b => b.onclick = () => { document.querySelectorAll(".mtab").forEach(x => x.classList.toggle("on", x === b)); document.querySelectorAll(".mpane").forEach(p => p.hidden = p.dataset.p !== b.dataset.m); });
-  document.getElementById("rgo").onclick = () => {
+  const skip = new Set(); // 경로에서 뺀 레벨
+  const lab = s => h(nodeNum(s, mapG(s)));
+  const skipBox = () => skip.size ? `<div class="rskip"><span>뺀 레벨</span>${[...skip].map(s => `<button type="button" class="rchip" data-back="${h(s)}" aria-label="${lab(s)} 다시 넣기">${lab(s)} <i aria-hidden="true">✕</i></button>`).join("")}${skip.size > 1 ? `<button type="button" class="rchip all" data-back="*">모두 되돌리기</button>` : ""}</div>` : "";
+  const find = () => {
     const a = document.getElementById("rf").value, b = rt.value, res = document.getElementById("rres");
+    skip.delete(a); skip.delete(b); // 출발 · 도착으로 고른 레벨은 뺄 수 없음
+    const show = html => { res.innerHTML = skipBox() + html;
+      res.querySelectorAll("[data-back]").forEach(x => x.onclick = () => { if (x.dataset.back === "*") skip.clear(); else skip.delete(x.dataset.back); find(); }); };
     document.querySelectorAll(".edge.on,.mnode.on").forEach(x => x.classList.remove("on"));
+    document.querySelectorAll(".mnode").forEach(n => n.classList.toggle("skip", skip.has(n.dataset.n)));
     const adj = new Map(); const add = (x, y, r, rev) => { if (!adj.has(x)) adj.set(x, []); adj.get(x).push([y, r, rev]); };
     for (const r of VR()) { add(r.from_slug, r.to_slug, r, false); if (!r.oneway) add(r.to_slug, r.from_slug, r, true); }
     const prev = new Map([[a, null]]), qu = [a];
-    while (qu.length) { const x = qu.shift(); if (x === b) break; for (const [y, r] of adj.get(x) || []) if (!prev.has(y)) { prev.set(y, [x, r]); qu.push(y); } }
-    if (!prev.has(b) || a === b) { res.innerHTML = `<p class="msg err">${a === b ? "출발지와 목적지가 같습니다." : "알려진 경로가 없습니다. 미확인 구간은 노클립 판정이 필요합니다."}</p>`; return; }
+    while (qu.length) { const x = qu.shift(); if (x === b) break; for (const [y, r] of adj.get(x) || []) if (!prev.has(y) && !skip.has(y)) { prev.set(y, [x, r]); qu.push(y); } }
+    if (!prev.has(b) || a === b) { show(`<p class="msg err">${a === b ? "출발지와 목적지가 같습니다." : skip.size ? "뺀 레벨을 피해서 갈 수 있는 경로가 없습니다. 위에서 레벨을 눌러 다시 넣어 보세요." : "알려진 경로가 없습니다. 미확인 구간은 노클립 판정이 필요합니다."}</p>`); return; }
     const chain = []; let cur = b; while (prev.get(cur)) { const [x, r] = prev.get(cur); chain.unshift([x, cur, r]); cur = x; }
     const mark = s => { const n = document.querySelector(`.mnode[data-n="${CSS.escape(s)}"]`); if (n) n.classList.add("on"); };
     mark(a); for (const [x, y, r] of chain) { mark(y); const e = document.querySelector(`.edge[data-e="${CSS.escape(r.from_slug + ">" + r.to_slug)}"]`); if (e) e.classList.add("on"); }
-    res.innerHTML = `<ol class="steps"><li><b>${h(nodeNum(a, mapG(a)))}</b></li>${chain.map(([, y, r]) => `<li><small>${h(r.method)}${r.canon ? "" : " (비공식)"}</small><b>${h(nodeNum(y, mapG(y)))}</b></li>`).join("")}</ol>`;
+    show(`<ol class="steps"><li><b>${lab(a)}</b></li>${chain.map(([, y, r]) => `<li data-st="${h(y)}"><small>${h(r.method)}${r.canon ? "" : " (비공식)"}</small><b>${lab(y)}</b>${y === b ? "" : `<button type="button" class="rchip" data-cut="${h(y)}" aria-pressed="false" aria-label="${lab(y)} 빼기">빼기</button>`}</li>`).join("")}</ol>${chain.length > 1 ? `<button type="button" class="btn sm" id="rre" disabled>뺄 레벨을 고르세요</button>` : `<p class="note">바로 이어진 경로라 뺄 레벨이 없습니다.</p>`}`);
+    const cut = new Set(), re = document.getElementById("rre");
+    res.querySelectorAll("[data-cut]").forEach(x => x.onclick = () => { const s = x.dataset.cut, on = !cut.has(s); if (on) cut.add(s); else cut.delete(s);
+      x.setAttribute("aria-pressed", on); x.textContent = on ? "취소" : "빼기"; x.closest("li").classList.toggle("cut", on);
+      re.disabled = !cut.size; re.textContent = cut.size ? `고른 레벨 ${cut.size}개 빼고 다시 찾기` : "뺄 레벨을 고르세요"; });
+    if (re) re.onclick = () => { cut.forEach(s => skip.add(s)); find(); };
     const mv = document.getElementById("mapView"); if (mv && mv.mapFocus) mv.mapFocus(a);
   };
+  document.getElementById("rgo").onclick = find;
 }
 
 /* ---------- 페이지: 갱신 요청 ---------- */
