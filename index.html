@@ -2231,6 +2231,18 @@ body:has(.g-fab) .toasts{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 /* 침식 흔적: 사진의 가로 번짐(색은 그대로) */
 .ero-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 
+/* 로드맵: 큰 지도를 통째로 한 층에 올리면 휴대전화 그래픽 메모리가 넘쳐 화면이 깨짐 */
+.map{contain:layout paint}
+.map-in{will-change:auto}
+.edge text{display:none}
+.edge:hover text,.edge.on text{display:inline}
+.edge.on path{filter:none}
+.map.far .mnode{box-shadow:none}
+
+/* 침식치 자동 상승 설정 */
+.ero-auto{align-items:center;gap:8px 16px;margin:0 0 14px;padding:10px 14px;border:1px solid var(--faint)}
+.ero-auto label{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+
 </style>
 </head>
 <body>
@@ -4845,6 +4857,7 @@ const KIND = { level: "레벨 지침서", entity: "엔티티 대응서", profile
 const FIELDS = [["catch", "캐치프레이즈"], ["quote", "한 마디"], ["name", "성명"], ["gender", "성별"], ["birth", "생년월일"], ["age", "나이"], ["look", "외관"], ["hw", "키 · 몸무게"], ["persona", "성격"], ["persona_note", "성격 부가 설명"], ["traits", "특징"], ["items", "소지품"], ["rel", "주변 관계"]];
 /* 침식치 0~50: 40에서 모든 낱말이 가려지고 성명까지 지워짐. 25 = 완치선, 50 = 퇴적(실종 도장) */
 const ERO_MAX = 50, ERO_CURE = 25, ANCHOR_MAX = 3;
+const EDITS = d => OUT_DEPTS.includes(d) ? [] : ["level", "entity"]; // 갱신 요청은 모든 F팀 부서, 신규 등록은 RIGHTS
 const ERO_BASE = { A: 1, B: 2, C: 3, D: 4 };
 const eroStage = e => e >= 50 ? 5 : e >= 35 ? 4 : e >= 20 ? 3 : e >= 10 ? 2 : e >= 1 ? 1 : 0;
 const eroLabel = e => { const st = eroStage(e); return st ? st + "단계" + (st === 3 ? (e >= ERO_CURE ? " · 완치선 넘음" : " · 완치 가능") : st === 5 ? " · 퇴적" : "") : "없음"; };
@@ -4962,39 +4975,44 @@ const D = DEMO ? (() => {
     id, guides, staff: people.map((p, i) => Object.assign(p.row, { gen: [2, 2, 1, 2, 1, 2][i] || 2, sort: (i + 1) * 10, realms: null })), secrets: people.map(p => p.sec),
     routes: window.SEED.routes.map((r, i) => Object.assign({ id: i + 1 }, r)),
     notices: [{ id: 1, day: 0, title: "보충 인원 배속 안내", body: "S.I.L.T. 상층부의 결정에 따라 F팀에 보충 인원이 배속되었습니다.\n배속 대원은 인사 기록부에서 본인 기록을 확인하십시오.", pinned: true, created_at: "2026-12-01T09:00:00Z" }],
-    requests: [], apps: [], day: { day: 3, total: 10 }, undo: {}, bposts: [], bcomments: [], blikes: []
+    requests: [], apps: [], day: { day: 3, total: 10 }, ero_auto: { on: true, base: 2, ateam: 1 }, undo: {}, bposts: [], bcomments: [], blikes: []
   };
 })() : null;
 const clone = o => JSON.parse(JSON.stringify(o));
 async function q(p) { const r = await p; if (r.error) throw r.error; return r.data; }
 async function qv18(p) { try { return await q(p); } catch (x) { if (x && (x.code === "PGRST202" || /application_(get|update)/.test(x.message || ""))) throw new Error("아직 서버에 update_v18_gen_appedit.sql이 실행되지 않아 신청서를 고칠 수 없습니다. 관리자에게 알려 주세요."); throw x; } }
 
+const kstDay = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
 /* ---------- API ---------- */
 const api = {
+  /* 자정이 지났으면 서버가 침식치를 올림 (같은 날 여러 번 불려도 한 번만 오름) */
+  async eroTick() { if (!DEMO) await q(sb.rpc("ero_tick")); },
   async publicData() {
     if (DEMO) return clone({ day: D.day, wiki: D.wiki || {}, appcount: D.appcount || { on: false }, notices: D.notices, staff: [...D.staff].sort((a, b) => (a.sort || 0) - (b.sort || 0) || a.code.localeCompare(b.code)), guides: D.guides.filter(g => S.admin || g.status === "published"), routes: D.routes.filter(r => S.admin || (r.status || "published") === "published") });
     const [day, notices, staff, guides, routes] = await Promise.all([
-      q(sb.from("settings").select("key,value").in("key", ["day", "wiki", "appcount"])),
+      q(sb.from("settings").select("key,value").in("key", ["day", "wiki", "appcount", "ero_day"])),
       q(sb.from("notices").select("*").order("pinned", { ascending: false }).order("created_at", { ascending: false })),
       q(sb.from("staff").select("*").order("sort").order("code")),
       q(sb.from("guides").select("*").order("sort")),
       q(sb.from("routes").select("*").order("id"))
     ]);
     const sv = Object.fromEntries((day || []).map(x => [x.key, x.value]));
-    return { day: sv.day || { day: 0, total: 10 }, wiki: sv.wiki || {}, appcount: sv.appcount || { on: false }, notices, staff, guides, routes };
+    let eroDay = sv.ero_day ? sv.ero_day.d : null, staff2 = staff;
+    if (eroDay && eroDay < kstDay()) { try { await api.eroTick(); staff2 = await q(sb.from("staff").select("*").order("sort").order("code")); eroDay = kstDay(); } catch (x) { console.warn("침식치 자동 상승 실패", x); } }
+    return { eroDay, day: sv.day || { day: 0, total: 10 }, wiki: sv.wiki || {}, appcount: sv.appcount || { on: false }, notices, staff: staff2, guides, routes };
   },
   async runnerLogin(code, pass) {
     if (DEMO) {
       const s = D.staff.find(x => x.code === code.trim().toUpperCase()); const x = s && D.secrets.find(y => y.staff_id === s.id);
       if (!x || x.pass !== pass) throw new Error("AUTH");
-      return { id: s.id, code: s.code, dept: s.dept, rank: s.rank, name: s.fields.name.t, rights: RIGHTS[s.dept] };
+      return { id: s.id, code: s.code, dept: s.dept, rank: s.rank, name: s.fields.name.t, rights: RIGHTS[s.dept], edits: EDITS(s.dept) };
     }
     const d = await q(sb.rpc("runner_login", { p_code: code, p_pass: pass })); if (d.error) throw new Error(d.error); return d;
   },
   async submit(cred, kind, action, guideId, payload, reason) {
     if (DEMO) {
       const me = D.staff.find(x => x.code === cred.code.toUpperCase());
-      if (kind !== "profile" && !RIGHTS[me.dept].includes(kind)) throw new Error("NO_RIGHT");
+      if (kind !== "profile" && !(action === "new" ? RIGHTS[me.dept] : EDITS(me.dept)).includes(kind)) throw new Error("NO_RIGHT");
       D.requests.unshift({ id: D.id(), staff_id: me.id, staff_code: me.code, kind, action, guide_id: action === "update" ? guideId : null, payload, reason, status: "pending", admin_note: "", created_at: new Date().toISOString() });
       return;
     }
@@ -5019,14 +5037,15 @@ const api = {
     const ok = await sb.rpc("is_admin"); return !!ok.data;
   },
   async adminData() {
-    if (DEMO) return clone({ secrets: D.secrets, requests: D.requests, undo: D.undo, apps: D.apps.map(a => Object.assign({}, a, { pass: undefined })) });
+    if (DEMO) return clone({ secrets: D.secrets, requests: D.requests, undo: D.undo, ero: D.ero_auto, apps: D.apps.map(a => Object.assign({}, a, { pass: undefined })) });
     const [secrets, requests, undo, apps] = await Promise.all([
       q(sb.from("staff_secret").select("*")),
       q(sb.from("requests").select("*").order("created_at", { ascending: false }).limit(200)),
-      q(sb.from("settings").select("value").eq("key", "undo").maybeSingle()),
+      q(sb.from("settings").select("key,value").in("key", ["undo", "ero_auto"])),
       q(sb.from("applications").select("*").order("created_at", { ascending: false }).limit(200))
     ]);
-    return { secrets, requests, undo: undo ? undo.value : {}, apps: (apps || []).map(a => { const b = Object.assign({}, a); delete b.pass_hash; return b; }) };
+    const sv = Object.fromEntries((undo || []).map(x => [x.key, x.value]));
+    return { secrets, requests, undo: sv.undo || {}, ero: sv.ero_auto || null, apps: (apps || []).map(a => { const b = Object.assign({}, a); delete b.pass_hash; return b; }) };
   },
   /* ----- 익명 게시판 ----- */
   async boardList(page) {
@@ -5211,13 +5230,13 @@ const api = {
   },
   async setSetting(key, value) {
     if (DEMO) { D[key] = clone(value); return; }
-    await q(sb.from("settings").upsert({ key, value, is_public: key !== "undo" }));
+    await q(sb.from("settings").upsert({ key, value, is_public: !["undo", "ero_auto"].includes(key) }));
   }
 };
 
 /* ---------- 공통 ---------- */
 async function refresh() {
-  const d = await api.publicData(); Object.assign(S, d, { loaded: true });
+  const d = await api.publicData(); Object.assign(S, d, { loaded: true, eroAdd: null });
   if (S.admin) S.adm = await api.adminData();
   S.apst = null; if ((S.appcount && S.appcount.on) || S.admin) { try { S.apst = await api.appStats(); } catch (x) { S.apst = S.admin ? { err: true } : null; } }
   document.getElementById("dayChip").textContent = `DAY ${String(S.day.day).padStart(2, "0")} / ${String(S.day.total).padStart(2, "0")}`;
@@ -5664,7 +5683,7 @@ function waveSvg() {
 function pageHome() {
   const d = S.day.day, t = S.day.total || 10, integ = integrity();
   const FT = S.staff.filter(x => !isOut(x));
-  const menu = [["#/staff", "PS", "인사 기록부", "PERSONNEL", FT.length], ["#/levels", "LV", "레벨 지침서", "LEVEL FILES", pub("level").length], ["#/entities", "EN", "엔티티 대응서", "ENTITY FILES", pub("entity").length], ["#/roadmap", "RT", "로드맵", "ROUTE MAP", VR().length], ["#/request", "RQ", "갱신 요청", S.runner ? "AUTH " + S.runner.code : "AUTH REQUIRED", S.runner ? S.runner.rights.length : 0]];
+  const menu = [["#/staff", "PS", "인사 기록부", "PERSONNEL", FT.length], ["#/levels", "LV", "레벨 지침서", "LEVEL FILES", pub("level").length], ["#/entities", "EN", "엔티티 대응서", "ENTITY FILES", pub("entity").length], ["#/roadmap", "RT", "로드맵", "ROUTE MAP", VR().length], ["#/request", "RQ", "갱신 요청", S.runner ? "AUTH " + S.runner.code : "AUTH REQUIRED", S.runner ? editsOf(S.runner).length : 0]];
   const notices = S.notices.length ? S.notices.map((n, i) => `<li><span class="nt-meta">${n.pinned ? "▲ PIN" : "▸ LOG"}${n.day ? ` · D${h(n.day)}` : ""}</span><b>${h(n.title)}</b><p>${h(n.body)}</p></li>`).join("") : `<li><p>게시된 공지가 없습니다.</p></li>`;
   const tiles = FT.map(s => { const u = s.unreadable || 0; return `<a class="stile ${u >= 4 ? "crit" : u ? "warn" : ""}" href="#/staff/${encodeURIComponent(s.code)}" title="${h(s.code)} 판독 불가 ${u}항목"><b>${h(s.code)}</b>${segs(7, 7 - u, "mini")}</a>`; }).join("") || `<span class="note sg-empty">등록된 대원 없음</span>`;
   const ap = S.apst && S.apst.on && !S.apst.err ? S.apst : null;
@@ -5867,6 +5886,7 @@ function bindStaff() {
   const now0 = performance.now();
   const st = els.map((el, i) => ({ sw: el.querySelector(".lan"), y: -(el.querySelector(".lan").offsetHeight + 60), vy: 0, a: (Math.random() - .5) * .25, va: 0, t0: now0 + 120 + i * 130, landed: false, target: 0 }));
   if (RM) { st.forEach(s => { s.sw.style.transform = "none"; }); return; }
+  if (/^#\/staff\//.test(shown || "")) st.forEach(s => { s.y = 0; s.a = 0; s.t0 = 0; s.landed = true; }); // 프로필에서 돌아온 때는 떨어지는 연출 없이 바로
   let raf = 0, last = 0;
   const kick = () => { if (!raf) { last = 0; raf = requestAnimationFrame(step); } };
   els.forEach((el, i) => {
@@ -6015,7 +6035,7 @@ function pageGuides(kind) {
   const title = kind === "level" ? "확보 완료 레벨 지침서" : "엔티티 대응서";
   const ds = drawersOf(kind);
   return `<div class="sec-head"><div><span class="kick">${kind === "level" ? "LEVEL FILES" : "ENTITY FILES"}</span><h2>${title}</h2></div>
-    <div class="row" style="gap:8px;align-items:center"><input class="i" id="gq" placeholder="번호·이름 검색" autocomplete="off" style="max-width:260px"></div></div>${S.admin ? `<a class="btn g-fab" href="#/admin/guides/new-${kind}">새 ${kind === "level" ? "지침서" : "대응서"} 작성</a>` : `<a class="btn g-fab" href="#/request/new-${kind}" title="권한이 있는 부서만 요청할 수 있습니다">새 ${kind === "level" ? "지침서" : "대응서"} 등록 요청</a>`}
+    <div class="row" style="gap:8px;align-items:center"><input class="i" id="gq" placeholder="번호·이름 검색" autocomplete="off" style="max-width:260px"></div></div>${S.admin ? `<a class="btn g-fab" href="#/admin/guides/new-${kind}">새 ${kind === "level" ? "지침서" : "대응서"} 작성</a>` : S.runner && !S.runner.rights.includes(kind) ? "" : `<a class="btn g-fab" href="#/request/new-${kind}" title="권한이 있는 부서만 요청할 수 있습니다">새 ${kind === "level" ? "지침서" : "대응서"} 등록 요청</a>`}
   ${kind === "level" ? `<div class="cfilter" role="group" aria-label="등급으로 보기">${CLASS_FILTERS.map(([k, l]) => { const ci = classInfo(k === "all" || k === "etc" ? "" : (/^\d$/.test(k) ? "Class " + k : k)); const n = k === "all" ? pub("level").length : pub("level").filter(g => classMatch(g, k)).length; return n || k === "all" ? `<button type="button" class="cfb ${k === classFilter ? "on" : ""}" data-cf="${k}" style="--cc:${k === "all" || k === "etc" ? "var(--y)" : ci.bg};--ci:${k === "all" || k === "etc" ? "#111" : ci.ink}"><i></i>${h(l)}<small class="mono">${n}</small></button>` : ""; }).join("")}</div>` : ""}
   ${ds.length ? `<div class="cabinet"><div class="cab-main"><div class="drawer-picks" role="tablist">${ds.map((d, i) => `<button type="button" role="tab" class="dpick" data-d="${i}"><span class="dp-slot">${h(d.lab)}</span><span class="dp-n mono">${d.items.length}</span>${d.items.some(freshDot) ? `<i class="ndot" role="img" aria-label="새 문서 있음"></i>` : ""}</button>`).join("")}</div>
     <div class="drawer" id="drawer"></div></div><aside class="peek" id="peek" aria-live="polite"></aside></div>` : `<p class="empty">게시된 문서가 없습니다.</p>`}`;
@@ -6173,7 +6193,7 @@ function secBody(kind, g, keys) {
   const b = g.body || {}, lab = Object.fromEntries(TPL[kind].map(x => [x[0], x])); RICH_SELF = g.slug;
   const fig = keys.includes("summary") || keys.includes("appearance") ? figHtml(g) : "";
   const parts = keys.filter(k => b[k] && String(b[k]).trim());
-  if (!parts.length) return fig + `<p class="gd-empty">기록 없음 · 권한이 있는 부서의 갱신 요청을 기다립니다.</p>`;
+  if (!parts.length) return fig + `<p class="gd-empty">기록 없음 · 대원의 갱신 요청을 기다립니다.</p>`;
   return fig + parts.map(k => { const [, l, type] = lab[k]; const v = String(b[k]);
     if (type === "list") return `<div class="gd-item"><h4>${l}</h4><ol class="subs">${protoItems(v).map((it, i) => { const t = richLine((it.mark === "gl" ? "#" : it.mark === "scr" ? "~ " : "") + it.text);
       return `<li class="${i === 0 ? "hl" : ""} ${it.mark ? "fx-" + it.mark : ""}"><b class="mono">${h(it.no || String(i + 1).padStart(2, "0"))}</b><span><span class="gp-t">${t}</span>${it.sub.map(x => `<small class="gp-d">${richLine(x)}</small>`).join("")}</span></li>`; }).join("")}</ol></div>`;
@@ -6188,7 +6208,7 @@ function pageGuideDetail(kind, slug) {
   const g = S.guides.find(x => x.kind === kind && x.slug === slug && (x.status === "published" || S.admin));
   const back = kind === "level" ? "#/levels" : "#/entities";
   if (!g) return `<p class="empty">열람할 수 없는 문서입니다. <a href="${back}">목록으로</a></p>`;
-  const can = S.runner && S.runner.rights.includes(kind), secs = DOC_SECS[kind];
+  const can = S.runner && editsOf(S.runner).includes(kind), secs = DOC_SECS[kind];
   return `<p><a href="${back}" class="back">← ${KIND[kind]}</a></p>
   <div class="gdoc ${isCorrupt(g) ? "gd-corrupt" : ""}">
     <header class="gd-head"><div class="gd-ttl"><span class="gd-num mono">${h(g.num || KIND[kind])}${g.status !== "published" ? " · " + STATUS[g.status][0] : ""}${freshTag(g)}</span>
@@ -6278,9 +6298,11 @@ const MAPV = { s: .85, x: 0, y: 0, init: false };
 function bindMapView() {
   const view = document.getElementById("mapView"), inner = document.getElementById("mapIn"), zv = document.getElementById("mzv"); if (!view) return;
   const W = inner.offsetWidth, H = inner.offsetHeight, MIN = .2, MAX = 2.2;
+  const COARSE = matchMedia("(pointer:coarse)").matches; let raf = 0; // 휴대전화: 지도를 통째로 그래픽 메모리에 올리지 않도록 움직임 효과 없이 보이는 부분만 다시 그림
   const clamp = () => { const vw = view.clientWidth, vh = view.clientHeight, sw = W * MAPV.s, sh = H * MAPV.s, m = 80;
     MAPV.x = Math.min(m, Math.max(vw - sw - m, MAPV.x)); MAPV.y = Math.min(m, Math.max(vh - sh - m, MAPV.y)); };
-  const apply = (anim) => { clamp(); inner.style.transition = anim && !RM ? "transform .25s ease" : "none"; inner.style.transform = `translate(${MAPV.x}px,${MAPV.y}px) scale(${MAPV.s})`; zv.textContent = Math.round(MAPV.s * 100) + "%"; };
+  const paint = () => { raf = 0; inner.style.transform = `translate(${MAPV.x}px,${MAPV.y}px) scale(${MAPV.s})`; view.classList.toggle("far", MAPV.s < .5); zv.textContent = Math.round(MAPV.s * 100) + "%"; };
+  const apply = (anim) => { clamp(); inner.style.transition = anim && !RM && !COARSE ? "transform .25s ease" : "none"; if (!raf) raf = requestAnimationFrame(paint); };
   const zoomAt = (f, cx, cy, anim) => { const ns = Math.min(MAX, Math.max(MIN, MAPV.s * f)); const k = ns / MAPV.s; MAPV.x = cx - (cx - MAPV.x) * k; MAPV.y = cy - (cy - MAPV.y) * k; MAPV.s = ns; apply(anim); };
   const fit = () => { MAPV.s = Math.max(MIN, Math.min(1, (view.clientWidth - 40) / W, (view.clientHeight - 40) / H)); MAPV.x = (view.clientWidth - W * MAPV.s) / 2; MAPV.y = (view.clientHeight - H * MAPV.s) / 2; apply(true); };
   const focus = (slug, anim = true) => { const n = inner.querySelector(`.mnode[data-n="${CSS.escape(slug)}"]`); if (!n) return; const cx = (n.offsetLeft + 90) * MAPV.s, cy = (n.offsetTop + 34) * MAPV.s;
@@ -6526,7 +6548,7 @@ function bindApply() {
   const $ = id => document.getElementById(id), E = apEdit(!!$("ofLogo"));
   bindHrForm("ap_", E ? E.payload.photo_url : "");
   if ($("ap_sign")) { const sg = () => { $("ap_sign").textContent = $("ap_name").value || "　　　"; }; $("ap_name").addEventListener("input", sg); sg(); }
-  if ($("ap_cancel")) $("ap_cancel").onclick = () => { S.apEdit = null; render("silent"); };
+  if ($("ap_cancel")) $("ap_cancel").onclick = () => { S.apEdit = null; render("silent"); window.scrollTo(0, 0); };
   const drawMine = () => { const box = $("myApps"); if (!box) return; const l = myApps(); box.innerHTML = l.length ? `<div class="my-apps"><span class="note">이 기기에서 낸 신청</span>${l.map(x => `<button type="button" class="my-ap" data-myap="${h(x.t)}"><b class="mono">${h(x.t)}</b>${x.n ? `<small>${h(x.n)}</small>` : ""}</button>`).join("")}<span class="note">누르면 신청 번호 칸에 들어갑니다.</span></div>` : "";
     box.querySelectorAll("[data-myap]").forEach(b => b.onclick = () => { $("st_t").value = b.dataset.myap; $("st_p").focus(); }); };
   drawMine();
@@ -6557,8 +6579,10 @@ function bindApply() {
     catch (x) { ov.hidden = true; fail(errMsg(x)); btn.disabled = false; } };
 }
 
+/* 서버에 update_v40을 실행하기 전이면 edits가 없으므로 예전 권한대로 */
+const editsOf = r => r.edits || r.rights;
 function pageRequest(target) {
-  if (!S.runner) return `<div class="sec-head"><div><span class="kick">ACCESS TERMINAL</span><h2>지침서 갱신 요청</h2><p>권한이 부여된 부서는 정해진 양식으로 지침서 신규 등록과 갱신을 요청할 수 있습니다. 요청은 관리자 승인 뒤 게시됩니다.</p></div></div>
+  if (!S.runner) return `<div class="sec-head"><div><span class="kick">ACCESS TERMINAL</span><h2>지침서 갱신 요청</h2><p>F팀 대원은 정해진 양식으로 지침서와 대응서의 갱신을 요청할 수 있고, 담당 부서는 새 문서 등록도 요청할 수 있습니다. 요청은 관리자 승인 뒤 게시됩니다.</p></div></div>
     <div class="acc">
       <section class="hf acc-main"><span class="hf-tag">AUTH // 대원 인증</span>
         <div class="acc-grid">
@@ -6573,13 +6597,13 @@ function pageRequest(target) {
         <div class="clockbox"><span class="cb-time mono" id="accClock">00:00:00</span><span class="cb-warn">${warnSvg}<b>WARNING</b></span></div>
         <div class="wbox"><b>WARNING</b><p>접속 코드를 5번 틀리면 해당 사번이 5분간 잠깁니다.</p></div>
         <div class="wbox"><b>WARNING</b><p>접속 코드는 다른 대원과 공유하지 마십시오.</p></div>
-        <div class="wbox y"><b>NOTICE</b><p>${target === "profile" ? "인증하면 본인 인사 기록 수정 요청서가 바로 열립니다. 관리자 승인 후 반영됩니다." : "권한은 소속 부서로 정해집니다. 현장 자료·레벨 안정화는 레벨 지침서, 엔티티 대응은 엔티티 대응서. 인사 기록 수정은 모든 대원이 요청할 수 있습니다."}</p></div>
+        <div class="wbox y"><b>NOTICE</b><p>${target === "profile" ? "인증하면 본인 인사 기록 수정 요청서가 바로 열립니다. 관리자 승인 후 반영됩니다." : "권한은 소속 부서로 정해집니다. 새 문서 등록은 담당 부서만 할 수 있습니다(현장 자료·레벨 안정화는 레벨 지침서, 엔티티 대응은 엔티티 대응서). 이미 있는 문서의 갱신은 F팀 모든 부서가, 인사 기록 수정은 모든 대원이 요청할 수 있습니다."}</p></div>
       </aside>
     </div>`;
-  const r = S.runner, kinds = r.rights, kinds2 = [...r.rights, "profile"];
+  const r = S.runner, kinds = editsOf(r), news = r.rights, kinds2 = [...kinds, "profile"];
   const tg = target && S.guides.find(g => g.id === target);
   const nk = /^new-(level|entity)$/.test(target || "") ? target.slice(4) : null;
-  const kind = target === "profile" ? "profile" : tg ? tg.kind : nk && kinds2.includes(nk) ? nk : kinds2[0];
+  const kind = target === "profile" ? "profile" : tg ? tg.kind : nk && news.includes(nk) ? nk : news[0] || kinds2[0];
   const priv = [["A1", "LEVEL", kinds.includes("level")], ["A2", "ENTITY", kinds.includes("entity")], ["A3", "READ", true], ["A4", "ADMIN", false]];
   return `<div class="sec-head"><div><span class="kick">DATA TRANSFER</span><h2>지침서 갱신 요청</h2></div><button class="btn ghost sm" id="rout" type="button">접속 종료</button></div>
   <div class="req-grid">
@@ -6597,7 +6621,8 @@ function pageRequest(target) {
       <form class="form" id="rf2">
         <fieldset class="fs" data-s="0"><legend><span class="mono">01</span> TARGET · 대상</legend>
           <div class="grid2"><label class="f"><span>문서 종류</span><select class="i" id="rkind">${kinds2.map(k => `<option value="${k}" ${k === kind ? "selected" : ""}>${KIND[k]}</option>`).join("")}</select></label>
-          <label class="f" id="ractWrap"><span>요청 유형</span><select class="i" id="ract"><option value="update" ${tg ? "selected" : ""}>기존 문서 갱신</option><option value="new" ${nk && kinds.includes(nk) ? "selected" : ""}>신규 등록</option></select></label></div>
+          <label class="f" id="ractWrap"><span>요청 유형</span><select class="i" id="ract"><option value="update" ${tg ? "selected" : ""}>기존 문서 갱신</option><option value="new" ${nk && news.includes(nk) ? "selected" : ""}>신규 등록</option></select></label></div>
+          <p class="note" id="rnewNote" hidden></p>
           <label class="f" id="rtgWrap"><span>대상 문서</span><select class="i" id="rtg"></select></label></fieldset>
         <fieldset class="fs" data-s="1" id="fsHead"><legend><span class="mono">02</span> HEADER · 표기</legend>
           <div class="grid2"><label class="f"><span>번호 표기 <b>예: Level 46 / Entity 10</b></span><input class="i" id="rnum"></label><label class="f"><span>등급</span><input class="i" id="rclass" placeholder="Class 1"></label>
@@ -6627,7 +6652,7 @@ function bindRequest(target) {
           { type: `C:\\SILT> auth --id ${S.runner.code}` }, "",
           { text: "  Querying personnel ledger ......... FOUND" }, { text: "  Verifying access code ............. OK" },
           { text: `  Department ........................ ${DEPT_EN[S.runner.dept]}` },
-          { text: `  Privilege ......................... ${S.runner.rights.length ? S.runner.rights.map(k => k.toUpperCase()).join(" + ") : "READ ONLY"}` },
+          { text: `  Privilege ......................... ${editsOf(S.runner).length ? editsOf(S.runner).map(k => k.toUpperCase()).join(" + ") : "READ ONLY"}` },
           { text: "  Ledger integrity .................. 0.9▒▒ (unstable)", cls: "warn" }, "", { bar: "  Mounting session" }], { sub: `${S.runner.code} · ${S.runner.dept === "none" ? S.runner.rank : DEPT[S.runner.dept]}` });
         render(); }
       catch (x) { err.textContent = errMsg(x); err.hidden = false; lf.classList.remove("shake"); void lf.offsetWidth; lf.classList.add("shake"); } };
@@ -6641,8 +6666,10 @@ function bindRequest(target) {
   const step = i => document.querySelectorAll("#steps li").forEach(li => { li.classList.toggle("on", +li.dataset.s === i); li.classList.toggle("done", +li.dataset.s < i); });
   f.querySelectorAll(".fs").forEach(fs => fs.addEventListener("focusin", () => step(+fs.dataset.s)));
   const sync = (keep) => {
+    { const o = $("ract").querySelector('[value="new"]'), ok = S.runner.rights.includes($("rkind").value); o.hidden = o.disabled = !ok; if (!ok) $("ract").value = "update"; }
     const kind = $("rkind").value, act = $("ract").value;
     const prof = kind === "profile";
+    { const canNew = S.runner.rights.includes(kind); $("rnewNote").hidden = prof || canNew; $("rnewNote").textContent = `${KIND[kind]}의 틀린 부분을 고치거나 새로 알아낸 내용을 더하도록 요청할 수 있습니다. 새 문서 등록은 담당 부서만 할 수 있습니다.`; }
     $("ractWrap").hidden = prof; $("fsHead").hidden = prof;
     if (prof) { $("rtgWrap").hidden = true; const me0 = S.staff.find(x => x.code === S.runner.code) || {}; $("rbody").innerHTML = hrForm("p_", {}, "edit", { self: S.runner.code, out: isOut(me0), dept: me0.dept, rank: me0.rank }); bindHrForm("p_", ""); return; }
     $("rtgWrap").hidden = act !== "update";
@@ -6893,21 +6920,30 @@ let showCodes = false;
 const realRank = s => s && s.rank === "연구원" && (secOf(s.id).original || {}).ateam ? ATEAM : s && s.rank;
 const secOf = id => S.adm.secrets.find(x => x.staff_id === id) || { staff_id: id, original: {}, grade: "B", risk: false, ink: 0 };
 const eroNet = (up, an) => { up = Math.max(0, up | 0); return up - Math.min(ANCHOR_MAX, Math.max(0, an | 0), up); };
+const eroOn = () => !!(S.adm.ero && S.adm.ero.on);
 function plan() {
-  return S.staff.filter(s => !isOut(s)).map(s => { const x = secOf(s.id); const done = s.dead || (s.marks || []).includes("missing") || x.ink >= ERO_MAX; const up = done ? 0 : (ERO_BASE[x.grade] || 2); return { s, x, from: x.ink, up, an: 0, to: Math.min(ERO_MAX, x.ink + up) }; });
+  return S.staff.filter(s => !isOut(s)).map(s => { const x = secOf(s.id); const done = s.dead || (s.marks || []).includes("missing") || x.ink >= ERO_MAX; const up = done || eroOn() ? 0 : (ERO_BASE[x.grade] || 2); return { s, x, from: x.ink, up, an: 0, to: Math.min(ERO_MAX, x.ink + up) }; });
 }
 const staffSorted = () => [...S.staff].sort((a, b) => (+a.sort || 0) - (+b.sort || 0) || a.code.localeCompare(b.code));
 function admStaff(arg) {
   if (arg) return staffEditor(arg === "new" ? null : S.staff.find(s => s.id === arg));
   const undo = S.adm.undo && S.adm.undo.prev;
   return `<div class="row" style="margin-bottom:14px"><span class="pill y">현재 DAY ${S.day.day}</span><button class="btn sm" id="mPrev" type="button">아침 갱신 미리보기</button>${undo ? `<button class="btn sm ghost" id="mUndo" type="button">DAY ${S.adm.undo.day}로 되돌리기</button>` : ""}<a class="btn sm ghost" href="#/admin/staff/new">대원 추가</a><button class="btn sm ghost" id="mReink" type="button" title="침식치는 그대로 두고, 가려질 낱말을 모든 대원의 프로필에서 다시 계산합니다">번짐 다시 계산</button></div>
+  ${S.adm.ero ? `<form class="row ero-auto" id="eroF"><label class="ck"><input type="checkbox" id="eroOn" ${S.adm.ero.on ? "checked" : ""}> 침식치 자동 상승</label><label>하루 <input class="i ero-in mono" type="number" id="eroB" min="0" max="${ERO_MAX}" value="${+S.adm.ero.base || 0}"></label><label>A팀 전근 <input class="i ero-in mono" type="number" id="eroA" min="0" max="${ERO_MAX}" value="${+S.adm.ero.ateam || 0}"></label><button class="btn sm" type="submit">저장</button><small class="note">매일 자정(한국 시각)에 오릅니다. 외부인과 사망 · 실종 대원은 오르지 않습니다.</small></form>` : `<p class="note">침식치 자동 상승을 쓰려면 서버에 update_v40_auto_erosion.sql을 실행해 주세요.</p>`}
   <div id="mBox"></div>
   <div class="row pc-bar"><button type="button" class="btn sm ghost" id="pcToggle">${showCodes ? "접속 코드 가리기" : "접속 코드 보기"}</button><span class="note">코드를 누르면 복사됩니다. 미기록은 이 기능 전에 정한 코드라, 대원이 다음에 한 번 접속하거나 관리자가 새 코드를 정하면 나타납니다.</span></div>
   <form id="stTbl" class="tbl st-tbl ${showCodes ? "pc-on" : ""}" onsubmit="return false"><table><thead><tr><th>순서</th><th>사번</th><th>성명(원문)</th><th>기수</th><th>부서</th><th>직급</th><th>등급</th><th>퍼블</th><th>접속 코드</th><th>침식치</th><th>단계</th><th>상태</th><th></th></tr></thead><tbody>
   ${staffSorted().map((s, i, arr) => { const x = secOf(s.id); const stt = [...(s.marks || []).map(k => (MARKS.find(m => m[0] === k) || [, k])[1]), s.dead ? "사망" : ""].filter(Boolean).join(", "); return `<tr data-row="${h(s.id)}"><td class="ord"><input class="i mono ordn" type="number" inputmode="numeric" min="1" max="${arr.length}" value="${i + 1}" data-ord="${h(s.id)}" aria-label="${h(s.code)} 순서"></td><td class="mono">${h(s.code)}</td><td>${h(x.original.name)}</td><td class="gen-cell">${GEN_ON() ? `<span class="gsw" role="group" aria-label="${h(s.code)} 기수">${[1, 2].map(n => `<button type="button" data-gset="${h(s.id)}" data-g="${n}" class="${genHas(s, n) ? "on" : ""}" aria-pressed="${genHas(s, n)}">${n}기</button>`).join("")}</span>` : genLabel(s)}</td><td>${h(DEPT[s.dept] || "")}</td><td>${realRank(s) === ATEAM ? `연구원 <span class="pill y" title="공개 표시는 연구원, 능력치 한도 ${STAT_TOTAL + 20}">A팀</span>` : h(s.rank)}</td><td>${h(x.grade)}</td><td>${h(x.original.pub || "")}</td><td>${codeCell(codeOf(x))}</td><td class="ero-cell"><button type="button" class="ordb" data-eb="${h(s.id)}" data-d="-1" aria-label="침식치 1 내리기">−</button><input class="i ero-in mono" type="number" min="0" max="${ERO_MAX}" value="${x.ink}" data-ero="${h(s.id)}" aria-label="${h(s.code)} 침식치"><button type="button" class="ordb" data-eb="${h(s.id)}" data-d="1" aria-label="침식치 1 올리기">+</button></td><td data-erol="${h(s.id)}">${h(eroLabel(x.ink))}</td><td>${h(stt) || "—"}</td><td class="nowrap"><a href="#/admin/staff/${h(s.id)}">편집</a> · <a href="#/admin/dm/${encodeURIComponent("s:" + s.id)}">쪽지</a></td></tr>`; }).join("") || '<tr><td colspan="13" class="note">등록된 대원이 없습니다.</td></tr>'}
-  </tbody></table></form><p class="note">순서 칸에 번호를 적고 Enter(또는 칸 밖을 누르기)하면 그 자리로 옮겨지고, 나머지는 한 칸씩 밀립니다. 기수는 1기/2기를 누르면 바로 저장됩니다. 침식치는 칸에 숫자를 적거나 −/+를 누르면 바로 저장되고, 프로필 번짐도 함께 바뀝니다.</p><p class="note">침식치는 0~${ERO_MAX}입니다. 오를수록 프로필 전체에서 낱말이 하나씩 무작위로 가려지고(성명은 맨 마지막인 40에서 지워짐), ${ERO_CURE}는 완치선, ${ERO_MAX}에서는 실종 도장이 자동으로 찍힙니다. 아침 갱신에서 대원마다 그날의 증가(등급 A 1 · B 2 · C 3 · D 4 + 심도 + 사건)와 닻(최대 ${ANCHOR_MAX}, 그날 증가분까지만)을 넣으면 됩니다. 이 정보는 관리자에게만 보입니다.</p>`;
+  </tbody></table></form><p class="note">순서 칸에 번호를 적고 Enter(또는 칸 밖을 누르기)하면 그 자리로 옮겨지고, 나머지는 한 칸씩 밀립니다. 기수는 1기/2기를 누르면 바로 저장됩니다. 침식치는 칸에 숫자를 적거나 −/+를 누르면 바로 저장되고, 프로필 번짐도 함께 바뀝니다.</p><p class="note">침식치는 0~${ERO_MAX}입니다. 오를수록 프로필 전체에서 낱말이 하나씩 무작위로 가려지고(성명은 맨 마지막인 40에서 지워짐), ${ERO_CURE}는 완치선, ${ERO_MAX}에서는 실종 도장이 자동으로 찍힙니다. ${eroOn() ? "하루치는 자정에 자동으로 오르고, 아침 갱신에서는 심도 · 사건으로 더 오른 만큼과" : "아침 갱신에서 대원마다 그날의 증가(등급 A 1 · B 2 · C 3 · D 4 + 심도 + 사건)와"} 닻(최대 ${ANCHOR_MAX}, 그날 증가분까지만)을 넣으면 됩니다. 이 정보는 관리자에게만 보입니다.</p>`;
+}
+/* 화면을 켜 둔 채 자정이 지났으면, 옛 침식치로 덮어쓰지 않도록 밤사이 오른 만큼을 더해 저장 */
+async function eroCatchUp() {
+  if (DEMO || !S.eroDay || S.eroAdd || S.eroDay >= kstDay()) return;
+  await api.eroTick(); const now = await q(sb.from("staff_secret").select("staff_id,ink"));
+  S.eroAdd = Object.fromEntries(now.map(r => [r.staff_id, r.ink - secOf(r.staff_id).ink]));
 }
 async function saveStaffRow(s, x) {
+  await eroCatchUp(); if (S.eroAdd && s.id && S.eroAdd[s.id]) x = Object.assign({}, x, { ink: x.ink + S.eroAdd[s.id] });
   x = Object.assign({}, x, { ink: Math.max(0, Math.min(ERO_MAX, x.ink | 0)) });
   { const at = s.rank === ATEAM || (!s._explicit && s.rank === "연구원" && !!(x.original || {}).ateam);
     x.original = Object.assign({}, x.original || {}); if (at) x.original.ateam = true; else delete x.original.ateam;
@@ -6951,20 +6987,22 @@ function bindStaffAdm(arg) {
   document.querySelectorAll("[data-ero]").forEach(inp => { inp.oninput = () => { const l = document.querySelector(`[data-erol="${inp.dataset.ero}"]`); if (l) l.textContent = eroLabel(Math.max(0, Math.min(ERO_MAX, +inp.value || 0))); };
     inp.onchange = () => eroSave(inp.dataset.ero, inp.value, inp); inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); inp.blur(); } }; });
   document.querySelectorAll("[data-eb]").forEach(b => b.onclick = () => { const x = secOf(b.dataset.eb); eroSave(b.dataset.eb, x.ink + +b.dataset.d, b); });
+  { const ef = document.getElementById("eroF"), n = id => Math.max(0, Math.min(ERO_MAX, Math.round(+document.getElementById(id).value) || 0));
+    if (ef) ef.onsubmit = e => { e.preventDefault(); act(e.submitter, async () => { await api.eroTick(); await api.setSetting("ero_auto", { on: document.getElementById("eroOn").checked, base: n("eroB"), ateam: n("eroA") }); }); }; }
   const rk = document.getElementById("mReink"); if (rk) rk.onclick = () => act(rk, async () => {
     for (const s of S.staff) { if (isOut(s)) continue; const x = secOf(s.id); if (!x || !x.original) continue; await saveStaffRow(s, x); }
   });
   document.getElementById("mPrev").onclick = () => {
     const p = plan();
     const num = (k, i, v, mx) => `<input class="i ero-in" type="number" min="0" max="${mx}" value="${v}" data-${k}="${i}" aria-label="${k === "up" ? "증가" : "닻"}">`;
-    document.getElementById("mBox").innerHTML = frame(`<span class="lab">DAY ${S.day.day} → ${S.day.day + 1} 침식치 갱신</span><p class="note" style="margin:8px 0 0">증가에는 등급 기본값이 들어 있습니다. 심도와 사건을 더하고, 본부에 머문 대원은 0으로 바꾸세요. 닻은 시선 · 호명 · 기록 각 1(최대 ${ANCHOR_MAX})이며 그날 증가분보다 많이 깎이지 않습니다.</p><div class="tbl preview" style="margin-top:12px"><table><thead><tr><th>사번</th><th>성명(원문)</th><th>등급</th><th>현재</th><th>증가</th><th>닻</th><th>결과</th><th>단계</th></tr></thead><tbody>${p.map((r, i) => `<tr><td class="mono">${h(r.s.code)}</td><td>${h(r.x.original.name)}</td><td>${h(r.x.grade)}</td><td class="mono">${r.from}</td><td>${num("up", i, r.up, ERO_MAX)}</td><td>${num("an", i, r.an, ANCHOR_MAX)}</td><td class="mono" data-to="${i}"></td><td data-st="${i}"></td></tr>`).join("") || '<tr><td colspan="8" class="note">갱신할 대원이 없습니다.</td></tr>'}</tbody></table></div><div class="row"><button class="btn" id="mApply" type="button">적용하고 일차 넘기기</button><button class="btn ghost" id="mCancel" type="button">닫기</button></div>`, "dim");
+    document.getElementById("mBox").innerHTML = frame(`<span class="lab">DAY ${S.day.day} → ${S.day.day + 1} 침식치 갱신</span><p class="note" style="margin:8px 0 0">${eroOn() ? "하루치 침식은 자정에 자동으로 오르므로 증가는 0에서 시작합니다. 심도나 사건으로 더 오른 만큼만 적으세요." : "증가에는 등급 기본값이 들어 있습니다. 심도와 사건을 더하고, 본부에 머문 대원은 0으로 바꾸세요."} 닻은 시선 · 호명 · 기록 각 1(최대 ${ANCHOR_MAX})이며 그날 증가분보다 많이 깎이지 않습니다.</p><div class="tbl preview" style="margin-top:12px"><table><thead><tr><th>사번</th><th>성명(원문)</th><th>등급</th><th>현재</th><th>증가</th><th>닻</th><th>결과</th><th>단계</th></tr></thead><tbody>${p.map((r, i) => `<tr><td class="mono">${h(r.s.code)}</td><td>${h(r.x.original.name)}</td><td>${h(r.x.grade)}</td><td class="mono">${r.from}</td><td>${num("up", i, r.up, ERO_MAX)}</td><td>${num("an", i, r.an, ANCHOR_MAX)}</td><td class="mono" data-to="${i}"></td><td data-st="${i}"></td></tr>`).join("") || '<tr><td colspan="8" class="note">갱신할 대원이 없습니다.</td></tr>'}</tbody></table></div><div class="row"><button class="btn" id="mApply" type="button">적용하고 일차 넘기기</button><button class="btn ghost" id="mCancel" type="button">닫기</button></div>`, "dim");
     const box = document.getElementById("mBox");
     const sync = () => p.forEach((r, i) => { const up = +box.querySelector(`[data-up="${i}"]`).value || 0, an = +box.querySelector(`[data-an="${i}"]`).value || 0; r.up = up; r.an = an; r.to = Math.min(ERO_MAX, r.from + eroNet(up, an)); const net = r.to - r.from; box.querySelector(`[data-to="${i}"]`).innerHTML = `${r.from} → <b>${r.to}</b> <small>(+${net})</small>`; const crossed = (r.from < ERO_CURE && r.to >= ERO_CURE) || (r.from < ERO_MAX && r.to >= ERO_MAX) || eroStage(r.to) > eroStage(r.from); box.querySelector(`[data-st="${i}"]`).innerHTML = crossed ? `<b class="ero-up">${h(eroLabel(r.to))}</b>` : h(eroLabel(r.to)); });
     box.querySelectorAll(".ero-in").forEach(el => el.oninput = sync); sync();
     document.getElementById("mCancel").onclick = () => { box.innerHTML = ""; };
     document.getElementById("mApply").onclick = e => act(e.target, async () => {
       sync();
-      const prev = {}; for (const r of p) { prev[r.s.id] = { ink: r.from, marks: (r.s.marks || []).slice() }; if (r.to !== r.from) await saveStaffRow(r.s, Object.assign({}, r.x, { ink: r.to, risk: false })); }
+      const prev = {}; for (const r of p) { prev[r.s.id] = { ink: r.from, to: r.to, marks: (r.s.marks || []).slice() }; if (r.to !== r.from) await saveStaffRow(r.s, Object.assign({}, r.x, { ink: r.to, risk: false })); }
       await api.setSetting("undo", { day: S.day.day, prev });
       await api.setSetting("day", { day: S.day.day + 1, total: S.day.total });
     });
@@ -6972,7 +7010,7 @@ function bindStaffAdm(arg) {
   const u = document.getElementById("mUndo");
   if (u) u.onclick = () => act(u, async () => {
     const un = S.adm.undo;
-    for (const s of S.staff) { const pv = un.prev[s.id]; if (!pv) continue; const s2 = pv.marks ? Object.assign({}, s, { marks: pv.marks }) : s; await saveStaffRow(s2, Object.assign({}, secOf(s.id), { ink: pv.ink, risk: false })); }
+    for (const s of S.staff) { const pv = un.prev[s.id]; if (!pv) continue; const s2 = pv.marks ? Object.assign({}, s, { marks: pv.marks }) : s; await saveStaffRow(s2, Object.assign({}, secOf(s.id), { ink: pv.to == null ? pv.ink : secOf(s.id).ink - (pv.to - pv.ink), risk: false })); }
     await api.setSetting("day", { day: un.day, total: S.day.total }); await api.setSetting("undo", {});
   });
 }
@@ -7088,7 +7126,7 @@ function guideEditor(g) {
     ${fxToolbar()}
     <div id="g_body" class="form">${fieldInputs(g.kind, g.body || {})}</div>
     <div class="fx-prev"><div class="fxp-h"><span class="lab">미리보기</span><small class="note">편집 중인 내용이 실제 지침서 모양으로 보입니다.</small></div><div class="gd-paper fxp-paper" id="g_prev"></div></div>
-    <div class="row"><button class="btn" type="submit">저장</button><a class="btn ghost" href="#/admin/guides">취소</a>${g.id ? `<button class="btn red" type="button" id="gdel">삭제</button>` : ""}</div>
+    <div class="row"><button class="btn" type="submit">저장</button><a class="btn ghost" href="${h(GBACK || "#/admin/guides")}">취소</a>${g.id ? `<button class="btn red" type="button" id="gdel">삭제</button>` : ""}</div>
   </form>
   ${g.id ? `<section class="ghist" id="ghist"><div class="row" style="justify-content:space-between;align-items:baseline"><span class="lab">이전 판</span><small class="note">관리자만 볼 수 있습니다. 지금 판은 ${h(g.version || 1)}판입니다.</small></div><div id="ghistList"><p class="note">불러오는 중…</p></div></section>` : ""}`);
 }
@@ -7121,6 +7159,7 @@ function bindGuideAdm(arg) {
   let pt = 0; $("gf").addEventListener("input", () => { clearTimeout(pt); pt = setTimeout(prev, 250); }); prev();
   bindFxToolbar($("gf"));
   if (g0 && $("ghistList")) loadHist(g0);
+  const backTo = () => { const m = /^#\/(levels|entities)\/(.+)$/.exec(GBACK || ""); return m && S.guides.some(x => x.slug === decodeURIComponent(m[2])) ? GBACK : "#/admin/guides"; };
   $("g_kind").onchange = () => { $("g_body").innerHTML = fieldInputs($("g_kind").value, {}); prev(); };
   $("gf").onsubmit = e => { e.preventDefault(); const kind = $("g_kind").value, body = {};
     for (const [k] of TPL[kind]) { const v = $("b_" + k).value.trim(); if (v) body[k] = v; }
@@ -7130,9 +7169,10 @@ function bindGuideAdm(arg) {
     const flag = flc ? mkFlag($("fl_k").value, +$("fl_d").value, $("fl_t").value, $("fl_c").value) : null;
     act(e.submitter || $("gf").querySelector("button"), async () => { await api.saveGuide(g); if (flc) await api.setGuideFlag(g.slug, flag);
       const map = Object.assign({}, S.wiki || {}), old = map[g.slug] || ""; if (wv !== old) { if (wv) map[g.slug] = wv; else delete map[g.slug]; await api.setSetting("wiki", map); S.wiki = map; }
-      location.hash = "#/admin/guides"; });
+      await refresh(); if (/^#\/(levels|entities)\//.test(GBACK || "")) GBACK = `#/${kind === "level" ? "levels" : "entities"}/${encodeURIComponent(g.slug)}`;
+      location.hash = backTo(); });
   };
-  const d = $("gdel"); if (d) d.onclick = () => { if (!d.dataset.sure) { d.dataset.sure = 1; d.textContent = "정말 삭제"; return; } act(d, async () => { await api.deleteGuide(g0.id); location.hash = "#/admin/guides"; }); };
+  const d = $("gdel"); if (d) d.onclick = () => { if (!d.dataset.sure) { d.dataset.sure = 1; d.textContent = "정말 삭제"; return; } act(d, async () => { await api.deleteGuide(g0.id); location.hash = GBACK ? (g0.kind === "level" ? "#/levels" : "#/entities") : "#/admin/guides"; }); };
 }
 
 /* 로드맵 */
@@ -7657,7 +7697,9 @@ function scrollTabs() {
     upd(); });
 }
 function render(quiet) {
+  keepScroll();
   const [r, a, b] = route(); BR.realm = "f"; BR.g = false;
+  if (r === "admin" && a === "guides" && b) { if (shown && shown !== hashNow()) GBACK = /^#\/(levels|entities)\/./.test(shown) ? shown : null; }
   document.querySelectorAll("#nav a").forEach(x => x.classList.toggle("on", x.dataset.r === r));
   let html = "", bind = () => {};
   if (r === "staff") { if (a) { html = pageStaffDetail(a); bind = () => bindDl(a); } else { html = pageStaff(); bind = bindStaff; } }
@@ -7681,9 +7723,21 @@ function render(quiet) {
   bind(); efWatch(app); pfxInit(app); try { scrollTabs(); } catch (x) {}
   if (RM) app.querySelectorAll(".ef-type .efc,.ef-typew .efc").forEach(c => c.classList.add("on"));
   app.querySelectorAll("h1, h2").forEach(el => { if (!el.children.length) scramble(el); });
-  window.scrollTo(0, 0);
+  placeScroll(quiet);
 }
 let firstRender = true;
+/* 보던 자리 기억: 목록에서 문서 · 프로필로 들어갔다 나오거나, 저장 뒤 다시 그릴 때 그 자리로 */
+const SCROLL = {}; let shown = null, GBACK = null;
+try { history.scrollRestoration = "manual"; } catch (x) {}
+const hashNow = () => location.hash || "#/home";
+const keepScroll = () => { if (shown) SCROLL[shown] = { y: window.scrollY, x: [...app.querySelectorAll(".tbl")].map(t => t.scrollLeft) }; };
+function placeScroll(quiet) {
+  const now = hashNow(), was = shown; shown = now;
+  const ret = was && was !== now && (was.startsWith(now + "/") || now === GBACK && was.startsWith("#/admin/guides/"));
+  const p = (was === now && quiet === "silent") || ret ? SCROLL[now] : null;
+  if (p) app.querySelectorAll(".tbl").forEach((t, i) => { if (p.x[i]) t.scrollLeft = p.x[i]; });
+  window.scrollTo(0, p ? p.y : 0);
+}
 const GL = "▒░▓█▚▞<>/\\#*01";
 function scramble(el) {
   if (RM) return; const chars = [...el.textContent], n = chars.length, total = 16; let f = 0;
@@ -7743,7 +7797,7 @@ async function boot() {
   }
   await intro;
   setWho(); render();
-  window.addEventListener("hashchange", () => render());
+  window.addEventListener("hashchange", () => { if (shown !== hashNow()) render(); });
 }
 boot();
 }
