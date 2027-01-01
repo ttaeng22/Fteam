@@ -2301,6 +2301,9 @@ body:has(.g-fab) .toasts{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .sf-x{margin-left:46px}
 @media(max-width:600px){.sf-row{grid-template-columns:32px minmax(0,1fr);gap:6px}.sf-row .cfb{padding:7px 9px}.sf-x{margin-left:38px}}
 
+/* 번짐 다시 계산 */
+.rk-sel{margin-top:12px}.rk-part{display:block}.preview label{cursor:pointer}
+
 </style>
 </head>
 <body>
@@ -4997,8 +5000,10 @@ function displayOf(o) {
   d.badge = o.badge_name || "";
   return d;
 }
+/* 번짐을 다시 뽑은 대원은 원문에 뽑기 번호(ink_seed)가 있고, 그 번호로 가릴 낱말을 정함 */
+const inkKey = (o, code) => o && o.ink_seed ? code + "#" + o.ink_seed : code;
 function publicOf(orig, ero, code) {
-  const d = displayOf(orig), fields = {}, M = wordMask(d, ero, code), nm = +ero >= NAME_ERO ? 2 : 0; let unreadable = 0;
+  const d = displayOf(orig), fields = {}, M = wordMask(d, ero, inkKey(orig, code)), nm = +ero >= NAME_ERO ? 2 : 0; let unreadable = 0;
   for (const [k] of FIELDS) { const v = d[k] || "";
     if (k === "name") { fields.name = { t: nm ? eraseName(v) : v, l: v ? nm : 0 }; continue; }
     let n = 0; const t = v.split(/(\s+)/).map((w, i) => { if (!M.hit.has(k + ":" + i)) return w; n++; return "▒".repeat(Math.min([...w].length, 12)); }).join("");
@@ -5095,15 +5100,15 @@ const api = {
     const ok = await sb.rpc("is_admin"); return !!ok.data;
   },
   async adminData() {
-    if (DEMO) return clone({ secrets: D.secrets, requests: D.requests, undo: D.undo, ero: D.ero_auto, apps: D.apps.map(a => Object.assign({}, a, { pass: undefined })) });
+    if (DEMO) return clone({ secrets: D.secrets, requests: D.requests, undo: D.undo, ero: D.ero_auto, seedOk: true, apps: D.apps.map(a => Object.assign({}, a, { pass: undefined })) });
     const [secrets, requests, undo, apps] = await Promise.all([
       q(sb.from("staff_secret").select("*")),
       q(sb.from("requests").select("*").order("created_at", { ascending: false }).limit(200)),
-      q(sb.from("settings").select("key,value").in("key", ["undo", "ero_auto"])),
+      q(sb.from("settings").select("key,value").in("key", ["undo", "ero_auto", "ink_seed"])),
       q(sb.from("applications").select("*").order("created_at", { ascending: false }).limit(200))
     ]);
     const sv = Object.fromEntries((undo || []).map(x => [x.key, x.value]));
-    return { secrets, requests, undo: sv.undo || {}, ero: sv.ero_auto || null, apps: (apps || []).map(a => { const b = Object.assign({}, a); delete b.pass_hash; return b; }) };
+    return { secrets, requests, undo: sv.undo || {}, ero: sv.ero_auto || null, seedOk: !!sv.ink_seed, apps: (apps || []).map(a => { const b = Object.assign({}, a); delete b.pass_hash; return b; }) };
   },
   /* ----- 익명 게시판 ----- */
   async boardList(page) {
@@ -5288,7 +5293,7 @@ const api = {
   },
   async setSetting(key, value) {
     if (DEMO) { D[key] = clone(value); return; }
-    await q(sb.from("settings").upsert({ key, value, is_public: !["undo", "ero_auto"].includes(key) }));
+    await q(sb.from("settings").upsert({ key, value, is_public: !["undo", "ero_auto", "ink_seed"].includes(key) }));
   }
 };
 
@@ -7024,7 +7029,7 @@ const staffSorted = () => [...S.staff].sort((a, b) => (+a.sort || 0) - (+b.sort 
 function admStaff(arg) {
   if (arg) return staffEditor(arg === "new" ? null : S.staff.find(s => s.id === arg));
   const undo = S.adm.undo && S.adm.undo.prev;
-  return `<div class="row" style="margin-bottom:14px"><span class="pill y">현재 DAY ${S.day.day}</span><button class="btn sm" id="mPrev" type="button">아침 갱신 미리보기</button>${undo ? `<button class="btn sm ghost" id="mUndo" type="button">DAY ${S.adm.undo.day}로 되돌리기</button>` : ""}<a class="btn sm ghost" href="#/admin/staff/new">대원 추가</a><button class="btn sm ghost" id="mReink" type="button" title="침식치는 그대로 두고, 가려질 낱말을 모든 대원의 프로필에서 다시 계산합니다">번짐 다시 계산</button></div>
+  return `<div class="row" style="margin-bottom:14px"><span class="pill y">현재 DAY ${S.day.day}</span><button class="btn sm" id="mPrev" type="button">아침 갱신 미리보기</button>${undo ? `<button class="btn sm ghost" id="mUndo" type="button">DAY ${S.adm.undo.day}로 되돌리기</button>` : ""}<a class="btn sm ghost" href="#/admin/staff/new">대원 추가</a><button class="btn sm ghost" id="mReink" type="button" title="침식치는 그대로 두고, 고른 대원의 가려질 낱말만 새로 뽑습니다">번짐 다시 계산</button></div>
   ${S.adm.ero ? `<form class="row ero-auto" id="eroF"><label class="ck"><input type="checkbox" id="eroOn" ${S.adm.ero.on ? "checked" : ""}> 침식치 자동 상승</label><label>하루 <input class="i ero-in mono" type="number" id="eroB" min="0" max="${ERO_MAX}" value="${+S.adm.ero.base || 0}"></label><label>A팀 전근 <input class="i ero-in mono" type="number" id="eroA" min="0" max="${ERO_MAX}" value="${+S.adm.ero.ateam || 0}"></label><button class="btn sm" type="submit">저장</button><small class="note">매일 자정(한국 시각)에 오릅니다. 외부인과 사망 · 실종 대원은 오르지 않습니다.</small></form>` : `<p class="note">침식치 자동 상승을 쓰려면 서버에 update_v40_auto_erosion.sql을 실행해 주세요.</p>`}
   <div id="mBox"></div>
   <div class="row pc-bar"><button type="button" class="btn sm ghost" id="pcToggle">${showCodes ? "접속 코드 가리기" : "접속 코드 보기"}</button><span class="note">코드를 누르면 복사됩니다. 미기록은 이 기능 전에 정한 코드라, 대원이 다음에 한 번 접속하거나 관리자가 새 코드를 정하면 나타납니다.</span></div>
@@ -7042,7 +7047,7 @@ async function saveStaffRow(s, x) {
   await eroCatchUp(); if (S.eroAdd && s.id && S.eroAdd[s.id]) x = Object.assign({}, x, { ink: x.ink + S.eroAdd[s.id] });
   x = Object.assign({}, x, { ink: Math.max(0, Math.min(ERO_MAX, x.ink | 0)) });
   { const at = s.rank === ATEAM || (!s._explicit && s.rank === "연구원" && !!(x.original || {}).ateam);
-    x.original = Object.assign({}, x.original || {}); if (at) x.original.ateam = true; else delete x.original.ateam;
+    x.original = Object.assign({}, x.original || {}); const sd = s.id && (secOf(s.id).original || {}).ink_seed; if (sd && !x.original.ink_seed) x.original.ink_seed = sd; if (at) x.original.ateam = true; else delete x.original.ateam;
     if (at) s = Object.assign({}, s, { rank: "연구원" }); }
   let marks = s.marks || []; if (x.ink >= ERO_MAX && !marks.includes("missing")) marks = marks.concat("missing");
   const p = publicOf(x.original, x.ink, s.code);
@@ -7055,6 +7060,35 @@ async function saveStaffRow(s, x) {
 function bindPcodes() {
   document.querySelectorAll("[data-pcode]").forEach(b => b.onclick = async () => { const t = document.getElementById("stTbl"); if (t && !t.classList.contains("pc-on") && b.closest("#stTbl")) { t.classList.add("pc-on"); showCodes = true; const g = document.getElementById("pcToggle"); if (g) g.textContent = "접속 코드 가리기"; return; }
     try { await navigator.clipboard.writeText(b.dataset.pcode); b.classList.add("ok"); setTimeout(() => b.classList.remove("ok"), 1200); } catch (x) {} });
+}
+/* 번짐 다시 계산: 고른 대원만. 통째로 가려지는 항목이 지금과 앞으로 며칠 동안 가장 적은 뽑기를 고름 */
+const unreadKeys = p => FIELDS.filter(([k]) => k !== "name" && p.fields[k] && p.fields[k].l === 2).map(f => f[1]);
+function rollInk(s, x, avoid) {
+  const now = JSON.stringify(publicOf(x.original, x.ink, s.code).fields), cand = [];
+  for (let i = 0; i < 240; i++) { const seed = 1 + Math.floor(Math.random() * 999999), o = Object.assign({}, x.original, { ink_seed: seed }), p = publicOf(o, x.ink, s.code); cand.push({ seed, o, p, sc: p.unreadable * 1000, same: JSON.stringify(p.fields) === now || seed === avoid }); }
+  cand.sort((a, b) => a.same - b.same || a.sc - b.sc);
+  const top = cand.slice(0, 24).filter(c => c.same === cand[0].same && c.sc === cand[0].sc);
+  top.forEach(c => { for (let e = x.ink + 1; e <= Math.min(NAME_ERO - 1, x.ink + 8); e++) c.sc += publicOf(c.o, e, s.code).unreadable; });
+  return top.sort((a, b) => a.sc - b.sc)[0];
+}
+function reinkPanel() {
+  const box = document.getElementById("mBox"), list = staffSorted().filter(s => !isOut(s) && secOf(s.id).ink > 0), res = {};
+  const cur = s => unreadKeys({ fields: s.fields || {} });
+  box.innerHTML = frame(`<span class="lab">번짐 다시 계산</span><p class="note" style="margin:8px 0 0">대원을 고르면 가려질 낱말을 새로 뽑아 결과를 미리 보여 줍니다. 침식치와 가려지는 낱말 수는 그대로이고, 통째로 가려지는 항목이 가장 적은 결과를 고릅니다. 적용하기 전에는 바뀌지 않습니다.</p>${S.adm.seedOk ? "" : `<p class="note" style="color:var(--y)">서버에 update_v43_ink_seed.sql을 먼저 실행해 주세요. 실행하지 않으면 자정에 침식치가 오를 때 예전 번짐으로 돌아갑니다.</p>`}
+  <div class="row rk-sel"><button type="button" class="btn sm ghost" data-rkall="un">판독 불가 있는 대원 고르기</button><button type="button" class="btn sm ghost" data-rkall="all">모두 고르기</button><button type="button" class="btn sm ghost" data-rkall="none">모두 빼기</button></div>
+  <div class="tbl preview" style="margin-top:12px"><table><thead><tr><th></th><th>사번</th><th>성명(원문)</th><th>침식치</th><th>지금 판독 불가</th><th>다시 뽑은 결과</th><th></th></tr></thead><tbody>${list.map(s => { const c = cur(s), x = secOf(s.id); return `<tr><td><input type="checkbox" id="rk_${h(s.id)}" data-rk="${h(s.id)}" aria-label="${h(s.code)} 고르기"></td><td class="mono"><label for="rk_${h(s.id)}">${h(s.code)}</label></td><td><label for="rk_${h(s.id)}">${h(x.original.name)}</label>${realRank(s) === ATEAM ? ` <span class="pill y">A팀</span>` : ""}</td><td class="mono">${x.ink}</td><td>${c.length ? `<b class="ero-up">${c.length}</b> <small class="note">${h(c.join(", "))}</small>` : "없음"}</td><td data-rkres="${h(s.id)}">—</td><td><button type="button" class="btn sm ghost" data-rkone="${h(s.id)}" hidden>다시 뽑기</button></td></tr>`; }).join("") || '<tr><td colspan="7" class="note">침식치가 있는 대원이 없습니다.</td></tr>'}</tbody></table></div>
+  <div class="row"><button class="btn" id="rkApply" type="button" disabled>적용</button><button class="btn ghost" id="rkClose" type="button">닫기</button></div>`, "dim");
+  const go = box.querySelector("#rkApply");
+  const show = (s, on) => { const td = box.querySelector(`[data-rkres="${s.id}"]`), b = box.querySelector(`[data-rkone="${s.id}"]`);
+    if (!on) { delete res[s.id]; td.textContent = "—"; b.hidden = true; }
+    else { res[s.id] = rollInk(s, secOf(s.id), (res[s.id] || {}).seed); const p = res[s.id].p, u = unreadKeys(p), part = FIELDS.filter(([k]) => k !== "name" && p.fields[k] && p.fields[k].l === 1).map(f => f[1]);
+      td.innerHTML = `${u.length ? `<b class="ero-up">${u.length}</b> <small class="note">${h(u.join(", "))}</small>` : `<b>없음</b>`}${part.length ? `<small class="note rk-part">일부 가려짐: ${h(part.join(", "))}</small>` : ""}`; b.hidden = false; }
+    const n = Object.keys(res).length; go.disabled = !n; go.textContent = n ? `${n}명에게 적용` : "적용"; };
+  box.querySelectorAll("[data-rk]").forEach(c => c.onchange = () => show(list.find(s => s.id === c.dataset.rk), c.checked));
+  box.querySelectorAll("[data-rkone]").forEach(b => b.onclick = () => show(list.find(s => s.id === b.dataset.rkone), true));
+  box.querySelectorAll("[data-rkall]").forEach(b => b.onclick = () => list.forEach(s => { const m = b.dataset.rkall, c = box.querySelector(`[data-rk="${s.id}"]`), on = m === "all" || (m === "un" && cur(s).length > 0); if (c.checked !== on) { c.checked = on; show(s, on); } }));
+  box.querySelector("#rkClose").onclick = () => { box.innerHTML = ""; };
+  go.onclick = () => act(go, async () => { for (const s of list) if (res[s.id]) { const x = secOf(s.id); await saveStaffRow(s, Object.assign({}, x, { original: Object.assign({}, x.original, { ink_seed: res[s.id].seed }) })); } });
 }
 function bindStaffAdm(arg) {
   bindPcodes();
@@ -7085,9 +7119,7 @@ function bindStaffAdm(arg) {
   document.querySelectorAll("[data-eb]").forEach(b => b.onclick = () => { const x = secOf(b.dataset.eb); eroSave(b.dataset.eb, x.ink + +b.dataset.d, b); });
   { const ef = document.getElementById("eroF"), n = id => Math.max(0, Math.min(ERO_MAX, Math.round(+document.getElementById(id).value) || 0));
     if (ef) ef.onsubmit = e => { e.preventDefault(); act(e.submitter, async () => { await api.eroTick(); await api.setSetting("ero_auto", { on: document.getElementById("eroOn").checked, base: n("eroB"), ateam: n("eroA") }); }); }; }
-  const rk = document.getElementById("mReink"); if (rk) rk.onclick = () => act(rk, async () => {
-    for (const s of S.staff) { if (isOut(s)) continue; const x = secOf(s.id); if (!x || !x.original) continue; await saveStaffRow(s, x); }
-  });
+  const rk = document.getElementById("mReink"); if (rk) rk.onclick = () => reinkPanel();
   document.getElementById("mPrev").onclick = () => {
     const p = plan();
     const num = (k, i, v, mx) => `<input class="i ero-in" type="number" min="0" max="${mx}" value="${v}" data-${k}="${i}" aria-label="${k === "up" ? "증가" : "닻"}">`;
