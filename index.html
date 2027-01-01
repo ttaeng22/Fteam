@@ -2306,6 +2306,13 @@ body:has(.g-fab) .toasts{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 
 .rk-goal,#rkGoalAll{width:auto;min-width:118px;padding:5px 8px;font-size:14px}.rk-gall{display:inline-flex;align-items:center;gap:8px;color:var(--dim);font-size:14px}
 
+/* 메인: 사망 대원은 회색 */
+.stile.gone{border-color:#2c2c2a;background:#0d0d0c}.stile.gone b{color:#6a6a65}.stile.gone .segs i{border-color:#3a3a37}.stile.gone .segs i.on{background:#55554f;border-color:#55554f}
+/* 메인: 옆 칸이 길어지면 공지 목록도 칸 끝까지 늘어나고, 가운데 눈금판은 화면을 따라옴 */
+@media(min-width:701px){.p-left .pnl-in{display:flex;flex-direction:column}.p-left .pnl-in>*{flex:none}.p-left .log{flex:1 1 0;min-height:260px;max-height:none}}
+@media(min-width:1061px){.p-core .core-in{flex:none;position:sticky;top:76px}}
+.p-left .log{padding-right:10px;scrollbar-width:thin;scrollbar-color:#4a4a45 transparent}
+
 </style>
 </head>
 <body>
@@ -5750,7 +5757,7 @@ function pageHome() {
   const FT = S.staff.filter(x => !isOut(x));
   const menu = [["#/staff", "PS", "인사 기록부", "PERSONNEL", FT.length], ["#/levels", "LV", "레벨 지침서", "LEVEL FILES", pub("level").length], ["#/entities", "EN", "엔티티 대응서", "ENTITY FILES", pub("entity").length], ["#/roadmap", "RT", "로드맵", "ROUTE MAP", VR().length], ["#/request", "RQ", "갱신 요청", S.runner ? "AUTH " + S.runner.code : "AUTH REQUIRED", S.runner ? editsOf(S.runner).length : 0]];
   const notices = S.notices.length ? S.notices.map((n, i) => `<li><span class="nt-meta">${n.pinned ? "▲ PIN" : "▸ LOG"}${n.day ? ` · D${h(n.day)}` : ""}</span><b>${h(n.title)}</b><p>${h(n.body)}</p></li>`).join("") : `<li><p>게시된 공지가 없습니다.</p></li>`;
-  const tiles = FT.map(s => { const u = s.unreadable || 0; return `<a class="stile ${u >= 4 ? "crit" : u ? "warn" : ""}" href="#/staff/${encodeURIComponent(s.code)}" title="${h(s.code)} 판독 불가 ${u}항목"><b>${h(s.code)}</b>${segs(7, 7 - u, "mini")}</a>`; }).join("") || `<span class="note sg-empty">등록된 대원 없음</span>`;
+  const tiles = FT.map(s => { const u = s.unreadable || 0; return `<a class="stile ${s.dead ? "gone" : u >= 4 ? "crit" : u ? "warn" : ""}" href="#/staff/${encodeURIComponent(s.code)}" title="${h(s.code)}${s.dead ? " 사망 ·" : ""} 판독 불가 ${u}항목"><b>${h(s.code)}</b>${segs(7, 7 - u, "mini")}</a>`; }).join("") || `<span class="note sg-empty">등록된 대원 없음</span>`;
   const ap = S.apst && S.apst.on && !S.apst.err ? S.apst : null;
   const apN = ap ? (+ap.f_total || 0) + (+ap.out_total || 0) : 0, apP = ap ? (+ap.f_pending || 0) + (+ap.out_pending || 0) : 0;
   const apTile = ap ? `<a class="db db-ap" href="#/apply" style="--k:3" title="심사 대기 · F팀 배속 ${+ap.f_pending || 0}건 · 외부인 ${+ap.out_pending || 0}건"><span class="db-code">A.01</span><span class="db-t"><b>APPLY</b><small>심사 대기 <em class="mono">${apP}</em>건</small></span><span class="db-hatch"></span></a>` : "";
