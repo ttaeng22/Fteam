@@ -2274,9 +2274,9 @@ body:has(.g-fab) .toasts{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .stk-h::before{content:"";position:absolute;inset:-8px}
 .stk-h:active{cursor:grabbing}.stk-h.on{background:#fff;box-shadow:0 0 0 3px #f5d518,0 1px 4px #000}
 /* 가로로 반 찢김 */
-.idc3.m-half>.i3-body,.idc3.m-half>.i3-line,.m-half .polaroid,.opol.m-half,.m-half .xf-photo{-webkit-mask:var(--tx-halfmask) 0 0/100% 100% no-repeat;mask:var(--tx-halfmask) 0 0/100% 100% no-repeat}
+.idc3.m-half>.i3-body,.m-half .polaroid,.opol.m-half,.m-half .xf-photo{-webkit-mask:var(--tx-halfmask) 0 0/100% 100% no-repeat;mask:var(--tx-halfmask) 0 0/100% 100% no-repeat}
 .idc3.m-half::after,.m-half .polaroid::after,.opol.m-half::after,.m-half .xf-photo::after{content:"";position:absolute;inset:0;background:var(--tx-halfedge) 0 0/100% 100% no-repeat;pointer-events:none;z-index:9}
-.idc3.m-half.m-torn>.i3-body,.idc3.m-half.m-torn>.i3-line,.m-half.m-torn .polaroid,.opol.m-half.m-torn,.m-half.m-torn .xf-photo{-webkit-mask-image:var(--tx-halfmask),var(--tx-tearmask);mask-image:var(--tx-halfmask),var(--tx-tearmask);-webkit-mask-composite:source-in;mask-composite:intersect}
+.idc3.m-half.m-torn>.i3-body,.m-half.m-torn .polaroid,.opol.m-half.m-torn,.m-half.m-torn .xf-photo{-webkit-mask-image:var(--tx-halfmask),var(--tx-tearmask);mask-image:var(--tx-halfmask),var(--tx-tearmask);-webkit-mask-composite:source-in;mask-composite:intersect}
 .idc3.m-half.m-rust>.i3-body,.m-half.m-rust .polaroid,.opol.m-half.m-rust,.m-half.m-rust .xf-photo:not(.x){-webkit-mask-image:var(--tx-halfmask),var(--tx-ragged);mask-image:var(--tx-halfmask),var(--tx-ragged);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-composite:source-in;mask-composite:intersect}
 .idc3.m-half.m-torn.m-rust>.i3-body,.m-half.m-torn.m-rust .polaroid,.opol.m-half.m-torn.m-rust{-webkit-mask-image:var(--tx-halfmask),var(--tx-tearmask),var(--tx-ragged);mask-image:var(--tx-halfmask),var(--tx-tearmask),var(--tx-ragged)}
 .idc3.m-half.m-cr>.i3-body{-webkit-mask-image:var(--tx-halfmask),var(--tx-crcmask);mask-image:var(--tx-halfmask),var(--tx-crcmask);-webkit-mask-composite:source-in;mask-composite:intersect}
@@ -2291,6 +2291,15 @@ body:has(.g-fab) .toasts{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 
 /* 훼손: 배경판에는 얹지 않고 사진·서류에만 */
 .dfx .fxl-web{display:none!important}
+
+/* 인사 기록부: 기수 · 부서 · 생사 조건 */
+.sfil{display:grid;gap:8px;margin:-4px 0 20px;justify-items:start}
+.sf-row{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:start;gap:8px;width:100%}
+.sf-row>b{font:700 13px/32px var(--disp);color:var(--dim)}
+.sf-row .cfilter{margin:0}
+.cfb.zero:not(.on){opacity:.45}
+.sf-x{margin-left:46px}
+@media(max-width:600px){.sf-row{grid-template-columns:32px minmax(0,1fr);gap:6px}.sf-row .cfb{padding:7px 9px}.sf-x{margin-left:38px}}
 
 </style>
 </head>
@@ -5900,7 +5909,7 @@ const badgeF = f => f && (f.badge && f.badge.t ? f.badge : f.name);
 function idCard(s) {
   const nm = badgeF(s.fields);
   return `<div class="idc3 ${markCls(s)}">${(s.marks || []).includes("fanfare") ? `<canvas class="ffx" aria-hidden="true"></canvas>` : ""}
-    <svg class="i3-line" viewBox="-6 -6 252 372" preserveAspectRatio="none" aria-hidden="true"><path d="M30 -4 H244 V251 L232 263 V364 H-4 V151 L6 141 V24 Z"/></svg>
+    <svg class="i3-line" viewBox="-6 -6 252 372" preserveAspectRatio="none" aria-hidden="true">${(s.marks || []).includes("half") ? `<path d="M-4 165 V151 L6 141 V24 L30 -4 H238 V172"/><path d="M244 191 V251 L232 263 V364 H-1 L3 176"/>` : `<path d="M30 -4 H244 V251 L232 263 V364 H-4 V151 L6 141 V24 Z"/>`}</svg>
     <div class="i3-body">
       <div class="i3-top">
         <span class="i3-slot"></span>
@@ -5931,21 +5940,31 @@ function outPolaroid(s, i) {
     <div class="pol-ph">${photo(s)}${marksHtml(s)}</div>${paperFx(s, "photo")}${s.dept === "argos" ? `<span class="opol-logo">${ARGOS_SVG}</span>` : ""}
     <span class="opol-cap"><b>${ink(badgeF(f))}</b><small>${h(s.code)} · ${h(s.rank || DEPT[s.dept])}${genHas(s, 1) ? ` · <em class="gen1">${genLabel(s)}</em>` : ""}</small></span></a>`;
 }
-let genFilter = "all";
+let genFilter = "all", deptFilter = "all", lifeFilter = "all";
+const DEPT_CHIP = [["field", "FORS", "#e2ac3f"], ["stabil", "NOVA", "#8d76dc"], ["entity", "ECHO", "#d4383f"], ["medical", "MES", "#66bdb1"], ["command", "지휘", "#f5d21a"], ["none", "NONE", "#9a988f"], ["argos", "아르고스의 눈", "#3f7be0"], ["wanderer", "방랑자", "#c9c4b4"]];
+/* 생존 · 사망 · 실종 (사망이 실종보다 먼저) */
+const lifeOf = s => s.dead ? "dead" : (s.marks || []).includes("missing") ? "missing" : "alive";
 const STRAP_HTML = `<span class="strap" aria-hidden="true"><span>S.I.L.T. ▪ F-TEAM ▪ S.I.L.T. ▪ F-TEAM ▪ S.I.L.T. ▪</span></span>
     <svg class="hook" viewBox="0 0 40 60" aria-hidden="true"><rect x="12" y="0" width="16" height="12" rx="2"/><circle cx="20" cy="22" r="8"/><path d="M20 30v8M13 38h14l-3 16a4 4 0 0 1-8 0Z"/></svg>`;
 function pageStaff() {
-  const gm = x => genFilter === "all" || genHas(x, +genFilter);
-  const all = S.staff, n1 = all.filter(x => genHas(x, 1)).length, n2 = all.filter(x => genHas(x, 2)).length;
+  const all = S.staff;
+  if (deptFilter !== "all" && !all.some(x => x.dept === deptFilter)) deptFilter = "all";
+  if (lifeFilter !== "all" && !all.some(x => lifeOf(x) === lifeFilter)) lifeFilter = "all";
+  const T = { gen: x => genFilter === "all" || genHas(x, +genFilter), dept: x => deptFilter === "all" || x.dept === deptFilter, life: x => lifeFilter === "all" || lifeOf(x) === lifeFilter };
+  const gm = x => T.gen(x) && T.dept(x) && T.life(x), any = genFilter !== "all" || deptFilter !== "all" || lifeFilter !== "all";
+  // 숫자는 다른 줄에서 고른 조건까지 반영한 인원
+  const row = (key, label, cur, opts, hit) => { const base = all.filter(x => Object.keys(T).every(k => k === key || T[k](x)));
+    return `<div class="sf-row"><b>${label}</b><div class="cfilter" role="group" aria-label="${label}로 보기">${[["all", "전체", "var(--y)"], ...opts].map(([k, l, c]) => { const n = k === "all" ? base.length : base.filter(x => hit(x, k)).length; return `<button type="button" class="cfb ${k === cur ? "on" : ""} ${n ? "" : "zero"}" aria-pressed="${k === cur}" data-sf="${key}:${k}"${key === "dept" && DEPT[k] ? ` title="${h(DEPT[k])}"` : ""} style="--cc:${c};--ci:#111"><i></i>${l}<small class="mono">${n}</small></button>`; }).join("")}</div></div>`; };
   const staff = all.filter(x => !isOut(x) && gm(x)), outs = all.filter(x => isOut(x) && gm(x));
-  const chips = `<div class="cfilter gen-f" role="group" aria-label="기수로 보기">${[["all", "전체", all.length, "var(--y)"], ["1", "1기", n1, "#e8e4d8"], ["2", "2기", n2, "#8a8a84"]].map(([k, l, n, c]) => `<button type="button" class="cfb ${k === genFilter ? "on" : ""}" data-gen="${k}" style="--cc:${c};--ci:#111"><i></i>${l}<small class="mono">${n}</small></button>`).join("")}</div>`;
-  const board = staff.length ? `<div class="board"><div class="hang-grid">${staff.map((s, i) => `<a class="hang" href="#/staff/${encodeURIComponent(s.code)}" aria-label="${h(s.code)} 인사 기록"><span class="rail" aria-hidden="true"><i></i></span><span class="lan">${STRAP_HTML}${idCard(s)}</span></a>`).join("")}</div></div>` : `<p class="empty">${genFilter === "all" ? "등록된 대원이 없습니다." : "해당 기수의 대원이 없습니다."}</p>`;
+  const chips = `<div class="sfil">${row("gen", "기수", genFilter, [["1", "1기", "#e8e4d8"], ["2", "2기", "#8a8a84"]], (x, k) => genHas(x, +k))}${row("dept", "부서", deptFilter, DEPT_CHIP.filter(([k]) => all.some(x => x.dept === k)), (x, k) => x.dept === k)}${row("life", "생사", lifeFilter, [["alive", "생존", "#7fb77e"], ["dead", "사망", "#d4383f"], ...(all.some(x => lifeOf(x) === "missing") ? [["missing", "실종", "#9a988f"]] : [])], (x, k) => lifeOf(x) === k)}${any ? `<button type="button" class="btn sm ghost sf-x" data-sfx>조건 지우기</button>` : ""}</div>`;
+  const board = staff.length ? `<div class="board"><div class="hang-grid">${staff.map((s, i) => `<a class="hang" href="#/staff/${encodeURIComponent(s.code)}" aria-label="${h(s.code)} 인사 기록"><span class="rail" aria-hidden="true"><i></i></span><span class="lan">${STRAP_HTML}${idCard(s)}</span></a>`).join("")}</div></div>` : outs.length ? "" : `<p class="empty">${any ? "고른 조건에 맞는 인원이 없습니다." : "등록된 대원이 없습니다."}</p>`;
   const outsec = outs.length ? `<div class="out-div"><span>OUTSIDERS</span><b>외부인 기록</b><i></i></div><div class="opol-grid">${outs.map(outPolaroid).join("")}</div>` : "";
   return `<div class="sec-head"><div><span class="kick">PERSONNEL BOARD</span><h2>인사 기록부</h2><p>F팀 배속 대원의 사원증입니다. 눌러서 인사 기록을 엽니다. 사원증 오른쪽 위 숫자가 기수입니다.</p></div><span class="pill">${staff.length}명${outs.length ? ` · 외부인 ${outs.length}` : ""}</span></div>
   ${chips}${board}${outsec}`;
 }
 function bindStaff() {
-  document.querySelectorAll("[data-gen]").forEach(b => b.onclick = () => { genFilter = b.dataset.gen; render("silent"); });
+  document.querySelectorAll("[data-sf]").forEach(b => b.onclick = () => { const [k, v] = b.dataset.sf.split(":"); if (k === "gen") genFilter = v; else if (k === "dept") deptFilter = v; else lifeFilter = v; render("silent"); const nb = document.querySelector(`[data-sf="${b.dataset.sf}"]`); if (nb) nb.focus({ preventScroll: true }); });
+  const sx = document.querySelector("[data-sfx]"); if (sx) sx.onclick = () => { genFilter = deptFilter = lifeFilter = "all"; render("silent"); };
   const els = [...document.querySelectorAll(".hang")]; if (!els.length) return;
   const now0 = performance.now();
   const st = els.map((el, i) => ({ sw: el.querySelector(".lan"), y: -(el.querySelector(".lan").offsetHeight + 60), vy: 0, a: (Math.random() - .5) * .25, va: 0, t0: now0 + 120 + i * 130, landed: false, target: 0 }));
